@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-06",
+  "processed_at": "2026-12-07T06:31:33+05:30",
+  "arrivals_processed": false,
+  "rows": 44528,
+  "vehicles": 1316,
+  "routes": 807,
+  "trips": 2444,
+  "with_route_pct": 100.0,
+  "with_speed_pct": 100.0,
+  "position_age_median_s": 28.0,
+  "buses_by_hour_ist": {
+    "0": 1035,
+    "1": 647,
+    "2": 546,
+    "3": 502
+  },
+  "positions_file_mb": 0.4,
+  "polls": 2823,
+  "poll_coverage_pct": 98.0,
+  "empty_or_failed_polls": 2400,
+  "median_latency_ms": 238.0,
+  "dropped": {
+    "dropped_bbox": 0,
+    "dropped_stale": 2560,
+    "dropped_repeat": 32422,
+    "dropped_jump": 38,
+    "dropped_stationary": 110542
+  }
+}
