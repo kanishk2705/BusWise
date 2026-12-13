@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-12",
+  "processed_at": "2026-12-13T13:23:41+05:30",
+  "arrivals_processed": false,
+  "polls": 2877,
+  "poll_coverage_pct": 99.9,
+  "empty_or_failed_polls": 2877,
+  "median_latency_ms": 227.0,
+  "dropped": {
+    "dropped_bbox": 0,
+    "dropped_stale": 0,
+    "dropped_repeat": 0,
+    "dropped_jump": 0,
+    "dropped_stationary": 0
+  }
+}
