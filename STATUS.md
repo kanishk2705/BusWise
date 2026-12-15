@@ -5,6 +5,7 @@ Updated nightly.
 
 | Date (IST) | Rows kept | Buses | Routes | Poll coverage | Empty/failed polls | File (MB) |
 |---|---|---|---|---|---|---|
+| 2026-12-14 | 0 | - | - | 99.9% | 2876 | - |
 | 2026-12-13 | 0 | - | - | 99.9% | 2878 | - |
 | 2026-12-12 | 0 | - | - | 99.9% | 2877 | - |
 | 2026-12-11 | 0 | - | - | 98.5% | 2838 | - |
@@ -35,4 +36,4 @@ Updated nightly.
 | 2026-11-15 | 5,271,063 | 6352 | 2191 | 99.9% | 161 | 39.9 |
 | 2026-11-14 | 3,600,811 | 6381 | 2264 | 53.3% | 101 | 27.8 |
 
-Days collected: 29 · Total rows kept: 109,373,605
+Days collected: 30 · Total rows kept: 109,373,605
