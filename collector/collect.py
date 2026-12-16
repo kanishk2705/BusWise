@@ -27,7 +27,12 @@ import pyarrow.parquet as pq
 import requests
 from google.transit import gtfs_realtime_pb2
 
-URL = "https://otd.delhi.gov.in/api/realtime/VehiclePositions.pb"
+# Delhi Transport Stack (successor to otd.delhi.gov.in, Dec 2026); key goes in the x-api-key header.
+URL = os.environ.get(
+    "OTD_URL",
+    "https://dts-backend.transportstack.in/api/dataset/otd/get-file"
+    "?agency=delhi-buses&category=realtime_gtfs&filename=VehiclePositions.pb",
+)
 IST = timezone(timedelta(hours=5, minutes=30))
 
 RUN_SECONDS = int(os.environ.get("RUN_SECONDS", "20400"))
@@ -76,7 +81,7 @@ def fetch(session, key):
     for attempt in range(3):
         t0 = time.time()
         try:
-            r = session.get(URL, params={"key": key}, timeout=40)
+            r = session.get(URL, headers={"x-api-key": key}, timeout=40)
             lat = int((time.time() - t0) * 1000)
             if r.status_code == 200:
                 return 200, r.content, "", lat
