@@ -5,6 +5,7 @@ If an open alert with the same title exists, a comment is added instead of a new
 Never fails the calling job: alerting problems are printed and ignored.
 """
 import json
+import os
 import subprocess
 import sys
 
@@ -15,33 +16,43 @@ def gh(*args):
     return subprocess.run(["gh", *args], capture_output=True, text=True)
 
 
-def alert(title, body):
-    gh("label", "create", LABEL, "--color", "D93F0B",
-       "--description", "Automatic BusWise data-collection alert", "--force")
-    r = gh("issue", "list", "--label", LABEL, "--state", "open", "--json", "number,title", "--limit", "50")
+def repo():
+    r = os.environ.get("GH_REPO") or os.environ.get("GITHUB_REPOSITORY")
+    if r:
+        return r
+    out = gh("repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner").stdout.strip()
+    return out or "kanishk2705/BusWise"
+
+
+def open_alerts(rp):
+    r = gh("api", f"repos/{rp}/issues?labels={LABEL}&state=open&per_page=100")
     try:
-        open_issues = json.loads(r.stdout or "[]")
+        return [i for i in json.loads(r.stdout or "[]") if "pull_request" not in i]
     except json.JSONDecodeError:
-        open_issues = []
-    for issue in open_issues:
+        return []
+
+
+def alert(title, body):
+    rp = repo()
+    gh("api", f"repos/{rp}/labels", "-f", f"name={LABEL}", "-f", "color=D93F0B",
+       "-f", "description=Automatic BusWise data-collection alert")  # fails harmlessly if it exists
+    for issue in open_alerts(rp):
         if issue["title"] == title:
-            out = gh("issue", "comment", str(issue["number"]), "--body", body)
+            out = gh("api", f"repos/{rp}/issues/{issue['number']}/comments", "-f", f"body={body}")
             print(f"alert: commented on #{issue['number']}", out.stderr.strip())
             return
-    out = gh("issue", "create", "--title", title, "--body", body, "--label", LABEL)
+    out = gh("api", f"repos/{rp}/issues", "-f", f"title={title}", "-f", f"body={body}",
+             "-f", f"labels[]={LABEL}", "-q", ".html_url")
     print("alert: created", out.stdout.strip(), out.stderr.strip())
 
 
 def resolve(title, body):
     """Close an open alert with this title (used when data flows again)."""
-    r = gh("issue", "list", "--label", LABEL, "--state", "open", "--json", "number,title", "--limit", "50")
-    try:
-        open_issues = json.loads(r.stdout or "[]")
-    except json.JSONDecodeError:
-        open_issues = []
-    for issue in open_issues:
+    rp = repo()
+    for issue in open_alerts(rp):
         if issue["title"] == title:
-            gh("issue", "close", str(issue["number"]), "--comment", body)
+            gh("api", f"repos/{rp}/issues/{issue['number']}/comments", "-f", f"body={body}")
+            gh("api", "-X", "PATCH", f"repos/{rp}/issues/{issue['number']}", "-f", "state=closed")
             print(f"alert: closed #{issue['number']}")
 
 
