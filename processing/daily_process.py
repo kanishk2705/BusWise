@@ -58,6 +58,7 @@ def main():
     names = assets(tag)
     if not names:
         print(f"No release {tag}; nothing to process.")
+        daily_alert(day, [f"No data at all was saved for {day} (no release {tag})."])
         return
     workdir = os.path.join("work", day)
     os.makedirs(workdir, exist_ok=True)
@@ -109,6 +110,41 @@ def main():
 
     write_status()
     retention()
+    check_day(s)
+
+
+# Thresholds for a healthy day (old OTD feed: ~5 million rows, ~6,400 buses, ~99.9% polls).
+MIN_ROWS = 2_000_000
+MIN_VEHICLES = 3_000
+MIN_COVERAGE_PCT = 95.0
+MAX_EMPTY_POLLS = 120  # one hour
+
+
+def check_day(s):
+    problems = []
+    if s.get("rows", 0) < MIN_ROWS:
+        problems.append(f"Only {s.get('rows', 0):,} rows kept (expected at least {MIN_ROWS:,}).")
+    if s.get("vehicles", 0) < MIN_VEHICLES:
+        problems.append(f"Only {s.get('vehicles', 0):,} distinct buses (expected at least {MIN_VEHICLES:,}).")
+    if s.get("poll_coverage_pct", 0) < MIN_COVERAGE_PCT:
+        problems.append(f"Poll coverage {s.get('poll_coverage_pct', 0)}% (expected at least {MIN_COVERAGE_PCT}%).")
+    if s.get("empty_or_failed_polls", 0) > MAX_EMPTY_POLLS:
+        problems.append(f"{s.get('empty_or_failed_polls', 0)} empty or failed polls "
+                        f"(more than {MAX_EMPTY_POLLS}, i.e. over an hour without buses).")
+    if problems:
+        daily_alert(s["date"], problems)
+
+
+def daily_alert(day, problems):
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+        import alert
+        alert.alert(f"Data collection alert: incomplete day {day}",
+                    "The daily check found a problem with the data for **" + day + "** (IST):\n\n- "
+                    + "\n- ".join(problems)
+                    + "\n\nSee STATUS.md and the Collect workflow runs for that day.")
+    except Exception as exc:
+        print(f"alert failed: {exc}")
 
 
 def write_status():

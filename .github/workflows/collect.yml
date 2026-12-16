@@ -26,6 +26,7 @@ concurrency:
 permissions:
   contents: write
   actions: write
+  issues: write
 
 jobs:
   collect:
@@ -63,6 +64,13 @@ jobs:
           RUN_TAG: ${{ github.run_id }}
           UPLOAD: "1"
         run: python collector/collect.py
+      - name: Alert if the collector failed
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/alert.py "Data collection alert: collector run failed" \
+            "Collector run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} failed. The next run is queued automatically; check the log if this repeats."
       - name: Keep any files that failed to upload
         if: always()
         uses: actions/upload-artifact@v4

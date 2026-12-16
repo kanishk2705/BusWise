@@ -9,13 +9,17 @@ on:
 
 permissions:
   actions: write
+  contents: read
+  issues: write
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
       - name: Restart collection if it stopped
+        id: wd
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -29,6 +33,14 @@ jobs:
           if [ "$active" -eq 0 ]; then
             gh workflow run collect.yml --ref main -R "$REPO"
             echo "Collector was not running; started a new run." >> "$GITHUB_STEP_SUMMARY"
+            echo "restarted=1" >> "$GITHUB_OUTPUT"
           else
             echo "Collector is running." >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Alert that the collector had stopped
+        if: steps.wd.outputs.restarted == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/alert.py "Data collection alert: collector had stopped" \
+            "The watchdog found no collector running at $(date -u '+%Y-%m-%d %H:%M UTC') and started a new one. A gap of up to 30 minutes is possible."

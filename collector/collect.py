@@ -27,6 +27,16 @@ import pyarrow.parquet as pq
 import requests
 from google.transit import gtfs_realtime_pb2
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
+try:
+    import alert as alerts  # scripts/alert.py
+except Exception:  # pragma: no cover - alerting is optional locally
+    alerts = None
+
+# Raise an alert after this many minutes with no vehicles in any poll.
+ALERT_EMPTY_MINUTES = int(os.environ.get("ALERT_EMPTY_MINUTES", "60"))
+ALERT_TITLE = "Data collection alert: live feed returning no buses"
+
 # Delhi Transport Stack (successor to otd.delhi.gov.in, Dec 2026); key goes in the x-api-key header.
 URL = os.environ.get(
     "OTD_URL",
@@ -195,6 +205,8 @@ def main():
     start = time.time()
     next_flush = start + FLUSH_MINUTES * 60
     polls = kept_total = outages = 0
+    empty_since = None
+    alerted = False
     vehicles = set()
     while time.time() - start < RUN_SECONDS:
         t0 = time.time()
@@ -211,6 +223,27 @@ def main():
                 rec["error"] = f"parse {type(exc).__name__}"
         if rec["entities"] == 0:
             outages += 1
+            empty_since = empty_since or fetched_at
+            if (not alerted and alerts and os.environ.get("UPLOAD") == "1"
+                    and fetched_at - empty_since >= ALERT_EMPTY_MINUTES * 60):
+                alerted = True
+                when = datetime.fromtimestamp(empty_since, IST).strftime("%d %b %Y %H:%M IST")
+                try:
+                    alerts.alert(ALERT_TITLE,
+                                 f"Every poll since **{when}** returned no buses "
+                                 f"(last HTTP status: {status}, error: {err or 'none'}).\n\n"
+                                 "Likely causes: expired or revoked API key, the feed address changed, "
+                                 "or the Delhi Transport Stack feed is down. Collection keeps retrying "
+                                 "every 30 s and this issue closes itself when buses return.")
+                except Exception as exc:
+                    print(f"alert failed: {exc}", flush=True)
+        else:
+            if alerted and alerts:
+                try:
+                    alerts.resolve(ALERT_TITLE, "Buses are being received again; closing automatically.")
+                except Exception as exc:
+                    print(f"alert resolve failed: {exc}", flush=True)
+            empty_since, alerted = None, False
         polls += 1
         kept_total += rec["kept"]
         col.health.append(rec)
