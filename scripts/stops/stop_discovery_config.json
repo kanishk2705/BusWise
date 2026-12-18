@@ -1,0 +1,73 @@
+{
+  "_comment": "Thresholds for scripts/stops/discover_stops.py; each is explained in scripts/stops/README.md",
+  "timezone_offset_minutes": 330,
+  "events": {
+    "stationary_radius_m": 25,
+    "min_gap_s": 45,
+    "slow_kmh": 6,
+    "max_pair_gap_s": 14400,
+    "approach_max_gap_s": 120,
+    "approach_min_move_m": 10
+  },
+  "clustering": {
+    "cell_m": 10,
+    "min_cell_events": 3,
+    "seed_radius_m": 25,
+    "suppress_radius_m": 35,
+    "assign_radius_m": 35,
+    "min_site_events": 5
+  },
+  "direction": {
+    "split_half_angle_deg": 60,
+    "min_group_events": 5,
+    "axis_min_share": 0.2
+  },
+  "pass_through": {
+    "days": [
+      "2026-11-25",
+      "2026-11-29",
+      "2026-12-04",
+      "2026-12-17"
+    ],
+    "radius_m": 35,
+    "sample_step_m": 15,
+    "max_segment_gap_s": 180,
+    "max_segment_m": 1500,
+    "heading_tolerance_deg": 60,
+    "min_passes": 20
+  },
+  "classify": {
+    "min_buses": 3,
+    "min_days": 5,
+    "min_events": 10,
+    "max_spread_m": 20,
+    "night_hours": [
+      0,
+      5
+    ],
+    "night_min_duration_s": 7200,
+    "depot_night_share": 0.3,
+    "depot_median_duration_s": 3600,
+    "terminal_trip_change_share": 0.3,
+    "layover_long_share": 0.4,
+    "layover_long_s": 600,
+    "temporary_max_days": 4,
+    "temporary_top_day_share": 0.5,
+    "high_conf_days": 15,
+    "high_conf_buses": 20,
+    "peak_hours": [
+      8,
+      9,
+      10,
+      17,
+      18,
+      19,
+      20
+    ],
+    "congestion_peak_share": 0.7,
+    "stop_min_hours_active": 12,
+    "local_peak_radius_m": 150,
+    "local_peak_heading_deg": 45
+  },
+  "chart_day": "2026-12-04"
+}
