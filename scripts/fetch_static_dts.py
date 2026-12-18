@@ -71,7 +71,7 @@ for path in ["", "/list", "/files", "/catalog", "/datasets", "/get-files", "/lis
 # 2. Candidate static files.
 hints = [h for h in sys.argv[1:] if h]
 cats = list(dict.fromkeys([h for h in hints if "static" in h.lower()] +
-                          ["static_gtfs", "static", "gtfs_static", "static-gtfs", "gtfs"]))
+                          ["static_gtfs", "static", "gtfs_static", "static-gtfs", "gtfs", "static_data", "otd_static"]))
 files = list(dict.fromkeys([h for h in hints if h.lower().endswith(".zip")] +
                            ["GTFS.zip", "gtfs.zip", "static.zip", "google_transit.zip",
                             "GTFS_Static.zip", "gtfs_static.zip", "static_gtfs.zip", "delhi-buses.zip"]))
@@ -95,13 +95,18 @@ for c in cats:
 if not found:
     for c in cats:
         got = {}
-        for f in ["stops.txt", "routes.txt", "trips.txt", "stop_times.txt", "agency.txt",
-                  "calendar.txt", "shapes.txt"]:
+        for f in ["stops.txt", "routes.txt", "trips.txt", "stop_times.txt", "stops", "routes",
+                  "stops.zip", "routes.zip", "stops.csv", "Stops.txt", "GTFS/stops.txt"]:
             r = s.get(BASE + "/get-file", params={"agency": AGENCY, "category": c, "filename": f},
                       headers=H, timeout=120)
             show(f"get-file category={c} filename={f}", r)
             if r.status_code == 200 and r.content[:200].count(b",") >= 2:
-                got[f] = r.content
+                got[f.split("/")[-1].lower().replace(".csv", ".txt") if "." in f else f + ".txt"] = r.content
+            elif r.status_code == 200 and r.content.startswith(b"PK"):
+                z = zipfile.ZipFile(io.BytesIO(r.content))
+                for n in z.namelist():
+                    got[n.split("/")[-1]] = z.read(n)
+                print("    zip members:", z.namelist())
         if "stops.txt" in got:
             with zipfile.ZipFile("out/static_gtfs.zip", "w", zipfile.ZIP_DEFLATED) as z:
                 for f, b in got.items():
