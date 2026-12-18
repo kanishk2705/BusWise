@@ -1,0 +1,44 @@
+name: Static GTFS from Delhi Transport Stack
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet requests
+      - name: Find dataset names used by the Transport Stack web app
+        id: hints
+        run: |
+          set +e
+          curl -sL https://delhi.transportstack.in -o index.html
+          : > hints.txt
+          for js in $(grep -oE 'src="[^"]+\.js"' index.html | sed 's/src="//;s/"$//'); do
+            case "$js" in http*) url="$js" ;; *) url="https://delhi.transportstack.in/${js#/}" ;; esac
+            curl -sL "$url" -o app.js
+            grep -oE '"/api/[A-Za-z0-9_/.-]+"' app.js | sort -u | head -40
+            grep -oiE '(static[a-z_-]*gtfs[a-z_-]*|gtfs[a-z_-]*static[a-z_-]*|[A-Za-z0-9_.-]+\.zip)' app.js | sort -u | head -40 >> hints.txt
+          done
+          sort -u hints.txt | tr '\n' ' ' > hints_line.txt
+          echo "Hints: $(cat hints_line.txt)"
+          echo "list=$(cat hints_line.txt)" >> "$GITHUB_OUTPUT"
+      - name: Download static GTFS
+        env:
+          OTD_API_KEY: ${{ secrets.OTD_API_KEY }}
+        run: python scripts/fetch_static_dts.py ${{ steps.hints.outputs.list }}
+      - name: Save as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="static-$(TZ=Asia/Kolkata date +%Y-%m-%d)"
+          gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" -t "$tag" -n "Official static GTFS for Delhi buses from the Delhi Transport Stack"
+          gh release upload "$tag" out/static_gtfs.zip --clobber
