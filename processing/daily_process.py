@@ -95,10 +95,25 @@ def main():
         })
     if hel is not None and len(hel):
         empty = int((hel["entities"] == 0).sum())
+        # Longest unbroken stretch of empty polls, in minutes. Scattered empty
+        # polls are normal; a long unbroken stretch means buses were missing.
+        h = hel.sort_values("fetched_at")
+        is_empty = (h["entities"] == 0).to_numpy()
+        t = h["fetched_at"].to_numpy(dtype="float64")
+        longest, start = 0.0, None
+        for i, e in enumerate(is_empty):
+            if e and start is None:
+                start = t[i - 1] if i > 0 else t[i]
+            if not e and start is not None:
+                longest = max(longest, t[i] - start)
+                start = None
+        if start is not None:
+            longest = max(longest, t[-1] - start)
         s.update({
             "polls": int(len(hel)),
             "poll_coverage_pct": round(100 * len(hel) / POLLS_PER_DAY, 1),
             "empty_or_failed_polls": empty,
+            "longest_empty_stretch_min": round(longest / 60, 1),
             "median_latency_ms": float(hel["latency_ms"].median()),
             "dropped": {k: int(hel[k].sum()) for k in
                         ("dropped_bbox", "dropped_stale", "dropped_repeat", "dropped_jump", "dropped_stationary")},
@@ -117,7 +132,8 @@ def main():
 MIN_ROWS = 2_000_000
 MIN_VEHICLES = 3_000
 MIN_COVERAGE_PCT = 95.0
-MAX_EMPTY_POLLS = 120  # one hour
+MAX_EMPTY_POLLS = 120  # fallback only, when the stretch cannot be computed
+MAX_EMPTY_STRETCH_MIN = 60  # alert if buses are missing for over an hour in a row
 
 
 def check_day(s):
@@ -128,9 +144,13 @@ def check_day(s):
         problems.append(f"Only {s.get('vehicles', 0):,} distinct buses (expected at least {MIN_VEHICLES:,}).")
     if s.get("poll_coverage_pct", 0) < MIN_COVERAGE_PCT:
         problems.append(f"Poll coverage {s.get('poll_coverage_pct', 0)}% (expected at least {MIN_COVERAGE_PCT}%).")
-    if s.get("empty_or_failed_polls", 0) > MAX_EMPTY_POLLS:
+    gap = s.get("longest_empty_stretch_min")
+    if gap is not None and gap > MAX_EMPTY_STRETCH_MIN:
+        problems.append(f"Buses were missing for {gap:.0f} minutes in a row "
+                        f"(more than {MAX_EMPTY_STRETCH_MIN} minutes).")
+    elif gap is None and s.get("empty_or_failed_polls", 0) > MAX_EMPTY_POLLS:
         problems.append(f"{s.get('empty_or_failed_polls', 0)} empty or failed polls "
-                        f"(more than {MAX_EMPTY_POLLS}, i.e. over an hour without buses).")
+                        f"(more than {MAX_EMPTY_POLLS}).")
     if problems:
         daily_alert(s["date"], problems)
 
