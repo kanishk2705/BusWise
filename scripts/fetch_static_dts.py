@@ -30,7 +30,7 @@ os.makedirs("out", exist_ok=True)
 def show(label, r):
     ct = r.headers.get("content-type", "")
     print(f"{r.status_code} {ct[:40]:40} {len(r.content):>10} B  {label}")
-    if r.status_code == 200 and ("json" in ct or "text" in ct) and len(r.content) < 200_000:
+    if ("json" in ct or (r.status_code == 200 and "text" in ct)) and len(r.content) < 200_000:
         txt = r.text.replace(key, "***")
         print("   ", txt[:1500].replace("\n", " "))
 

@@ -21,11 +21,14 @@ jobs:
         run: |
           set +e
           curl -sL https://delhi.transportstack.in -o index.html
+          echo "index.html script/link tags:"; grep -oE '<(script|link)[^>]*>' index.html | head -20
           : > hints.txt
-          for js in $(grep -oE 'src="[^"]+\.js"' index.html | sed 's/src="//;s/"$//'); do
+          for js in $(grep -oE '(src|href)="[^"]+\.js"' index.html | sed -E 's/^(src|href)="//;s/"$//'); do
             case "$js" in http*) url="$js" ;; *) url="https://delhi.transportstack.in/${js#/}" ;; esac
             curl -sL "$url" -o app.js
-            grep -oE '"/api/[A-Za-z0-9_/.-]+"' app.js | sort -u | head -40
+            echo "JS $url: $(wc -c < app.js) bytes"
+            grep -oE '"/api/[A-Za-z0-9_/.-]+"|api/[A-Za-z0-9_/.-]+' app.js | sort -u | head -60
+            grep -oE 'category[=:][^,&)}]{1,40}|filename[=:][^,&)}]{1,40}' app.js | sort -u | head -40
             grep -oiE '(static[a-z_-]*gtfs[a-z_-]*|gtfs[a-z_-]*static[a-z_-]*|[A-Za-z0-9_.-]+\.zip)' app.js | sort -u | head -40 >> hints.txt
           done
           sort -u hints.txt | tr '\n' ' ' > hints_line.txt
