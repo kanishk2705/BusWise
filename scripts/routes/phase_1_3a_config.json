@@ -1,0 +1,64 @@
+{
+  "_note": "All thresholds fixed on 19 Dec 2026 before any route-level outcome was computed. Do not tune them to increase the number of reconstructed routes.",
+  "segmentation": {
+    "_why": "A run is one vehicle's continuous movement under one live route_id and trip_id. Breaks follow the Phase 1.1 findings: positions older than 600 s are already dropped, stationary buses report at least every 300 s, implied speeds above 60 km/h are 0.2% of moves.",
+    "max_gap_s": 600,
+    "max_jump_kmh": 80,
+    "break_on_route_change": true,
+    "break_on_trip_change": true,
+    "break_on_day_boundary": true,
+    "min_move_for_heading_m": 15
+  },
+  "projection": {
+    "_why": "GPS points are projected onto a reference line (the route's longest GTFS shape, or for live-only routes its longest GPS run). The segment must point the same way as the bus (within 90 deg) so that a road used in both directions or a loop is not mixed up.",
+    "densify_m": 5,
+    "k_candidates": 16,
+    "max_lateral_m": 100,
+    "heading_tolerance_deg": 90
+  },
+  "path": {
+    "_why": "The observed GPS path is the median GPS position in each 25 m slice along the reference, kept only where at least 3 points from at least 2 different buses fall in the slice.",
+    "bin_m": 25,
+    "min_points_per_bin": 3,
+    "min_buses_per_bin": 2,
+    "gap_bins_to_split": 4,
+    "output_simplify_m": 3
+  },
+  "runs": {
+    "_why": "A run counts as a reconstructed trip if it has at least 10 projected points, covers at least 20% of the path and moves forward along it at least 80% of the time. Full-route trips must cover at least 80% of the path, so partial trips are never counted as full.",
+    "min_points": 10,
+    "trip_min_span_frac": 0.2,
+    "full_trip_min_span_frac": 0.8,
+    "forward_min_frac": 0.8,
+    "reverse_max_frac": 0.2,
+    "min_step_m": 10,
+    "off_path_run_max_projected_frac": 0.5
+  },
+  "stops": {
+    "_why": "Each scheduled stop is placed on the reference in timetable order, searching forward from the previous stop (30 m tolerance) among segments pointing in the stop's timetable direction (within 60 deg). A stop more than 60 m from the reconstructed path is off-route.",
+    "off_route_m": 60,
+    "back_tolerance_m": 30,
+    "heading_tolerance_deg": 60,
+    "passage_window_bins": 1,
+    "stopping_evidence_min_events": 2
+  },
+  "route_match": {
+    "_why": "A live route_id is matched to a static route only when the IDs are identical; spatial agreement grades the match. Live IDs that are not in GTFS v32 are never forced onto a static route: the best spatial candidate is reported as a suggestion only.",
+    "near_m": 50,
+    "high_share": 0.8,
+    "medium_share": 0.5,
+    "candidate_sample_points": 3000,
+    "candidate_densify_m": 20
+  },
+  "unmatched_reference": {
+    "min_reference_points": 30
+  },
+  "confidence": {
+    "_why": "Route-level categories, applied in order: high, medium, low, else insufficient evidence. Live-only routes (no GTFS stop sequence to check) are capped at low.",
+    "high": {"days": 10, "buses": 10, "trips": 30, "coverage": 0.90, "direction": 0.90, "stop_order": 0.95, "stops_on_path": 0.90, "shape_dev_median_m": 25},
+    "medium": {"days": 5, "buses": 3, "trips": 10, "coverage": 0.70, "direction": 0.80, "stop_order": 0.85, "stops_on_path": 0.75},
+    "low": {"trips": 1, "coverage": 0.30},
+    "live_only_cap": "low"
+  },
+  "buckets": 16
+}

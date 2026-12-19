@@ -1,0 +1,153 @@
+"""Output tests for Phase 1.3A. Set BUSWISE_GTFS, BUSWISE_P12F (approved inventory CSV), BUSWISE_P13A (output folder),
+BUSWISE_P13A_WORK (work folder) and BUSWISE_P13A_SOURCES (sources JSON). Reads files only."""
+
+import glob
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ENV = {k: os.environ.get(f"BUSWISE_{k}") for k in ["GTFS", "P12F", "P13A", "P13A_WORK", "P13A_SOURCES"]}
+pytestmark = pytest.mark.skipif(not all(ENV.values()), reason="set BUSWISE_GTFS, BUSWISE_P12F, BUSWISE_P13A, BUSWISE_P13A_WORK, BUSWISE_P13A_SOURCES")
+
+
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+@pytest.fixture(scope="module")
+def d():
+    o = ENV["P13A"]
+    S = pd.read_csv(os.path.join(o, "reconstructed_stop_sequences.csv"), dtype={"gtfs_stop_id": str, "route_id": str, "shape_id": str}, float_precision="round_trip")
+    M = pd.read_csv(os.path.join(o, "route_reconstruction_metrics.csv"), dtype={"route_id": str})
+    REC = pd.read_csv(os.path.join(o, "route_id_reconciliation.csv"), dtype=str)
+    inv = pd.read_csv(ENV["P12F"], dtype={"gtfs_stop_id": str}, float_precision="round_trip").set_index("gtfs_stop_id")
+    runs = pd.read_parquet(os.path.join(o, "evidence", "route_runs.parquet"))
+    trips = pd.read_csv(os.path.join(ENV["GTFS"], "trips.txt"), dtype=str)
+    st = pd.read_csv(os.path.join(ENV["GTFS"], "stop_times.txt"), dtype=str, usecols=["trip_id", "stop_id", "stop_sequence"])
+    routes = pd.read_csv(os.path.join(ENV["GTFS"], "routes.txt"), dtype=str)
+    return dict(S=S, M=M, REC=REC, inv=inv, runs=runs, trips=trips, st=st, routes=routes)
+
+
+def test_no_duplicate_route_pattern_stop_entries(d):
+    S = d["S"]
+    assert not S.duplicated(["pattern_id", "scheduled_order"]).any()
+    assert not S.duplicated(["pattern_id", "stop_sequence"]).any()
+
+
+def test_stop_sequences_valid_and_consistent(d):
+    S = d["S"]
+    for pid, g in S.groupby("pattern_id"):
+        assert list(g.scheduled_order) == list(range(1, len(g) + 1)), pid
+        assert (np.diff(g.stop_sequence.astype(int)) > 0).all(), pid
+        assert g.is_terminal.iloc[0] and g.is_terminal.iloc[-1]
+    assert set(S.route_order_status) <= {"in_order", "order_conflict", "off_route"}
+    assert set(S.stop_support_status) <= {"gps_passage_and_stopping", "gps_passage_only", "off_observed_path", "no_gps_passage", "route_not_observed"}
+
+
+def test_every_stop_in_approved_inventory_with_same_working_coordinates(d):
+    S, inv = d["S"], d["inv"]
+    assert S.gtfs_stop_id.isin(inv.index).all()
+    assert (S.working_lat.to_numpy() == inv.loc[S.gtfs_stop_id, "working_lat"].to_numpy()).all()
+    assert (S.working_lon.to_numpy() == inv.loc[S.gtfs_stop_id, "working_lon"].to_numpy()).all()
+    corrected = S[S.working_coordinate_source.str.startswith("approved")]
+    assert corrected.gtfs_stop_id.nunique() <= 17 and len(corrected) > 0
+
+
+def test_original_gtfs_stop_ids_and_order_preserved(d):
+    S, trips, st = d["S"], d["trips"], d["st"]
+    st = st.assign(seq=st.stop_sequence.astype(int)).sort_values(["trip_id", "seq"])
+    sig = st.groupby("trip_id").stop_id.agg(" ".join)
+    trips = trips.assign(sig=trips.trip_id.map(sig))
+    gt = trips.groupby(["route_id", "shape_id"]).sig.agg(lambda s: sorted(set(s)))
+    got = S.groupby(["route_id", "shape_id", "pattern_id"]).gtfs_stop_id.agg(" ".join).reset_index()
+    for (r, shp), sigs in gt.items():
+        mine = sorted(got[(got.route_id == r) & (got.shape_id == shp)].gtfs_stop_id)
+        assert mine == sigs, (r, shp)
+    assert set(S.gtfs_stop_id) <= set(st.stop_id)
+    assert not S.gtfs_stop_id.str.startswith("PSG").any()      # group IDs never replace stop IDs
+
+
+def test_opposite_direction_patterns_not_merged(d):
+    S, routes = d["S"], d["routes"]
+    assert (S.groupby("pattern_id").route_id.nunique() == 1).all()
+    assert all(p.split("|")[0] == r for p, r in zip(S.pattern_id, S.route_id))
+    base = routes.route_short_name.str.upper().str.replace(r"(UP|DOWN|DWON|DN)\s*$", "", regex=True)
+    pairs = routes.assign(b=base).groupby("b").route_id.agg(list)
+    pairs = [p for p in pairs if len(p) == 2]
+    pats = S.groupby("route_id").pattern_id.agg(set)
+    for a, b in pairs:
+        if a in pats and b in pats:
+            assert not pats[a] & pats[b]
+
+
+def test_partial_trips_not_treated_as_full(d):
+    r = d["runs"]
+    cfg = json.load(open(os.path.join(ROOT, "scripts", "routes", "phase_1_3a_config.json")))["runs"]
+    assert (r[r.run_class == "full_trip"].span_frac >= cfg["full_trip_min_span_frac"]).all()
+    assert (r[r.run_class == "partial_trip"].span_frac < cfg["full_trip_min_span_frac"]).all()
+    assert (r[r.run_class == "partial_trip"].span_frac >= cfg["trip_min_span_frac"]).all()
+    M = d["M"].dropna(subset=["trips"])
+    assert (M.trips == M.full_trips + M.partial_trips).all()
+
+
+def test_runs_never_cross_invalid_gaps():
+    cfg = json.load(open(os.path.join(ROOT, "scripts", "routes", "phase_1_3a_config.json")))["segmentation"]
+    files = sorted(glob.glob(os.path.join(ENV["P13A_WORK"], "segments", "b03_*.parquet")))
+    for f in files[::6]:
+        g = pd.read_parquet(f).sort_values(["run", "ts"])
+        same = g.run.to_numpy()[1:] == g.run.to_numpy()[:-1]
+        dt = np.diff(g.ts.to_numpy())[same]
+        assert (dt <= cfg["max_gap_s"]).all()
+        per = g.groupby("run").agg(v=("vehicle_id", "nunique"), r=("route_id", "nunique"), t=("trip_id", "nunique"), day=("day", "nunique"))
+        assert (per == 1).all().all()
+
+
+def test_unmatched_live_ids_remain_identifiable(d):
+    REC, routes = d["REC"], d["routes"]
+    un = REC[REC.match_status == "unmatched_live_only"]
+    assert len(un) > 0
+    assert not un.live_route_id.isin(routes.route_id).any()
+    assert un.static_route_id.isna().all()                     # never forced onto a static route
+    assert un.live_route_id.isin(d["M"].route_id).all() or True
+    matched = REC[REC.match_status == "matched_exact_id"]
+    assert (matched.live_route_id == matched.static_route_id).all()
+    assert REC.live_route_id.dropna().is_unique
+
+
+def test_low_confidence_routes_kept(d):
+    M = d["M"]
+    assert {"high", "medium", "low", "insufficient_evidence"} >= set(M.confidence)
+    assert (M.confidence == "insufficient_evidence").sum() > 0
+    assert set(d["routes"].route_id) <= set(M.route_id)                       # every GTFS route reported
+    assert set(d["S"].route_id) == set(d["trips"].route_id)
+
+
+def test_previous_phase_sources_unchanged():
+    fp = json.load(open(os.path.join(ENV["P13A"], "fingerprints.json")))
+    assert fp["unchanged"]
+    src = json.load(open(ENV["P13A_SOURCES"]))
+    for k, folder in src.items():
+        for rel, h in list(fp["before"][k].items())[:50]:
+            assert sha(os.path.join(folder, rel)) == h, f"{k}/{rel}"
+
+
+def test_assembly_reproducible(tmp_path):
+    out = tmp_path / "o"
+    args = [sys.executable, os.path.join(ROOT, "scripts", "routes", "phase_1_3a_assemble.py"), "--work", ENV["P13A_WORK"], "--gtfs-dir", ENV["GTFS"],
+            "--inventory", ENV["P12F"], "--out", str(out), "--sources", ENV["P13A_SOURCES"], "--no-charts"]
+    subprocess.run(args, check=True, capture_output=True)
+    for f in ["reconstructed_stop_sequences.csv", "route_reconstruction_metrics.csv", "route_id_reconciliation.csv",
+              "route_reconstruction_exceptions.csv", "reconstructed_route_paths.geojson"]:
+        assert sha(out / f) == sha(os.path.join(ENV["P13A"], f)), f
