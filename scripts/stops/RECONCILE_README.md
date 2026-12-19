@@ -122,3 +122,18 @@ Outputs:
 - `review_run.json`;
 - `p1_review_map.html` (interactive map, drawn by `review_map.py`);
 - `charts/`.
+
+## Phase 1.2D: validation and review-ready inventory (`phase_1_2d.py`)
+
+This step runs the following on the read-only outputs of Phases 1.2A, 1.2B and 1.2C, plus the GTFS files:
+- **Correction checks.** Each proposed coordinate correction is checked for:
+  - route order (does the moved stop pass the previous or next stop on any timetable pattern?);
+  - nearby same-direction official stops and the opposite-direction partner;
+  - terminal-like GPS places;
+  - weak evidence.
+- **Spot-check sample.** About 15 of the corrections are picked for a closer look, with an interactive map.
+- **P2 review.** The 15 P2 misplaced stops are reviewed with the unchanged Phase 1.2C rules (`review_p1_stops.py --priorities P2 --case-types "potentially misplaced official stop"`).
+- **Stop groups.** Suspected duplicates are grouped in a separate `physical_stop_groups.csv`. Opposite-direction partners are never grouped.
+- **Inventory.** `stop_inventory_phase_1_3_proposed.csv` lists all 6,862 stops, with official and proposed values kept in separate columns. No correction is applied.
+
+SHA-256 fingerprints of every source file are recorded before and after the run in `fingerprints.json`.

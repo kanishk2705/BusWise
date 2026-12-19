@@ -81,6 +81,8 @@ def main():
     ap.add_argument("--gtfs-dir", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--config", default=os.path.join(HERE, "review_config.json"))
+    ap.add_argument("--priorities", default="P1", help="comma list of review priorities to take (default P1, as in Phase 1.2C)")
+    ap.add_argument("--case-types", default=",".join(P1_TYPES), help="comma list of case types to take (default: the three P1 official-stop types)")
     a = ap.parse_args()
     t0 = time.time()
     cfg = json.load(open(a.config))
@@ -124,7 +126,7 @@ def main():
     stt = stt.merge(trips, on="trip_id")
 
     # ---- P1 scope
-    p1 = rv[(rv.priority == "P1") & rv.case_type.isin(P1_TYPES)].copy().reset_index(drop=True)
+    p1 = rv[rv.priority.isin(a.priorities.split(",")) & rv.case_type.isin(a.case_types.split(","))].copy().reset_index(drop=True)
     p1.insert(0, "case_id", [f"R{i + 1:03d}" for i in range(len(p1))])
     involved = set(p1.gtfs_stop_id) | set(p1.related[p1.case_type == "suspected duplicate stop"])
     sub = stt[stt.stop_id.isin(involved)]
