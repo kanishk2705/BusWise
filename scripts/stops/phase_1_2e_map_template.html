@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BusWise Phase 1.2E: approval review map</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+ body{margin:0;font:13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;display:flex;height:100vh;color:#222}
+ #side{width:400px;overflow:auto;border-right:1px solid #ddd;padding:10px;box-sizing:border-box}
+ #map{flex:1}
+ h1{font-size:15px;margin:0 0 4px}
+ .warn{background:#fff4e5;border:1px solid #f0c48a;padding:6px;margin:6px 0;font-size:12px}
+ .row{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+ select,input[type=text]{width:100%;box-sizing:border-box;margin:2px 0}
+ .it{padding:6px;border-bottom:1px solid #eee;cursor:pointer}.it:hover{background:#f5f5f5}.it.on{background:#eef4fa}
+ .tag{display:inline-block;padding:0 5px;border-radius:3px;color:#fff;font-size:11px;margin-right:3px}
+ .lg div{margin:2px 0}.sym{display:inline-block;width:18px;text-align:center;font-weight:bold}
+ #detail{background:#fafafa;border:1px solid #ddd;padding:8px;margin:8px 0;display:none;font-size:12px}
+ .leaflet-popup-content{font-size:12px}
+</style></head><body>
+<div id="side">
+<h1>BusWise Phase 1.2E: approval review</h1>
+<div class="warn"><b>Nothing here is approved.</b> Dashed red rings are <i>proposed</i> coordinates only. Every decision starts as <b>pending</b> and is recorded only in <code>phase_1_2e_approval_register.csv</code>.</div>
+<div class="row"><label><input type="checkbox" id="fP1" checked> P1 proposals</label><label><input type="checkbox" id="fP2" checked> P2 proposals</label>
+<label><input type="checkbox" id="fG" checked> stop groups</label><label><input type="checkbox" id="fX"> excluded pairs</label></div>
+<select id="fC"><option value="">all caution levels</option><option>none</option><option>minor</option><option>major</option></select>
+<select id="fD"><option value="">all decision statuses</option><option>pending</option><option>approve</option><option>reject</option><option>defer</option><option>accept_group</option><option>reject_group</option></select>
+<select id="fGrp"><option value="">all stop groups</option></select>
+<input type="text" id="fS" placeholder="search stop ID, name or item ID">
+<div style="margin:4px 0;font-size:12px">Show statuses from a filled-in register: <input type="file" id="reg" accept=".csv"></div>
+<div class="lg">
+<div><span class="sym" style="color:#000">&#10005;</span>official GTFS coordinate (kept)</div>
+<div><span class="sym" style="color:#9E2A2B">&#9711;</span>proposed coordinate, dashed ring (NOT approved, NOT applied)</div>
+<div><span class="sym" style="color:#777">&#9632;</span>nearby official stop</div>
+<div><span class="sym" style="color:#6A4C93">&#9650;</span>opposite-direction partner</div>
+<div><span class="sym" style="color:#E09F3E">&#9670;</span>member of a proposed physical stop group</div>
+<div><span class="sym" style="color:#999">&#8212;</span>official route paths of the stop</div>
+<div>List tags: <span class="tag" style="background:#2A6F97">none</span><span class="tag" style="background:#E09F3E">minor</span><span class="tag" style="background:#9E2A2B">major</span> caution &middot; <span class="tag" style="background:#555">G</span> group &middot; <span class="tag" style="background:#6A4C93">X</span> excluded pair</div>
+</div>
+<div id="count"></div>
+<div id="detail"></div><div id="list"></div></div>
+<div id="map"></div>
+<script>
+const DATA=__DATA__;
+const CC={none:'#2A6F97',minor:'#E09F3E',major:'#9E2A2B'};
+const map=L.map('map',{preferCanvas:false}).setView([28.63,77.15],11);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const over=L.layerGroup().addTo(map), focus=L.layerGroup().addTo(map);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const icon=(h,c,sz)=>L.divIcon({className:'',iconSize:[0,0],html:'<div style="color:'+c+';font:bold '+sz+'px sans-serif;transform:translate(-50%,-55%);text-shadow:0 0 3px #fff">'+h+'</div>'});
+const fmt=(v,d)=>v===null||v===undefined?'n/a':Number(v).toFixed(d);
+for(const g of DATA.groups){const o=document.createElement('option');o.value=g.id;o.textContent=g.id+' '+g.members[0][1];document.getElementById('fGrp').appendChild(o);}
+function propPopup(p){return '<b>'+esc(p.id)+' &middot; '+p.prio+' coordinate proposal</b><br>Stop <b>'+esc(p.sid)+'</b> '+esc(p.name)+' ('+esc(p.cid)+')<br>'+
+ 'Routes ('+p.nroutes+'): '+esc(p.routes.length>160?p.routes.slice(0,160)+' ...':p.routes)+'<br>Timetable trips affected: '+p.trips+'<br>'+
+ '<b>Official (kept):</b> '+esc(p.offtxt)+'<br><b>Proposed (not approved):</b> '+p.prop[0]+', '+p.prop[1]+'<br>'+
+ 'Moved '+fmt(p.moved,0)+' m ('+(p.along>0?'+':'')+fmt(p.along,0)+' m along route) &middot; GPS '+esc(p.cand)+' ('+esc(p.conf)+')<br>'+
+ p.days+' days, '+p.buses+' buses, '+p.events+' events &middot; route coverage '+fmt(100*p.cov,0)+'% &middot; approach '+fmt(p.hd,0)+'&deg; off timetable<br>'+
+ 'Route order: '+esc(p.order)+'<br>'+(p.partner?'Opposite partner '+esc(p.partner[0])+' '+esc(p.partner[1])+': '+fmt(p.partner_d,0)+' m from proposed point<br>':'')+
+ '<b>Caution: <span style="color:'+CC[p.caution]+'">'+p.caution+'</span></b> '+esc(p.reasons)+(p.warn?'<br><i>'+esc(p.warn)+'</i>':'')+
+ (p.spot?'<br>Spot-check #'+p.spot:'')+(p.grp?'<br>Member of group '+p.grp:'')+'<br>Decision: <b>'+p.dec+'</b>';}
+function groupPopup(g){return '<b>'+g.id+' &middot; proposed physical stop group</b><br>'+g.members.map(m=>'<b>'+esc(m[0])+'</b> '+esc(m[1])+' ('+m[4]+' trips; routes '+esc(m[5].length>80?m[5].slice(0,80)+' ...':m[5])+')').join('<br>')+
+ '<br>Spacing: '+esc(g.dists)+' &middot; routes used by all members: '+g.shared+'<br>'+esc(g.why)+'<br><small>Source: '+esc(g.src)+'</small><br>Decision: <b>'+g.dec+'</b><br><small>Accepting links the IDs; it does not merge them or change stop_times.</small>';}
+function exclPopup(x){return '<b>'+x.id+' &middot; excluded from grouping (kept separate)</b><br>'+x.members.map(m=>'<b>'+esc(m[0])+'</b> '+esc(m[1])+' (timetable directions '+esc(m[4])+')').join('<br>')+'<br>'+esc(x.dist)+'<br>'+esc(x.why);}
+function nearMarkers(list,skip){for(const n of list){if(skip.has(n[0]))continue;const isP=n[5],isG=n[6];
+ const m=L.marker([n[2],n[3]],{icon:icon(isP?'&#9650;':(isG?'&#9670;':'&#9632;'),isP?'#6A4C93':(isG?'#E09F3E':'#777'),isP?16:12)});
+ m.bindPopup('<b>'+esc(n[0])+'</b> '+esc(n[1])+'<br>'+esc(n[4])+(isP?' &middot; <b>opposite-direction partner</b>':'')+(isG?' &middot; member of group '+n[6]:'')+'<br>'+n[7]+' timetable trips').addTo(focus);}}
+function showProp(p){focus.clearLayers();sel(p.id);
+ for(const ln of p.lines)L.polyline(ln,{color:'#999',weight:2,opacity:.7}).addTo(focus);
+ nearMarkers(p.near,new Set([p.sid]));
+ if(p.partner)L.marker([p.partner[2],p.partner[3]],{icon:icon('&#9650;','#6A4C93',18)}).bindPopup('<b>Opposite-direction partner</b><br>'+esc(p.partner[0])+' '+esc(p.partner[1])).addTo(focus);
+ L.polyline([p.off,p.prop],{color:'#9E2A2B',dashArray:'5 5',weight:2}).addTo(focus);
+ L.circleMarker(p.prop,{radius:11,color:'#9E2A2B',weight:3,dashArray:'4 3',fill:false}).bindTooltip('PROPOSED &ndash; not approved',{permanent:true,direction:'right',offset:[10,0]}).bindPopup(propPopup(p)).addTo(focus);
+ L.marker(p.off,{icon:icon('&#10005;','#000',24)}).bindTooltip('OFFICIAL '+esc(p.sid),{permanent:true,direction:'left',offset:[-10,0]}).bindPopup(propPopup(p)).addTo(focus);
+ map.fitBounds(L.latLngBounds([p.off,p.prop]).pad(0.8),{maxZoom:18});detail(propPopup(p));}
+function showGroup(g){focus.clearLayers();sel(g.id);const pts=g.members.map(m=>[m[2],m[3]]);
+ nearMarkers(g.near,new Set(g.members.map(m=>m[0])));L.polyline(pts,{color:'#E09F3E',weight:3}).addTo(focus);
+ for(const m of g.members)L.marker([m[2],m[3]],{icon:icon('&#9670;','#E09F3E',20)}).bindTooltip(esc(m[0]),{permanent:true,direction:'right',offset:[8,0]}).bindPopup(groupPopup(g)).addTo(focus);
+ map.setView(pts[0],19);detail(groupPopup(g));}
+function showExcl(x){focus.clearLayers();sel(x.id);const pts=x.members.map(m=>[m[2],m[3]]);
+ for(const m of x.members)L.marker([m[2],m[3]],{icon:icon('&#9650;','#6A4C93',18)}).bindTooltip(esc(m[0]),{permanent:true,direction:'right',offset:[8,0]}).bindPopup(exclPopup(x)).addTo(focus);
+ map.setView(pts[0],19);detail(exclPopup(x));}
+function detail(h){const d=document.getElementById('detail');d.style.display='block';d.innerHTML=h;}
+function sel(id){document.querySelectorAll('.it').forEach(e=>e.classList.toggle('on',e.dataset.id===id));}
+function draw(){over.clearLayers();const el=document.getElementById('list');el.innerHTML='';
+ const P1=fP1.checked,P2=fP2.checked,G=fG.checked,X=fX.checked,c=fC.value,d=fD.value,gs=fGrp.value,q=fS.value.trim().toLowerCase();let n=0;
+ const add=(id,html,fn,lat,lon,col,shape)=>{n++;const div=document.createElement('div');div.className='it';div.dataset.id=id;div.innerHTML=html;div.onclick=fn;el.appendChild(div);
+  (shape?L.marker([lat,lon],{icon:icon(shape,col,14)}):L.circleMarker([lat,lon],{radius:6,color:col,fillColor:col,fillOpacity:.85})).on('click',fn).addTo(over);};
+ for(const p of DATA.props){if((p.prio==='P1'&&!P1)||(p.prio==='P2'&&!P2))continue;if(c&&p.caution!==c)continue;if(d&&p.dec!==d)continue;if(gs&&p.grp!==gs)continue;
+  if(q&&!(p.id+' '+p.sid+' '+p.name).toLowerCase().includes(q))continue;
+  add(p.id,'<span class="tag" style="background:'+CC[p.caution]+'">'+p.caution+'</span><b>'+esc(p.id)+'</b> '+esc(p.prio)+' &middot; '+esc(p.sid)+' '+esc(p.name)+'<br><small>'+p.trips+' trips &middot; moved '+fmt(p.moved,0)+' m &middot; '+p.dec+(p.spot?' &middot; spot-check #'+p.spot:'')+'</small>',()=>showProp(p),p.off[0],p.off[1],CC[p.caution],p.prio==='P2'?'&#9711;':null);}
+ if(G&&!c)for(const g of DATA.groups){if(d&&g.dec!==d)continue;if(gs&&g.id!==gs)continue;const txt=g.id+' '+g.members.map(m=>m[0]+' '+m[1]).join(' ');if(q&&!txt.toLowerCase().includes(q))continue;
+  add(g.id,'<span class="tag" style="background:#555">G</span><b>'+g.id+'</b> '+g.members.map(m=>esc(m[0])).join(' + ')+' '+esc(g.members[0][1])+'<br><small>'+g.span+' m apart &middot; '+g.trips+' trips &middot; '+g.dec+'</small>',()=>showGroup(g),g.members[0][2],g.members[0][3],'#E09F3E','&#9670;');}
+ if(X&&!c&&!d&&!gs)for(const x of DATA.excluded){const txt=x.id+' '+x.members.map(m=>m[0]+' '+m[1]).join(' ');if(q&&!txt.toLowerCase().includes(q))continue;
+  add(x.id,'<span class="tag" style="background:#6A4C93">X</span><b>'+x.id+'</b> '+x.members.map(m=>esc(m[0])).join(' / ')+' '+esc(x.members[0][1])+'<br><small>kept separate: duplicate and opposite-direction pair</small>',()=>showExcl(x),x.members[0][2],x.members[0][3],'#6A4C93','&#9650;');}
+ document.getElementById('count').textContent=n+' items shown';}
+const fP1=document.getElementById('fP1'),fP2=document.getElementById('fP2'),fG=document.getElementById('fG'),fX=document.getElementById('fX'),fC=document.getElementById('fC'),fD=document.getElementById('fD'),fGrp=document.getElementById('fGrp'),fS=document.getElementById('fS');
+[fP1,fP2,fG,fX,fC,fD,fGrp].forEach(e=>e.onchange=draw);fS.oninput=draw;
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}
+ else if(ch==='"')q=true;else if(ch===','){r.push(f);f='';}else if(ch==='\n'){r.push(f);rows.push(r);r=[];f='';}else if(ch!=='\r')f+=ch;}
+ if(f!==''||r.length){r.push(f);rows.push(r);}return rows;}
+document.getElementById('reg').onchange=e=>{const fl=e.target.files[0];if(!fl)return;fl.text().then(t=>{const rows=parseCSV(t);const h=rows[0];const ii=h.indexOf('item_id'),di=h.indexOf('human_decision');
+ if(ii<0||di<0){alert('Not a Phase 1.2E register (needs item_id and human_decision columns)');return;}
+ const m={};for(const r of rows.slice(1))if(r[ii])m[r[ii]]=(r[di]||'pending').trim();
+ for(const p of DATA.props)if(m[p.id])p.dec=m[p.id];for(const g of DATA.groups)if(m[g.id])g.dec=m[g.id];draw();});};
+draw();
+</script></body></html>

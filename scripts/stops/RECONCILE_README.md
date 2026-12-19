@@ -137,3 +137,20 @@ This step runs the following on the read-only outputs of Phases 1.2A, 1.2B and 1
 - **Inventory.** `stop_inventory_phase_1_3_proposed.csv` lists all 6,862 stops, with official and proposed values kept in separate columns. No correction is applied.
 
 SHA-256 fingerprints of every source file are recorded before and after the run in `fingerprints.json`.
+
+## Phase 1.2E: approval register (`phase_1_2e.py`)
+
+This step builds one register for every item that needs a human decision:
+- the 72 P1 and 7 P2 coordinate proposals;
+- the 20 physical stop groups;
+- the 10 duplicate/opposite pairs, as information rows only.
+
+It also builds an interactive map (from `phase_1_2e_map_template.html`) with filters for P1/P2, caution, decision status and group. The map can read a filled-in register to show the decisions on it.
+
+The script checks every record against its source:
+- the GPS candidate coordinates;
+- the GTFS coordinate text;
+- the Phase 1.2C and 1.2D files;
+- the opposite-direction pairs.
+
+It also fingerprints all source folders before and after the run. It needs a scratch re-run of `phase_1_2d.py`, whose work folder holds `validation_all_proposals.csv`. All decisions are written as `pending`.

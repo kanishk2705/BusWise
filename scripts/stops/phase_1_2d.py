@@ -226,6 +226,7 @@ def main():
     val = pd.DataFrame(vrows)
     vp1 = val[val.source_phase == "1.2C (P1)"].sort_values("timetable_trips_affected", ascending=False)
     vp1.to_csv(os.path.join(a.out, "coordinate_correction_validation.csv"), index=False)
+    val.to_csv(os.path.join(a.work, "validation_all_proposals.csv"), index=False)  # P1 and P2 together, scratch copy (added for Phase 1.2E)
 
     # ---- spot-check sample of the 72
     log("spot-check selection")
