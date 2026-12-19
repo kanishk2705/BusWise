@@ -105,3 +105,20 @@ The thresholds were set from the physical setting *before* the run and were not 
 - 150 m: the opposite side of a wide road.
 
 To check sensitivity, change the config and re-run. The run summary records the config hash.
+
+## Phase 1.2C: P1 priority review (`review_p1_stops.py`)
+
+This step reviews the P1 official-stop cases in the 1.2B review list: potentially misplaced, ambiguous and suspected duplicate stops. For each case it gathers the evidence, then gives a *proposed* decision from 1 to 6 using the rules in `review_config.json`. The rules are described in the script docstring and in `review_summary.md`. All inputs are read only, and their fingerprints are checked after the run. Nothing in the cleaned inventory is changed: proposed coordinates sit beside the original GTFS values and wait for approval.
+
+```bash
+python scripts/stops/review_p1_stops.py --reconcile <1.2B output folder> --candidates <1.2A output folder> \
+  --gtfs-dir <GTFS folder> --out <new folder>
+```
+
+Outputs:
+- `p1_priority_review.csv` (one row per case);
+- `stop_review_decisions.csv` (one row per stop);
+- `count_reconciliation.json`;
+- `review_run.json`;
+- `p1_review_map.html` (interactive map, drawn by `review_map.py`);
+- `charts/`.

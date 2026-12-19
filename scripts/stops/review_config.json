@@ -1,0 +1,22 @@
+{
+  "context_radius_m": 200,
+  "nearby_stop_radius_m": 150,
+  "route_context_radius_m": 300,
+  "eligible": {"search_m": 100, "heading_tolerance_deg": 60, "min_route_overlap": 1, "candidate_route_min_events": 2},
+  "shadow_m": 60,
+  "own_evidence_m": 30,
+  "own_evidence_min_days": 5,
+  "duplicate_same_name_max_m": 30,
+  "conflicting_stop_at_proposal_m": 60,
+  "alternative_proposal_margin_m": 30,
+  "alternative_proposal_separation_m": 60,
+  "proposal": {
+    "candidate_class": "possible passenger stop",
+    "candidate_confidence": ["medium"],
+    "min_days": 15,
+    "min_buses": 20,
+    "max_heading_diff_deg": 30,
+    "max_distance_to_own_route_path_m": 30,
+    "min_share_of_stop_routes_seen": 0.5
+  }
+}
