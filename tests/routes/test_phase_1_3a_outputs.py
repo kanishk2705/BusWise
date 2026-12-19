@@ -98,8 +98,8 @@ def test_partial_trips_not_treated_as_full(d):
     assert (r[r.run_class == "full_trip"].span_frac >= cfg["full_trip_min_span_frac"]).all()
     assert (r[r.run_class == "partial_trip"].span_frac < cfg["full_trip_min_span_frac"]).all()
     assert (r[r.run_class == "partial_trip"].span_frac >= cfg["trip_min_span_frac"]).all()
-    M = d["M"].dropna(subset=["trips"])
-    assert (M.trips == M.full_trips + M.partial_trips).all()
+    M = d["M"]
+    assert (M.trips == M.full_trips.fillna(0) + M.partial_trips.fillna(0)).all()     # routes without GPS have 0 trips
 
 
 def test_runs_never_cross_invalid_gaps():
@@ -151,3 +151,21 @@ def test_assembly_reproducible(tmp_path):
     for f in ["reconstructed_stop_sequences.csv", "route_reconstruction_metrics.csv", "route_id_reconciliation.csv",
               "route_reconstruction_exceptions.csv", "reconstructed_route_paths.geojson"]:
         assert sha(out / f) == sha(os.path.join(ENV["P13A"], f)), f
+
+
+@pytest.mark.skipif(not os.environ.get("BUSWISE_SLOW"), reason="set BUSWISE_SLOW=1 to re-run one bucket of the reconstruction (~1 min)")
+def test_reconstruction_bucket_reproducible(tmp_path):
+    """Re-run the reconstruct stage for one bucket in a separate process and compare with the stored bucket outputs."""
+    import shutil
+    work = tmp_path / "w"
+    (work / "segments").mkdir(parents=True)
+    for f in glob.glob(os.path.join(ENV["P13A_WORK"], "segments", "b05_*.parquet")):
+        os.symlink(f, work / "segments" / os.path.basename(f))
+    args = [sys.executable, os.path.join(ROOT, "scripts", "routes", "phase_1_3a.py"), "--raw", "unused", "--gtfs-dir", ENV["GTFS"],
+            "--p12a", os.environ["BUSWISE_P12A"], "--p12b", os.environ["BUSWISE_P12B"], "--inventory", ENV["P12F"], "--work", str(work),
+            "--stage", "reconstruct", "--buckets", "5"]
+    subprocess.run(args, check=True, capture_output=True, env={**os.environ, "PYTHONHASHSEED": "12345"})
+    for k in ["metrics", "stops", "bins", "runs"]:
+        a = pd.read_parquet(work / "buckets" / f"{k}_b05.parquet")
+        b = pd.read_parquet(os.path.join(ENV["P13A_WORK"], "buckets", f"{k}_b05.parquet"))
+        pd.testing.assert_frame_equal(a, b, check_exact=True)

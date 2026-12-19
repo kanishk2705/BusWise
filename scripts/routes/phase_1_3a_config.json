@@ -51,7 +51,11 @@
     "candidate_densify_m": 20
   },
   "unmatched_reference": {
-    "min_reference_points": 30
+    "_why": "Live-only routes have no GTFS shape. Their reference is the most representative long GPS run: among the 30 longest runs, the one along which most of the route's points (sample of 5,000) lie within 50 m.",
+    "min_reference_points": 30,
+    "candidate_runs": 30,
+    "sample_points": 5000,
+    "near_m": 50
   },
   "confidence": {
     "_why": "Route-level categories, applied in order: high, medium, low, else insufficient evidence. Live-only routes (no GTFS stop sequence to check) are capped at low.",

@@ -180,3 +180,13 @@ def test_bus_driving_against_the_route_is_reverse_not_off_path():
     # a run on a different road stays off_path
     rp2 = pd.DataFrame({"run": 8, "ts": np.arange(30), "m": np.nan, "m_free": np.nan})
     assert P.classify_runs(rp2, ref.L, CFG).run_class.iloc[0] == "off_path"
+
+
+def test_live_only_reference_is_representative_not_longest():
+    """A long one-off detour must not become the reference of a live-only route."""
+    rows = []
+    for r in range(6):                                                    # six ordinary trips along one road (5 km)
+        rows += [(r, i, X0 + i * 100.0, Y0 + r) for i in range(50)]
+    rows += [(99, i, X0 + i * 100.0, Y0 + 3000 + (i % 7) * 50) for i in range(120)]   # one long run elsewhere (12 km)
+    g = pd.DataFrame(rows, columns=["run", "ts", "x", "y"])
+    assert P.representative_run(g, CFG) != 99

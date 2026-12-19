@@ -200,7 +200,7 @@ def classify_runs(rp, L, cfg):
         mm = m[a:b]
         pm = mm[np.isfinite(mm)]
         n, npj = b - a, len(pm)
-        span = (pm.max() - pm.min()) / L if npj >= 2 and L > 0 else 0.0
+        span = round((pm.max() - pm.min()) / L, 4) if npj >= 2 and L > 0 else 0.0    # classify on the stored value
         dm = np.diff(pm)
         dm = dm[np.abs(dm) > Rc["min_step_m"]]
         fwd = float((dm > 0).mean()) if len(dm) else np.nan
@@ -224,7 +224,7 @@ def classify_runs(rp, L, cfg):
             cls = "mixed_direction"
         else:
             cls = "short_or_stationary"
-        out.append((run[a], n, npj, round(span, 4), fwd, float(pm.min()) if npj else np.nan, float(pm.max()) if npj else np.nan, cls))
+        out.append((run[a], n, npj, span, fwd, float(pm.min()) if npj else np.nan, float(pm.max()) if npj else np.nan, cls))
     return pd.DataFrame(out, columns=["run", "n_points", "n_projected", "span_frac", "forward_frac", "m_min", "m_max", "run_class"])
 
 
@@ -288,6 +288,30 @@ def place_stops(ref, sx, sy, sheads, cfg):
             k = int(ref.tree.query([x, y])[1])
             res.append((float(ref.cum[k]), float(np.hypot(ref.xy[k, 0] - x, ref.xy[k, 1] - y)), "off_route", "no_timetable_heading" if not hs else "not_checked"))
     return res
+
+
+def representative_run(g, cfg):
+    """Reference for a live-only route: among its longest runs, the one along which most of the route's GPS points lie
+    (a medoid-like choice), so that one unusual long run (deadhead, diversion) does not become the reference."""
+    U = cfg["unmatched_reference"]
+    g = g.sort_values(["run", "ts"])
+    seg = np.hypot(np.diff(g.x.to_numpy()), np.diff(g.y.to_numpy()))
+    same = g.run.to_numpy()[1:] == g.run.to_numpy()[:-1]
+    length = pd.Series(np.where(same, seg, 0.0)).groupby(g.run.to_numpy()[1:]).sum()
+    npts = g.groupby("run").size()
+    cand = length[npts.reindex(length.index).fillna(0) >= U["min_reference_points"]].sort_values(ascending=False, kind="stable").head(U["candidate_runs"])
+    if not len(cand):
+        return int(length.idxmax()) if len(length) else int(g.run.iloc[0])
+    smp = g.sample(min(U["sample_points"], len(g)), random_state=0)
+    sxy = np.column_stack([smp.x, smp.y])
+    best, score = None, -1
+    for r in cand.index:
+        q = g[g.run == r]
+        t = cKDTree(densify(q[["x", "y"]].to_numpy(), 10))
+        sc = int((t.query(sxy, distance_upper_bound=U["near_m"])[0] < np.inf).sum())
+        if sc > score:
+            best, score = r, sc
+    return int(best)
 
 
 def route_confidence(r, cfg):
@@ -364,8 +388,7 @@ def stage_reconstruct(work, cfg, gtfs, inv, stopping, buckets=None):
             else:
                 if len(g) == 0:
                     continue
-                rl = g.groupby("run").apply(lambda q: np.hypot(np.diff(q.sort_values("ts").x), np.diff(q.sort_values("ts").y)).sum(), include_groups=False)
-                best = rl.idxmax()
+                best = representative_run(g, cfg)
                 q = g[g.run == best].sort_values("ts")
                 if len(q) < cfg["unmatched_reference"]["min_reference_points"]:
                     metrics.append({"route_id": rid, "has_static": False, "n_points": len(g), "buses": g.vehicle_id.nunique(), "days": g.day.nunique(),

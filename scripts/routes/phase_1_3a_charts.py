@@ -107,6 +107,11 @@ def draw(work, out, M, S, BINS, RUNS, REC, shapes, trips, R, cfg):
         ax.scatter((s.mx - x0) / 1000, (s.my - y0) / 1000, s=0.6, c="#2A6F97", lw=0)
         m = Mi.loc[rid]
         ax.set_title(f"{name(rid)}: {m.confidence.replace('_', ' ')}\n{why}\ncoverage {m.path_coverage:.0%}, {int(m.trips)} trips, {int(m.buses)} buses", fontsize=7)
+        ext = [b.work_x, b.work_y] if len(b) else [smp.x, smp.y]
+        for k in route_shape.get(rid, []):
+            ext = [np.r_[ext[0], shapes[k][:, 0]], np.r_[ext[1], shapes[k][:, 1]]]
+        ax.set_xlim((np.min(ext[0]) - x0) / 1000 - 1.5, (np.max(ext[0]) - x0) / 1000 + 1.5)
+        ax.set_ylim((np.min(ext[1]) - y0) / 1000 - 1.5, (np.max(ext[1]) - y0) / 1000 + 1.5)
         km(ax)
     fig.legend(handles=[Line2D([], [], marker="o", ls="", color="#C8C8C8", label="raw GPS positions (sample)"),
                         Line2D([], [], marker="o", ls="", color="#2A6F97", label="observed GPS path (25 m medians)"),
@@ -135,7 +140,7 @@ def draw(work, out, M, S, BINS, RUNS, REC, shapes, trips, R, cfg):
     fig, axs = plt.subplots(1, 2, figsize=(7.2, 4.2), gridspec_kw={"wspace": 0.3})
     for ax, rid in zip(axs, [ex_good, partner or ex_good]):
         m = Mi.loc[rid]
-        stops_panel(ax, rid, f"{name(rid)}: scheduled stops in order\n{m.confidence}, order consistency {m.stop_order_consistency:.0%}, {int(m.stops_with_gps_passage)} of {int(m.scheduled_stop_rows_all)} stop rows with GPS passage")
+        stops_panel(ax, rid, f"{name(rid)}: scheduled stops in order\n{m.confidence} confidence, order consistency {m.stop_order_consistency:.0%}\n{int(m.stops_with_gps_passage)} of {int(m.scheduled_stop_rows_all)} stop rows with GPS passage")
     fig.legend(handles=[Line2D([], [], marker="o", ls="", color=c, label=k.replace("_", " ")) for k, c in SUP_COL.items()] +
                        [Line2D([], [], marker="o", ls="", mfc="white", mec="black", label="order conflict or off-route (black edge)"),
                         Line2D([], [], color="#DDDDDD", lw=3, label="reconciled working path"),
@@ -152,7 +157,7 @@ def draw(work, out, M, S, BINS, RUNS, REC, shapes, trips, R, cfg):
     stops_panel(ax, worst, f"{name(worst)}: route with the most order conflicts and off-route stops ({int(cm.set_index('route_id').bad[worst])} stop rows)")
     ax.legend(handles=[Line2D([], [], marker="o", ls="", color=c, label=k.replace("_", " ")) for k, c in SUP_COL.items()] +
                       [Line2D([], [], marker="o", ls="", mfc="white", mec="black", label="order conflict or off-route")], frameon=False, fontsize=6.5,
-              loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=3)
+              loc="upper center", bbox_to_anchor=(0.5, -0.38), ncol=3)
     fig.savefig(os.path.join(cd, "05_route_order_conflicts.png")); plt.close(fig)
 
     # 6. unmatched GPS segments: route with most off-path runs

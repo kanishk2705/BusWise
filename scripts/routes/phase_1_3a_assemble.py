@@ -136,7 +136,7 @@ def main():
             for r_ in {r for s in set(sr[h]) for r in shape_routes.get(s, [])}:
                 tally[r_] = tally.get(r_, 0) + 1
         if tally:
-            best = sorted(tally.items(), key=lambda z: -z[1])
+            best = sorted(tally.items(), key=lambda z: (-z[1], len(z[0]), z[0]))       # deterministic tie-break
             sugg[rid] = (best[0][0], best[0][1] / len(b), sum(1 for _, c in best if c / len(b) >= 0.8))
     rows = []
     allids = sorted(set(live.index) | set(R.index), key=lambda s: (len(s), s))
