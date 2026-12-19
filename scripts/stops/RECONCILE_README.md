@@ -154,3 +154,17 @@ The script checks every record against its source:
 - the opposite-direction pairs.
 
 It also fingerprints all source folders before and after the run. It needs a scratch re-run of `phase_1_2d.py`, whose work folder holds `validation_all_proposals.csv`. All decisions are written as `pending`.
+
+## Phase 1.2F: approved stop inventory (`phase_1_2f.py`)
+
+This step applies the reviewer's decision policy to the Phase 1.2E register:
+- **P1 corrections with no caution (17):** approved and applied to the working coordinates.
+- **P1 with minor caution, R100, and all P2 proposals:** deferred.
+- **The 20 physical stop groups:** accepted as metadata only.
+- **The 10 duplicate/opposite pairs:** kept separate.
+
+Every input relationship is validated before anything is applied. The 12 output invariants are checked before any file is written. SHA-256 fingerprints of GTFS and Phases 1.2A–1.2E are recorded before and after the run.
+
+The output inventory keeps the original GTFS text and numeric coordinates unchanged. It adds `working_lat/lon` columns for Phase 1.3, and the proposed values and their evidence sit in separate columns.
+
+Tests: `tests/stops/test_phase_1_2f_inventory.py`. Set `BUSWISE_GTFS` and `BUSWISE_P12A` … `BUSWISE_P12F` to the input and output folders, then run `pytest`.
