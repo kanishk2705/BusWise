@@ -5,7 +5,7 @@
     "run_classes": ["full_trip", "partial_trip"]
   },
   "projection": {
-    "_why": "Same heading-aware projection as Phase 1.3A, on the same reference line. A stationary point has no movement heading; it takes the heading of the nearest earlier (else later) moving point of the same run, so it cannot snap to the opposite leg of an out-and-back shape. Where the reference passes the same place twice in the same direction (loops), the pass is chosen from the run's own neighbouring positions in time; if that is impossible the point is left unprojected.",
+    "_why": "Same heading-aware projection as Phase 1.3A, on the same reference line. A stationary point has no movement heading; it takes the heading of the nearest earlier (else later) moving point of the same run, so it cannot snap to the opposite leg of an out-and-back shape. Where the reference passes the same place twice in the same direction (loops), the pass is chosen from the run's own progress: the nearest pass at or ahead of the previous projected position (allowing Phase 1.3A's back_tolerance_m of 30 m), or, at the start of a run, the furthest pass at or before the next unambiguous position; if the run gives neither, the point is left unprojected.",
     "loop_overlap_radius_m": 30,
     "loop_min_separation_m": 300,
     "loop_heading_tolerance_deg": 60,
