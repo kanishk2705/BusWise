@@ -102,25 +102,96 @@ def test_partial_trips_not_treated_as_full(d):
     assert (M.trips == M.full_trips.fillna(0) + M.partial_trips.fillna(0)).all()     # routes without GPS have 0 trips
 
 
+def check_segment_integrity(seg_dir, days, n_buckets, seg_cfg):
+    """Exhaustive scan of the segmentation outputs: every expected bucket file of every expected day, every point.
+
+    Fails (AssertionError) on a missing or unreadable expected file, on any run that crosses a gap > max_gap_s, holds a
+    non-increasing timestamp, implies a step faster than max_jump_kmh, or holds more than one vehicle, route ID, trip ID
+    or day, on a run found in more than one bucket file, and on any disagreement with the per-day run summaries
+    (runs_<day>.parquet), so that no run or point can go unchecked. Returns the totals scanned."""
+    assert days, "no expected days"
+    expected = [os.path.join(seg_dir, f"b{b:02d}_{day}.parquet") for day in days for b in range(n_buckets)]
+    missing = [f for f in expected + [os.path.join(seg_dir, f"runs_{day}.parquet") for day in days] if not os.path.isfile(f)]
+    assert not missing, f"missing segmentation files: {missing[:5]} ({len(missing)} in all)"
+    tot = dict(files=0, points=0, runs=0)
+    seen = {}                                                     # run -> file it was first seen in
+    for day in days:
+        try:
+            summary = pd.read_parquet(os.path.join(seg_dir, f"runs_{day}.parquet"), columns=["run", "n"])
+        except Exception as e:                                    # unreadable file = failure, never a silent pass
+            raise AssertionError(f"unreadable runs_{day}.parquet: {e!r}")
+        day_counts = []
+        day_values = set()
+        for b in range(n_buckets):
+            f = os.path.join(seg_dir, f"b{b:02d}_{day}.parquet")
+            try:
+                g = pd.read_parquet(f, columns=["route_id", "trip_id", "vehicle_id", "run", "ts", "x", "y", "day"])
+            except Exception as e:
+                raise AssertionError(f"unreadable {os.path.basename(f)}: {e!r}")
+            assert g[["route_id", "trip_id", "vehicle_id", "run", "ts", "day"]].notna().all().all(), f"empty identity value in {f}"
+            g = g.sort_values(["run", "ts"], kind="stable")
+            run = g.run.to_numpy()
+            same = run[1:] == run[:-1]
+            dt = np.diff(g.ts.to_numpy()).astype(float)[same]
+            step = np.hypot(np.diff(g.x.to_numpy()), np.diff(g.y.to_numpy()))[same]
+            assert (dt > 0).all(), f"repeated or decreasing timestamp inside a run in {f}"
+            assert (dt <= seg_cfg["max_gap_s"]).all(), f"run crosses a gap of {dt.max():.0f} s in {f}"
+            kmh = step / dt * 3.6
+            assert (kmh <= seg_cfg["max_jump_kmh"]).all(), f"run holds a {kmh.max():.1f} km/h jump in {f}"
+            per = g.groupby("run").agg(v=("vehicle_id", "nunique"), r=("route_id", "nunique"), t=("trip_id", "nunique"),
+                                       day=("day", "nunique"), n=("ts", "size"))
+            for col, what in [("v", "vehicle IDs"), ("r", "route IDs"), ("t", "trip IDs"), ("day", "days")]:
+                bad = per.index[per[col] > 1]
+                assert len(bad) == 0, f"{len(bad)} runs hold more than one of {what} in {f}, e.g. run {bad[0]}"
+            for r_ in per.index:
+                assert r_ not in seen, f"run {r_} is split across {seen[r_]} and {os.path.basename(f)}"
+                seen[r_] = os.path.basename(f)
+            day_values |= set(g.day.unique().tolist())
+            day_counts.append(per.n)
+            tot["files"] += 1
+            tot["points"] += len(g)
+            tot["runs"] += len(per)
+        assert len(day_values) <= 1, f"{day}: bucket files disagree on the day index {sorted(day_values)}"
+        got = pd.concat(day_counts).sort_index()
+        want = summary.set_index("run").n.sort_index()
+        assert got.index.equals(want.index), f"{day}: runs in bucket files differ from runs_{day}.parquet"
+        assert (got.to_numpy() == want.to_numpy()).all(), f"{day}: points per run differ from runs_{day}.parquet"
+    return tot
+
+
+def expected_segment_days():
+    """Days come from the raw position files recorded in the Phase 1.3A source fingerprints, not from the work folder."""
+    fp = json.load(open(os.path.join(ENV["P13A"], "fingerprints.json")))
+    return sorted(re.search(r"(\d{4}-\d{2}-\d{2})", k).group(1) for k in fp["before"]["raw_gps"] if k.startswith("positions_"))
+
+
 def test_runs_never_cross_invalid_gaps():
-    cfg = json.load(open(os.path.join(ROOT, "scripts", "routes", "phase_1_3a_config.json")))["segmentation"]
-    files = sorted(glob.glob(os.path.join(ENV["P13A_WORK"], "segments", "b03_*.parquet")))
-    for f in files[::6]:
-        g = pd.read_parquet(f).sort_values(["run", "ts"])
-        same = g.run.to_numpy()[1:] == g.run.to_numpy()[:-1]
-        dt = np.diff(g.ts.to_numpy())[same]
-        assert (dt <= cfg["max_gap_s"]).all()
-        per = g.groupby("run").agg(v=("vehicle_id", "nunique"), r=("route_id", "nunique"), t=("trip_id", "nunique"), day=("day", "nunique"))
-        assert (per == 1).all().all()
+    """Exhaustive: all bucket files of all collected days (16 x 25 = 400 files, every point) of the current evidence set."""
+    cfg = json.load(open(os.path.join(ROOT, "scripts", "routes", "phase_1_3a_config.json")))
+    days = expected_segment_days()
+    tot = check_segment_integrity(os.path.join(ENV["P13A_WORK"], "segments"), days, cfg["buckets"], cfg["segmentation"])
+    assert tot["files"] == len(days) * cfg["buckets"]
+    print(f"\nsegmentation scanned: {tot['files']} files, {tot['points']:,} points, {tot['runs']:,} runs")
+
+
+def check_live_only_ids(REC, M, routes):
+    un = REC[REC.match_status == "unmatched_live_only"]
+    assert len(un) > 0
+    assert un.live_route_id.notna().all() and (un.live_route_id.astype(str).str.strip() != "").all()
+    assert not un.live_route_id.isin(routes.route_id).any()
+    assert un.static_route_id.isna().all()                     # never forced onto a static route
+    live = set(un.live_route_id.astype(str).str.strip())
+    in_metrics = set(M.route_id.dropna().astype(str).str.strip())
+    missing = sorted(live - in_metrics)
+    assert not missing, f"{len(missing)} live-only route IDs missing from the metrics, e.g. {missing[:5]}"
+    rows = M[M.route_id.astype(str).str.strip().isin(live)]
+    assert len(rows) == len(live) and not rows.has_static.astype(bool).any()   # one row each, as a live-only route
+    return un
 
 
 def test_unmatched_live_ids_remain_identifiable(d):
-    REC, routes = d["REC"], d["routes"]
-    un = REC[REC.match_status == "unmatched_live_only"]
-    assert len(un) > 0
-    assert not un.live_route_id.isin(routes.route_id).any()
-    assert un.static_route_id.isna().all()                     # never forced onto a static route
-    assert un.live_route_id.isin(d["M"].route_id).all() or True
+    REC = d["REC"]
+    check_live_only_ids(REC, d["M"], d["routes"])
     matched = REC[REC.match_status == "matched_exact_id"]
     assert (matched.live_route_id == matched.static_route_id).all()
     assert REC.live_route_id.dropna().is_unique
