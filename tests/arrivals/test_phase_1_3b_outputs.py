@@ -63,22 +63,25 @@ def test_visits_reconcile_with_coverage_routes_and_days(ctx):
     rc = pd.read_csv(os.path.join(ENV["P13B"], "route_arrival_coverage.csv"), dtype={"route_id": str})
     dm = pd.read_csv(os.path.join(ENV["P13B"], "stop_arrival_daily_metrics.csv"), dtype={"service_date": str})
     cats = sorted(C.EVENT_CATS | C.EXC_VISIT_CATS)
-    recount = []
+    by_parts, day_parts, n_all = [], [], 0
     for fe, fx in zip(parts("events"), parts("exceptions")):
         E = pd.read_parquet(fe, columns=["pattern_id", "scheduled_order", "evidence_category", "service_date"])
         X = pd.read_parquet(fx, columns=["pattern_id", "scheduled_order", "exception_type", "service_date"]).rename(columns={"exception_type": "evidence_category"})
-        recount.append(pd.concat([E, X]))
-    A = pd.concat(recount, ignore_index=True)
-    by = A.groupby(["pattern_id", "scheduled_order", "evidence_category"]).size().unstack(fill_value=0).reindex(columns=cats, fill_value=0)
+        A = pd.concat([E, X], ignore_index=True)
+        n_all += len(A)
+        by_parts.append(A.groupby(["pattern_id", "scheduled_order", "evidence_category"]).size())
+        day_parts.append(A.groupby("service_date").size())
+        del A, E, X
+    by = pd.concat(by_parts).groupby(level=[0, 1, 2]).sum().unstack(fill_value=0).reindex(columns=cats, fill_value=0)
     c = cov.set_index(["pattern_id", "scheduled_order"])[cats]
     c = c[c.sum(axis=1) > 0]
     assert c.sort_index().equals(by.sort_index().astype(c.dtypes.iloc[0])), "stop_visit_coverage differs from a recount of events + exceptions"
     assert (cov.expected_visits == cov[cats].sum(axis=1)).all()
-    assert int(rc[cats].to_numpy().sum()) == len(A), "route coverage does not sum to all visit rows"
-    d = A.groupby("service_date").size()
+    assert int(rc[cats].to_numpy().sum()) == n_all, "route coverage does not sum to all visit rows"
+    d = pd.concat(day_parts).groupby(level=0).sum()
     assert (dm.set_index("service_date").expected_visits.reindex(d.index) == d).all(), "daily expected visits differ from the recount"
     chk = json.load(open(os.path.join(ENV["P13B"], "phase_1_3b_checks.json")))
-    assert chk["events_plus_visit_exceptions_equal_expected"] and chk["expected_visits"] == len(A)
+    assert chk["events_plus_visit_exceptions_equal_expected"] and chk["expected_visits"] == n_all
     assert chk["scanned_equals_gtfs_full_partial"], "not every full/partial run of a GTFS route was scanned"
     # every pattern stop of the reconstructed sequences appears in the coverage table
     S = ctx["S"].reset_index()
