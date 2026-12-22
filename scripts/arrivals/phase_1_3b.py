@@ -173,24 +173,27 @@ def motion(run, ts, x, y, M):
     return dict(dt=dt, step=step, v=v, v_next=v_next, cluster=cluster, in_ep=in_ep, slow=slow, n=n)
 
 
-def build_items(run_idx, ts, x, y, m, mo, run_first, run_last):
+def build_items(run_idx, ts, x, y, m, lat, mo):
     """Evidence items: stationary episodes (>= 2 linked points) and single slow points. Measure = median of the
     item's projected measures; an item with no projected point is dropped (no position along the route)."""
     ep = mo["in_ep"]
     rows = []
     if ep.any():
-        e = pd.DataFrame({"cl": mo["cluster"][ep], "i": np.flatnonzero(ep), "m": m[ep], "x": x[ep], "y": y[ep]})
+        e = pd.DataFrame({"cl": mo["cluster"][ep], "i": np.flatnonzero(ep), "m": m[ep], "x": x[ep], "y": y[ep],
+                          "lat": np.where(np.isfinite(m[ep]), lat[ep], np.nan)})
         g = e.groupby("cl")
-        a = g.agg(i0=("i", "min"), i1=("i", "max"), n=("i", "size"), m=("m", "median"), x=("x", "mean"), y=("y", "mean"))
+        a = g.agg(i0=("i", "min"), i1=("i", "max"), n=("i", "size"), m=("m", "median"), x=("x", "mean"), y=("y", "mean"), lat=("lat", "min"))
+        a["ip"] = e[np.isfinite(e.m)].groupby("cl").i.min().reindex(a.index)       # first projected point of the episode
         a["kind"] = "episode"
         rows.append(a.reset_index(drop=True))
     sl = np.flatnonzero(mo["slow"])
     if len(sl):
-        rows.append(pd.DataFrame({"i0": sl, "i1": sl, "n": 1, "m": m[sl], "x": x[sl], "y": y[sl], "kind": "slow_point"}))
+        rows.append(pd.DataFrame({"i0": sl, "i1": sl, "n": 1, "m": m[sl], "x": x[sl], "y": y[sl], "lat": lat[sl], "ip": sl, "kind": "slow_point"}))
     if not rows:
-        return pd.DataFrame(columns=["i0", "i1", "n", "m", "x", "y", "kind", "run"])
+        return pd.DataFrame(columns=["i0", "i1", "n", "m", "x", "y", "lat", "ip", "kind", "run"])
     it = pd.concat(rows, ignore_index=True)
     it = it[np.isfinite(it.m)].reset_index(drop=True)
+    it["ip"] = it.ip.astype(int)
     it["run"] = run_idx[it.i0.to_numpy()]
     return it
 
@@ -210,7 +213,7 @@ def scan_route(rid, pts, ref, amb, slots_by_pid, pat_trees, excluded_by_pid, cfg
     fin = np.isfinite(m)
     cand, best, nproj = associate(run_idx, n_runs, x, y, fin, pat_trees, C["pattern_association"])
     mo = motion(run, ts, x, y, C["motion"])
-    items = build_items(run_idx, ts, x, y, m, mo, first, last)
+    items = build_items(run_idx, ts, x, y, m, lat, mo)
     # per-run measure extent and monotone progress (cummax of projected measures, time order)
     mm = np.where(fin, m, -np.inf)
     cm = pd.Series(mm).groupby(run_idx).cummax().to_numpy()
@@ -358,7 +361,7 @@ def classify(V, items, run_idx, first, last, ts, x, y, m, lat, hd, mo, cm, keyc,
     freeflow = (ffc[w1 + 1] - ffc[w0 + 1]) > 0          # intervals ending at w0+1 .. w1 (both ends inside window)
     out = {k: np.full(n, np.nan) for k in ["arrival_lower_ts", "arrival_upper_ts", "departure_lower_ts", "departure_upper_ts",
                                             "passage_lower_ts", "passage_upper_ts", "evidence_first_ts", "evidence_last_ts",
-                                            "along_offset_m", "min_dist_to_stop_m", "lateral_offset_m", "heading_diff_deg",
+                                            "along_offset_m", "min_dist_to_stop_m", "lateral_offset_m", "heading_diff_deg", "heading_diff_at_stop_deg",
                                             "speed_in_kmh", "speed_out_kmh", "gap_before_s", "gap_after_s", "dwell_min_s", "dwell_max_s"]}
     nsup = np.zeros(n, int)
     cat = V.category.to_numpy().astype(object)
@@ -394,9 +397,11 @@ def classify(V, items, run_idx, first, last, ts, x, y, m, lat, hd, mo, cm, keyc,
         out["min_dist_to_stop_m"][rows] = I.dd.to_numpy()
         out["speed_in_kmh"][rows] = np.where(a_cens, np.nan, mo["v"][i0])
         out["speed_out_kmh"][rows] = np.where(d_cens, np.nan, mo["v_next"][i1])
-        out["lateral_offset_m"][rows] = lat[i0]
-        mid = (i0 + i1) // 2
-        out["heading_diff_deg"][rows] = angdiff(hd[mid], bear[rows])
+        out["lateral_offset_m"][rows] = I.lat.to_numpy()
+        ip = I.ip.to_numpy()
+        k_obs = np.clip(np.searchsorted(ref.cum, m[ip]), 0, len(ref.cum) - 1)
+        out["heading_diff_deg"][rows] = angdiff(hd[ip], ref.bear[k_obs])            # where the observation lies on the route
+        out["heading_diff_at_stop_deg"][rows] = angdiff(hd[ip], bear[rows])         # against the route direction at the stop
         nsup[rows] = I.n.to_numpy()
         out["evidence_first_ts"][rows] = np.fmin(out["evidence_first_ts"][rows], np.where(a_cens, t0, prev_t))
         out["evidence_last_ts"][rows] = np.fmax(out["evidence_last_ts"][rows], np.where(d_cens, t1, next_t))
@@ -489,7 +494,9 @@ def classify(V, items, run_idx, first, last, ts, x, y, m, lat, hd, mo, cm, keyc,
         out["min_dist_to_stop_m"][rows] = np.where(ok, np.fmin(dist_i, dist_j), np.where(inrun, dist_j, np.nan))
         out["along_offset_m"][rows] = np.where(ok, np.where(al_i < al_j, m[ipc], m[jj]) - ms[rows], np.nan)
         out["lateral_offset_m"][rows] = np.where(inrun, lat[jj], np.nan)
-        out["heading_diff_deg"][rows] = np.where(inrun, angdiff(hd[jj], bear[rows]), np.nan)
+        k_obs = np.clip(np.searchsorted(ref.cum, m[jj]), 0, len(ref.cum) - 1)
+        out["heading_diff_deg"][rows] = np.where(inrun, angdiff(hd[jj], ref.bear[k_obs]), np.nan)
+        out["heading_diff_at_stop_deg"][rows] = np.where(inrun, angdiff(hd[jj], bear[rows]), np.nan)
         out["speed_in_kmh"][rows] = np.where(ok, mo["v"][jj], np.nan)
         nsup[rows] = np.where(ok, np.where(near, 2, 0), 0)
     W_ = V.copy()

@@ -93,9 +93,10 @@ def check_events(E, ctx, keys=None):
         q = kind == k
         assert (E.loc[q, "event_ts_repr"] == (E.loc[q, lo] + E.loc[q, hi]) / 2).all(), f"event_ts_repr is not the {k}"
     assert E.event_ts_repr.notna().all() and E.event_ts_kind.isin(["arrival_interval_midpoint", "departure_interval_midpoint", "passage_interval_midpoint"]).all(), "event without a bounded representative time"
-    # direction: the bus moves the way of the route where the event is observed
+    # direction: the bus moves the way of the route where the event's observation lies on the route
     hdiff = E.heading_diff_deg
     assert (hdiff[hdiff.notna()] <= 90.0 + 1e-6).all(), "event observed with the bus heading against the route (direction mismatch)"
+    assert E.lateral_offset_m.dropna().map(np.isfinite).all() and (E.lateral_offset_m.dropna() <= 100.0 + 1e-6).all(), "event observation off the route (lateral offset)"
     # classification rules (predeclared), re-checked from the row's own evidence
     cat = E.evidence_category
     st = E[cat == "strong_arrival"]

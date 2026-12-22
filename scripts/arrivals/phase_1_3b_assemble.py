@@ -38,7 +38,7 @@ EVENT_COLS = ["event_id", "evidence_category", "category_reason", "event_ts_kind
               "pattern_candidates", "scheduled_order", "stop_sequence", "gtfs_stop_id", "canonical_stop_id", "stop_name",
               "visit_occurrence", "is_terminal", "stop_working_lat", "stop_working_lon", "working_coordinate_source",
               "physical_stop_group_id", "stop_measure_m", "along_offset_m", "min_dist_to_stop_m", "lateral_offset_m",
-              "heading_diff_deg", "speed_in_kmh", "speed_out_kmh", "gap_before_s", "gap_after_s", "n_supporting_obs",
+              "heading_diff_deg", "heading_diff_at_stop_deg", "speed_in_kmh", "speed_out_kmh", "gap_before_s", "gap_after_s", "n_supporting_obs",
               "evidence_item_kind", "evidence_item_zone", "n_other_items", "freeflow_context", "evidence_first_ts",
               "evidence_last_ts", "route_confidence", "stop_support_status_1_3a", "route_order_status_1_3a", "heading_check_1_3a"]
 EXC_COLS = ["exception_level", "exception_type"] + [c if c != "event_id" else "visit_id" for c in EVENT_COLS if c != "evidence_category"] + ["n_runs", "n_points"]

@@ -12,6 +12,7 @@ import os
 import sys
 
 import matplotlib
+import matplotlib.ticker
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
@@ -97,6 +98,7 @@ def chart03(out, cov, S):
         ax.set_title(title)
         ax.set_aspect(1 / np.cos(np.deg2rad(28.6)))
         ax.set_xlabel("longitude")
+        ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(4))
         cb = fig.colorbar(sc, ax=ax, shrink=0.7, orientation="horizontal", pad=0.12)
         cb.set_label("share of the stop's expected visits")
     axs[0].set_ylabel("latitude")
