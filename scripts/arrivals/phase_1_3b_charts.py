@@ -48,7 +48,7 @@ def chart01(out, cov):
     ax.invert_yaxis()
     ax.set_xlim(0, 1)
     ax.set_xlabel("share of expected stop visits")
-    ax.set_title("Arrival evidence rises with Phase 1.3A route confidence; most other visits are passages")
+    ax.set_title("At every route confidence level, arrival evidence is a small share; passages dominate")
     ax.legend(ncol=5, loc="upper center", bbox_to_anchor=(0.45, -0.28))
     fig.savefig(os.path.join(out, "01_visit_evidence_by_route_confidence.png"))
     plt.close(fig)
@@ -75,7 +75,7 @@ def chart02(out, ev_files):
     ax.set_xlabel("width of the time bound (s)")
     ax.set_ylabel("cumulative share")
     ax.set_title("Event times are intervals, not instants")
-    ax.legend(loc="lower right")
+    ax.legend(loc="center right")
     fig.savefig(os.path.join(out, "02_time_bound_widths.png"))
     plt.close(fig)
     return {"arrival_width_median_s": float(np.median(aw)), "arrival_width_p90_s": float(np.percentile(aw, 90)),
@@ -102,7 +102,7 @@ def chart03(out, cov, S):
         cb = fig.colorbar(sc, ax=ax, shrink=0.7, orientation="horizontal", pad=0.16)
         cb.set_label("share of the stop's expected visits")
     axs[0].set_ylabel("latitude")
-    axs[0].legend(loc="upper right", markerscale=4)
+    fig.text(0.5, 0.0, f"grey points: stops with no expected visit ({len(none):,} stops)", ha="center", fontsize=8, color="#6B6B6B")
     fig.savefig(os.path.join(out, "03_stop_map_evidence.png"))
     plt.close(fig)
     return {"stops_with_expected_visits": int((g.expected_visits > 0).sum()), "stops_without_expected_visits": int(len(none))}
