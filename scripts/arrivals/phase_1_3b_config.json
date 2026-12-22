@@ -1,0 +1,51 @@
+{
+  "_note": "Fixed on 22 Dec 2026 BEFORE any Phase 1.3B event output was computed, and committed before the first run. Do not tune to raise the number of arrival events. Basis: measured within-run GPS interval (median 33 s, p75 55 s, p90 99 s, p95 187 s; Phase 1.3B prerequisite inspection), consecutive stop spacing on reconstructed patterns (p1 128 m, median 491 m), Phase 1.2F stop-coordinate offsets (median lateral offset to the path 5.9-7.4 m) and the Phase 1.3A thresholds.",
+  "inputs": {
+    "_why": "Only runs that Phase 1.3A classified as full or partial trips along a GTFS route are scanned for stop visits; reverse, mixed, off-path and short/stationary runs are counted, never scanned. Live-only route IDs have no validated GTFS stop sequence and are reported as exceptions.",
+    "run_classes": ["full_trip", "partial_trip"]
+  },
+  "projection": {
+    "_why": "Same heading-aware projection as Phase 1.3A, on the same reference line. A stationary point has no movement heading; it takes the heading of the nearest earlier (else later) moving point of the same run, so it cannot snap to the opposite leg of an out-and-back shape. Where the reference passes the same place twice in the same direction (loops), the pass is chosen from the run's own neighbouring positions in time; if that is impossible the point is left unprojected.",
+    "loop_overlap_radius_m": 30,
+    "loop_min_separation_m": 300,
+    "loop_heading_tolerance_deg": 60,
+    "resolve_radius_m": 40
+  },
+  "pattern_association": {
+    "_why": "A run is associated with the GTFS pattern(s) of its own route ID whose own shape lies within near_m of the largest share of its projected points. Patterns within tie_margin of the best are tied: stops common to all tied patterns are scanned under the first pattern ID (sorted) with the tie recorded; other stops become ambiguous_pattern exceptions. Runs below min_share match no pattern.",
+    "near_m": 40,
+    "min_share": 0.8,
+    "tie_margin": 0.02,
+    "common_stop_tolerance_m": 30
+  },
+  "motion": {
+    "_why": "Speeds are derived from consecutive positions of the same run (never the feed speed field). Two consecutive observations within stationary_step_m are stationary (15 m = GPS jitter allowance, as Phase 1.3A's minimum movement for a heading). A single observation is slow when the mean derived speed over its two adjacent intervals, each at most slow_max_interval_s, is at most slow_mean_speed_kmh. Free-flow context: some interval of the same run with derived speed >= freeflow_speed_kmh inside the evidence window (context_window_m either side of the stop along the route).",
+    "stationary_step_m": 15,
+    "slow_mean_speed_kmh": 10,
+    "slow_max_interval_s": 120,
+    "freeflow_speed_kmh": 15,
+    "context_window_m": 300
+  },
+  "stop_zone": {
+    "_why": "Inner zone: where a bus serving the stop stands (bus length + bay + GPS error + coordinate offset). Outer zone: stopping nearby that cannot be told apart from a queue or signal near the stop. An evidence item whose two nearest pattern stops are both in the inner zone and within association_margin_m of each other is not assigned to either.",
+    "inner_along_m": 40,
+    "inner_dist_m": 50,
+    "outer_along_m": 80,
+    "outer_dist_m": 100,
+    "association_margin_m": 15
+  },
+  "timing": {
+    "_why": "An arrival or departure bound wider than max_bound_interval_s (about 3-4 missed observations) is kept but does not count as strong. A stationary episode longer than max_intermediate_dwell_s at a non-terminal stop is ambiguous (layover, breakdown or congestion).",
+    "max_bound_interval_s": 120,
+    "max_intermediate_dwell_s": 300
+  },
+  "passage": {
+    "_why": "Passage only: the run's projected positions cross the stop's measure between two observations at most max_bracket_gap_s apart, at least one of them within near_along_m along the route and near_dist_m of the stop, with no unprojected observation in between. Crossing alone, with no nearby observation or a wider gap, is insufficient evidence; it is never treated as a visit.",
+    "near_along_m": 100,
+    "near_dist_m": 150,
+    "max_bracket_gap_s": 120
+  },
+  "extent_tolerance_m": 40,
+  "time_convention": "Arrival = start of the stationary dwell at the stop, bounded by the last observation before the dwell (lower) and the first dwell observation (upper). Departure = end of the dwell, bounded by the last dwell observation (lower) and the next observation (upper). Passage = crossing of the stop's measure, bounded by the bracketing observations. event_ts_repr is the midpoint of the bounds of the event named in event_ts_kind; it is a convention, not an observed instant. Censored bounds (run starts or ends at the stop) are left empty.",
+  "buckets": 16
+}
