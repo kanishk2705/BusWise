@@ -1,6 +1,7 @@
 """Output tests for Phase 1.3B. Set BUSWISE_P13B (output folder), BUSWISE_P13A, BUSWISE_P13A_WORK, BUSWISE_P12F,
 BUSWISE_GTFS and BUSWISE_P13B_SOURCES. Reads files only; checks every row of every bucket."""
 
+import csv
 import gc
 import glob
 import gzip
@@ -117,10 +118,10 @@ def test_loop_repeat_visits_are_kept_and_ordered():
 def test_csv_exports_match_the_parquet_rows():
     n = 0
     with gzip.open(os.path.join(ENV["P13B"], "stop_arrival_events.csv.gz"), "rt") as f:
-        head = f.readline().rstrip("\n").split(",")
+        head = next(csv.reader([f.readline()]))
         for _ in f:
             n += 1
-    assert head[0] == "event_id"
+    assert head[0] == "event_id" and len(head) == len(pd.read_parquet(parts("events")[0]).columns)
     assert n == sum(len(pd.read_parquet(p, columns=["event_id"])) for p in parts("events"))
 
 
