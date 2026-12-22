@@ -43,13 +43,24 @@ def main():
     cols = ["event_id", "evidence_category", "run", "route_id", "vehicle_id", "trip_id", "service_date", "gtfs_stop_id", "stop_working_lat", "stop_working_lon",
             "arrival_lower_ts", "arrival_upper_ts", "departure_lower_ts", "departure_upper_ts", "passage_lower_ts", "passage_upper_ts", "is_terminal"]
     rng = np.random.default_rng(a.seed)
+    files = sorted(os.path.join(a.p13b, "evidence", f) for f in os.listdir(os.path.join(a.p13b, "evidence")) if f.startswith("events_b"))
+    # pass 1: category of every row (global position = file order, row order); pass 2: read only the sampled rows
+    cats = [pd.read_parquet(f, columns=["evidence_category"]).evidence_category.to_numpy() for f in files]
+    allc = np.concatenate(cats)
+    offs = np.cumsum([0] + [len(c) for c in cats])
+    pick = []
+    for c in sorted(set(allc)):
+        idx = np.flatnonzero(allc == c)
+        pick.append(np.sort(rng.choice(idx, min(a.per_category, len(idx)), replace=False)))
+    pick = np.sort(np.concatenate(pick))
+    del allc, cats
     parts = []
-    files = sorted(f for f in os.listdir(os.path.join(a.p13b, "evidence")) if f.startswith("events_b"))
-    for f in files:
-        parts.append(pd.read_parquet(os.path.join(a.p13b, "evidence", f), columns=cols))
-    E = pd.concat(parts, ignore_index=True)
-    sample = pd.concat([g.iloc[rng.choice(len(g), min(a.per_category, len(g)), replace=False)] for _, g in E.groupby("evidence_category")]).sort_values(["service_date", "run"])
-    del E, parts
+    for k, f in enumerate(files):
+        sel = pick[(pick >= offs[k]) & (pick < offs[k + 1])] - offs[k]
+        if len(sel):
+            parts.append(pd.read_parquet(f, columns=cols).iloc[sel])
+    sample = pd.concat(parts, ignore_index=True).sort_values(["service_date", "run"])
+    del parts
     rows = []
     for date, g in sample.groupby("service_date"):
         raw = pd.read_parquet(os.path.join(a.raw, f"positions_{date}.parquet"), columns=["vehicle_id", "route_id", "trip_id", "lat", "lon", "ts"])

@@ -1,6 +1,7 @@
 """Output tests for Phase 1.3B. Set BUSWISE_P13B (output folder), BUSWISE_P13A, BUSWISE_P13A_WORK, BUSWISE_P12F,
 BUSWISE_GTFS and BUSWISE_P13B_SOURCES. Reads files only; checks every row of every bucket."""
 
+import gc
 import glob
 import gzip
 import hashlib
@@ -41,6 +42,8 @@ def test_every_event_row_passes_the_independent_checks(ctx):
         ids |= set(E.event_id)
         total += r["rows"]
         back += r["out_of_order_pairs"]
+        del E
+        gc.collect()
     chk = json.load(open(os.path.join(ENV["P13B"], "phase_1_3b_checks.json")))
     assert total == chk["visit_rows_events"]
     print(f"\nevent rows checked: {total:,}; consecutive stop pairs with an earlier representative time: {back:,}")

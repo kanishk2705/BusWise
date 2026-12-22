@@ -27,6 +27,8 @@ def load_context(p13a, p13a_work, inventory, gtfs):
     RR = pd.read_parquet(os.path.join(p13a, "evidence", "route_runs.parquet"), columns=["run", "route_id", "vehicle_id", "trip_id", "date", "run_class", "t0", "t1"])
     inv = pd.read_csv(inventory, dtype={"gtfs_stop_id": str}, float_precision="round_trip").set_index("gtfs_stop_id")
     routes = set(pd.read_csv(os.path.join(gtfs, "routes.txt"), dtype=str).route_id)
+    S = S[["pattern_id", "scheduled_order", "route_id", "gtfs_stop_id", "stop_sequence", "visit_occurrence", "route_order_status"]]
+    inv = inv[["working_lat", "working_lon", "official_lat", "official_lon", "coordinate_decision", "proposed_lat", "proposed_lon"]]
     return dict(S=S.set_index(["pattern_id", "scheduled_order"]), RR=RR.set_index("run"), inv=inv, routes=routes,
                 live_only=set(REC[REC.match_status == "unmatched_live_only"].live_route_id), p13a_work=p13a_work)
 
