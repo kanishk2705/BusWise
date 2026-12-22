@@ -27,7 +27,7 @@
     "context_window_m": 300
   },
   "stop_zone": {
-    "_why": "Inner zone: where a bus serving the stop stands (bus length + bay + GPS error + coordinate offset). Outer zone: stopping nearby that cannot be told apart from a queue or signal near the stop. An evidence item whose two nearest pattern stops are both in the inner zone and within association_margin_m of each other is not assigned to either.",
+    "_why": "Inner zone: where a bus serving the stop stands (bus length + bay + GPS error + coordinate offset). Outer zone: stopping nearby that cannot be told apart from a queue or signal near the stop. An evidence item whose two nearest pattern stops are both in the inner zone and within association_margin_m of each other is not assigned to either. An evidence item lying behind the run's progress so far (more than Phase 1.3A's back_tolerance_m of 30 m behind the furthest projected position already reached) is a later revisit of that place and is not assigned to any stop.",
     "inner_along_m": 40,
     "inner_dist_m": 50,
     "outer_along_m": 80,

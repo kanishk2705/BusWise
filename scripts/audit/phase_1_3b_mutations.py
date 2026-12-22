@@ -160,6 +160,18 @@ def main():
             E.loc[b, c] = E.loc[a, c]
     R.append(case("one stationary episode copied to a second stop of the run", ev(episode_two_stops), True, "two stops"))
 
+    def order_swap(E):
+        p = E[E.evidence_category == "passage_only"]
+        r = p.run.value_counts()
+        r = r[r >= 3].index[0]
+        q = p[p.run == r].sort_values("scheduled_order")
+        i, j = q.index[0], q.index[-1]
+        for c in ["passage_lower_ts", "passage_upper_ts"]:
+            E.loc[i, c], E.loc[j, c] = E.loc[j, c], E.loc[i, c]
+        for k in (i, j):
+            E.loc[k, "event_ts_repr"] = (E.loc[k, "passage_lower_ts"] + E.loc[k, "passage_upper_ts"]) / 2
+    R.append(case("two passages of a run swapped in time (later stop observed before an earlier one)", ev(order_swap), True, "order violation"))
+
     def exc(mut):
         X = X0.copy()
         mut(X)

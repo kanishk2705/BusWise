@@ -302,6 +302,12 @@ def scan_route(rid, pts, ref, amb, slots_by_pid, pat_trees, excluded_by_pid, cfg
         cp = np.where(valid, cand_pos, 0)
         sri = scan.ri.to_numpy()[cp]
         valid &= sri == items.run.to_numpy()[:, None]
+        # progress rule: an item lying behind where the run has already been (cummax of projected measures before the
+        # item, minus Phase 1.3A's back_tolerance_m) is a later revisit of that place, never evidence for the earlier stop
+        i0_ = items.i0.to_numpy()
+        prev_prog = np.where(i0_ > first[items.run.to_numpy()], cm[np.maximum(i0_ - 1, 0)], -np.inf)
+        behind = items.m.to_numpy() < prev_prog - cfg13a["stops"]["back_tolerance_m"]
+        valid &= ~behind[:, None]
         dm = np.where(valid, np.abs(scan.ms.to_numpy()[cp] - items.m.to_numpy()[:, None]), np.inf)
         dd = np.hypot(scan.sx.to_numpy()[cp] - items.x.to_numpy()[:, None], scan.sy.to_numpy()[cp] - items.y.to_numpy()[:, None])
         dd = np.where(valid, dd, np.inf)
@@ -316,9 +322,9 @@ def scan_route(rid, pts, ref, amb, slots_by_pid, pat_trees, excluded_by_pid, cfg
         outer1 = (dm1 <= Z["outer_along_m"]) & (dd1 <= Z["outer_dist_m"])
         with np.errstate(invalid="ignore"):
             amb = inner1 & inner2 & ((dm2 - dm1) < Z["association_margin_m"])
-        assigned = np.where(amb, "ambiguous_association", np.where(inner1, "inner", np.where(outer1, "outer", "away_from_stops")))
+        assigned = np.where(behind, "behind_run_progress", np.where(amb, "ambiguous_association", np.where(inner1, "inner", np.where(outer1, "outer", "away_from_stops"))))
         items["assigned"] = assigned
-        items["vi"] = np.where(assigned != "away_from_stops", vi1, -1)
+        items["vi"] = np.where(np.isin(assigned, ["inner", "outer", "ambiguous_association"]), vi1, -1)
         items["vi2"] = np.where(amb, vi2, -1)
         items["dm"] = np.where(np.isfinite(dm1), dm1, np.nan)
         items["dd"] = np.where(np.isfinite(dd1), dd1, np.nan)

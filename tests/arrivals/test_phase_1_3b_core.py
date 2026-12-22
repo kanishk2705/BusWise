@@ -261,3 +261,18 @@ def test_each_stop_gets_at_most_one_row_per_run_and_runs_do_not_mix():
         own = set(pts[pts.run == r].ts.astype(float))
         for c in ["arrival_lower_ts", "arrival_upper_ts", "passage_lower_ts", "passage_upper_ts"]:
             assert set(v[c].dropna()) <= own                                      # bounds never come from another run
+
+
+def test_later_revisit_behind_progress_is_not_given_to_an_earlier_stop():
+    # the bus runs S1 -> S4, returns on a parallel road (unprojected, 250 m away), then waits at S1 facing outbound
+    # (same run): the wait must not become an arrival at S1, which the run left long before
+    obs = [(0, -300, 0), (30, 0, 0), (60, 300, 0)] + [(60 + 30 * k, 300 + 300 * k, 0) for k in range(1, 10)]
+    t = obs[-1][0]
+    back = [(t + 30 * k, 3000 - 300 * k, 250) for k in range(1, 11)]
+    t = back[-1][0]
+    back += [(t + 60, 0, 120), (t + 90, -30, 60), (t + 120, -60, 3), (t + 150, -20, 2), (t + 180, 0, 2), (t + 210, 2, 3), (t + 240, 3, 2)]
+    runs, vis, items, pts = build(LINE, PAT, {1: obs + back})
+    v = by_stop(vis)[("S1", 1)]
+    assert v.evidence_category not in ("strong_arrival", "moderate_arrival", "departure_only")
+    assert (items.assigned == "behind_run_progress").any()
+    assert np.isnan(v.arrival_upper_ts) and np.isnan(v.event_ts_repr)   # no time taken from the later wait

@@ -122,9 +122,13 @@ def check_events(E, ctx, keys=None):
     # one stationary episode -> at most one stop (per run)
     ep = E[E.evidence_category.isin(["strong_arrival", "moderate_arrival", "departure_only"]) & (E.evidence_item_kind == "episode")]
     assert not ep.duplicated(["run", "departure_lower_ts", "arrival_upper_ts"]).any(), "one stationary episode assigned to two stops"
-    # chronological order along the run
+    # chronological order along the run: a later stop's event interval never lies entirely before an earlier stop's
     o = E.sort_values(["run", "scheduled_order"])
     same = o.run.to_numpy()[1:] == o.run.to_numpy()[:-1]
+    lo = o[["arrival_lower_ts", "departure_lower_ts", "passage_lower_ts", "arrival_upper_ts", "passage_upper_ts"]].min(axis=1).to_numpy()
+    hi = o[["arrival_upper_ts", "departure_upper_ts", "passage_upper_ts", "departure_lower_ts", "arrival_lower_ts"]].max(axis=1).to_numpy()
+    strict = (hi[1:] < lo[:-1]) & same
+    assert not strict.any(), f"{int(strict.sum())} later stops observed entirely before an earlier stop of the same run (order violation)"
     back = (np.diff(o.event_ts_repr.to_numpy()) < 0) & same
     return {"rows": len(E), "out_of_order_pairs": int(back.sum())}
 

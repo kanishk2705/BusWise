@@ -34,12 +34,13 @@ def parts(name):
 
 
 def test_every_event_row_passes_the_independent_checks(ctx):
-    ids, total, back = set(), 0, 0
+    runs, total, back = np.array([], dtype=np.int64), 0, 0
     for b, f in enumerate(parts("events")):
         E = pd.read_parquet(f)
-        r = C.check_events(E, ctx, C.point_keys(ctx, b))
-        assert not (ids & set(E.event_id)), "event_id repeated across buckets"
-        ids |= set(E.event_id)
+        r = C.check_events(E, ctx, C.point_keys(ctx, b))      # event_id unique within the bucket and = V<run>-<order>
+        u = np.unique(E.run.to_numpy().astype(np.int64))
+        assert len(np.intersect1d(runs, u)) == 0, "a run (hence an event_id) appears in two buckets"
+        runs = np.concatenate([runs, u])
         total += r["rows"]
         back += r["out_of_order_pairs"]
         del E
