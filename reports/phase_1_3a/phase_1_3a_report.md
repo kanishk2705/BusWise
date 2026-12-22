@@ -19,7 +19,7 @@
 | | Result |
 |---|---|
 | GPS data used | 122,348,266 positions from 25 collected days (14 Nov–6 Dec and 16–17 Dec; nothing exists for the 10.5-day gap) |
-| Runs (one bus, one route ID and one trip, with no gaps) | 2,564,569 |
+| Runs (one bus, one route ID and one trip, with no gaps) | 2,566,327 segmented; 2,564,569 classified. The other 1,758 runs (12,184 points) belong to 18 live-only route IDs with no GPS run long enough to serve as a reference line, so they could not be classified (those routes are kept as `insufficient_evidence`) |
 | Reconstructed trips | 1,309,673: 761,720 full-route and 547,953 partial |
 | Live route IDs | 2,720: 2,488 identical to GTFS v32 route IDs and 232 live-only (never forced onto a static route) |
 | GTFS routes with no GPS | 86 (kept, with status `route_not_observed`) |
@@ -93,7 +93,7 @@ So no path is joined across a gap. Movement direction is computed from consecuti
 **Projection.**
 - Each GPS point is matched to the nearest segment of the reference line within 100 m that points the same way as the bus (within 90°).
 - This keeps a road used in both directions, or a loop, from being mixed up.
-- Points that only match a segment in the opposite direction identify *reverse-direction runs*: 20,514 runs, in 1,497 routes. Runs that match nothing are *off-path runs*: 171,220, the unmatched GPS segments.
+- Points that only match a segment in the opposite direction identify *reverse-direction runs*: 20,514 runs, in 1,497 routes. Runs of at least 10 points with fewer than half of them projected onto the reference line in the bus's direction, and not identified as reverse, are *off-path runs*: 171,220 runs, in 2,543 routes. The exception file lists them per route: one `unmatched_gps_segments` row for each of the 2,700 routes with off-path runs or off-reference points (2,543 + 157).
 
 **Observed vs static vs working path.** The GeoJSON keeps three things apart:
 1. **Observed GPS path:** the median GPS position in each 25 m slice of the route that has at least 3 points from at least 2 buses. GTFS geometry is used only to put the slices in order.
@@ -257,3 +257,7 @@ A bus passing or stopping near a stop is not treated as proof that it served pas
 | `charts/01`–`06` | diagnostic charts |
 | `phase_1_3a_checks.json`, `fingerprints.json` | check results and source hashes |
 | `evidence/` | path slices, runs and segmentation breaks |
+
+
+---
+*Corrected 22 Dec 2026, after the Phase 1.3A audit (approved by the project reviewer). Only two wording changes: the runs row of the summary table now separates 2,566,327 segmented from 2,564,569 classified runs and accounts for the 1,758 unclassified runs on 18 live-only routes; the Projection section now states the off-path rule exactly and separates the 171,220 off-path runs from the 2,700 route-level `unmatched_gps_segments` exception rows. No data, metric, threshold, assignment or output changed. The report as delivered on 19 Dec is preserved in Git history.*
