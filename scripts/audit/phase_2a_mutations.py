@@ -31,6 +31,7 @@ def main():
     ap.add_argument("--work", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--p13c", required=True)
+    ap.add_argument("--results", default="/home/claude/results/modelling_phase2a")
     a = ap.parse_args()
     rp = os.path.join(a.work, "rows.parquet")
 
@@ -126,8 +127,7 @@ def main():
     res.append(case("interval labels replaced by midpoints", midpoint_labels, True))
 
     def dropped_overlap():
-        Y = L[L.travel_time_lower_s > 0]
-        K.check_targets(Y, P[P.travel_time_lower_s > 0].iloc[:-1] if False else P)
+        K.check_targets(L[L.travel_time_lower_s > 0], P)
     res.append(case("overlapping/non-positive rows dropped", dropped_overlap, True))
 
     D = pd.DataFrame({"rid": [1, 2, 3], "historical_average": [50.0, 60.0, 70.0]})
@@ -148,7 +148,7 @@ def main():
         return M.kalman_predict(R2, base, tau, q, r0)
     res.append(case("Kalman ingests measurements at their cutoff instead of label availability", lambda: K.check_kalman_causality(leaky_kalman), True))
 
-    A = pd.read_parquet(os.path.join(a.out, "artifacts", "achar_validation_predictions.parquet"))
+    A = pd.read_parquet(os.path.join(a.results, "artifacts", "achar_validation_predictions.parquet"))
     res.append(case("control: NNKF inputs", lambda: K.check_achar_inputs(A), False))
 
     def achar_leak():
