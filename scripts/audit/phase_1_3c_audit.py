@@ -105,7 +105,7 @@ def main():
     checks = [c for c in A_.columns if c not in ("id", "target_type", "quality_tier")]
     summ = {f"{tt}|{c}": {"checked": int(g[c].notna().sum()), "true": int(g[c].fillna(False).astype(bool).sum())}
             for tt, g in A_.groupby("target_type") for c in checks if g[c].notna().sum()}
-    res = {"seed": a.seed, "per_tier": a.per_tier, "sampled": len(A_), "by_tier": A_.groupby(["target_type", "quality_tier"]).size().rename(lambda k: "|".join(k)).to_dict(),
+    res = {"seed": a.seed, "per_tier": a.per_tier, "sampled": len(A_), "by_tier": {f"{k[0]}|{k[1]}": int(v) for k, v in A_.groupby(["target_type", "quality_tier"]).size().items()},
            "checks": summ, "all_true": all(v["checked"] == v["true"] for v in summ.values())}
     json.dump(res, open(os.path.join(a.out, "phase_1_3c_audit_results.json"), "w"), indent=1)
     print(json.dumps(res, indent=1))

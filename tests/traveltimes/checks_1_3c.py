@@ -108,7 +108,14 @@ def check_pairs(T, V, kind):
     assert (T.midpoint_order_inverted.to_numpy() == (b.event_ts_repr.to_numpy() < a.event_ts_repr.to_numpy())).all(), "midpoint inversion flag wrong"
     # leakage: the cutoff is the earliest bound, the label becomes known only afterwards, context is derived from the cutoff
     assert (T.cutoff_ts.to_numpy() == a[lo_c].to_numpy()).all(), "cutoff is not the from-stop lower bound"
-    assert (T.source_first_ts >= T.cutoff_ts).all() and (T.label_available_ts >= T.source_last_ts).all() and (T.source_last_ts > T.cutoff_ts).all(), "label timestamps before the cutoff"
+    bnd = T[["from_lower_ts", "from_upper_ts", "to_lower_ts", "to_upper_ts"]].to_numpy(np.float64)
+    assert (T.source_first_ts.to_numpy() == np.round(bnd.min(axis=1))).all() and (T.source_last_ts.to_numpy() == np.round(bnd.max(axis=1))).all(), "source timestamps are not the bound extremes"
+    assert (T.label_available_ts >= T.source_last_ts).all() and (T.source_last_ts > T.cutoff_ts).all(), "label timestamps before the cutoff"
+    # The to-stop's LOWER bound can precede the cutoff only when the two endpoint intervals overlap with the to-stop
+    # starting first (Phase 1.3B midpoint-inverted pairs). That observation is label evidence, never a feature, and such a
+    # row must carry a non-positive lower bound and the inversion flag.
+    early = (T.source_first_ts < T.cutoff_ts).to_numpy()
+    assert (T.non_positive_lower.to_numpy()[early]).all() and (T.midpoint_order_inverted.to_numpy()[early]).all(), "label timestamps before the cutoff"
     lab = np.fmax(np.fmax(a.evidence_last_ts.to_numpy(), b.evidence_last_ts.to_numpy()), np.fmax(b[hi_c].to_numpy(), a[hi_c].to_numpy()))
     assert (T.label_available_ts.to_numpy() == np.round(lab)).all(), "label_available_ts wrong"
     loc = pd.to_datetime(T.cutoff_ts.astype("int64") + 19800, unit="s")

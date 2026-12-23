@@ -73,7 +73,10 @@ def main():
 
     def wrong_run(T):
         i = T.index[0]
-        T.loc[i, "run"] = int(T.run[T.run != T.loc[i, "run"]].iloc[0])
+        # change the run AND re-encode pair_id consistently, so only the endpoint-run check can catch it
+        r = int(T.run[T.run != T.loc[i, "run"]].iloc[0])
+        T.loc[i, "run"] = r
+        T.loc[i, "pair_id"] = f"P{r}-{int(T.loc[i, 'from_scheduled_order']):03d}-{int(T.loc[i, 'to_scheduled_order']):03d}"
     R.append(case("wrong run ID on a target", pas(wrong_run), True, "differs"))
 
     def opposite(T):
@@ -116,6 +119,13 @@ def main():
     def leak_label_time(T):
         T["label_available_ts"] = T.cutoff_ts
     R.append(case("label claimed available at the cutoff", pas(leak_label_time), True, "label"))
+
+    def early_evidence(T):
+        # a positive, non-inverted row whose to-stop evidence is claimed to start before the cutoff
+        i = T.index[(~T.non_positive_lower) & (~T.midpoint_order_inverted)][0]
+        T.loc[i, "to_lower_ts"] = T.loc[i, "cutoff_ts"] - 10
+        T.loc[i, "source_first_ts"] = T.loc[i, "cutoff_ts"] - 10
+    R.append(case("to-stop evidence before the cutoff on a positive row", pas(early_evidence), True))
 
     def promote(T):
         i = T.index[0]
