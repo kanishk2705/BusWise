@@ -86,11 +86,10 @@ def main():
                         fmt=MARK[r.model], color=COL[r.model], ms=6, capsize=2)
             ax.text(r.mean_violation_ci95_hi + 0.05, yi, f"{r.mean_violation_s:.2f} s, cov {r.coverage * 100:.1f}%", va="center", fontsize=7)
         ax.set_yticks(y, [LABEL[m] for m in S.model])
-        ax.set_xlabel("mean distance outside the interval (s)")
+        ax.set_xlabel("mean distance outside the interval (s)\nlower is better")
         ax.set_title(("In-period test 3-6 Dec" if ts == "test_in_period" else "Post-gap test 16-17 Dec") + f", n={int(S.n.iloc[0]) / 1e6:.2f}M")
         ax.margins(x=0.35)
-    if H:
-        H["goodness_arrow"](axs[0], "lower = better", loc="lower right", axis="x")
+    # Changed: removed the direction cue that overlapped a label; direction now in the axis label.
     # Shows: Model comparison: mean interval violation with route-cluster bootstrap 95% CI for four models on the in-period and post-gap test sets, coverage printed beside each point.
     # Methods:
     # 1. Predict every passage target of each test set with the selected, refitted models.
@@ -167,14 +166,21 @@ def main():
     x = np.arange(len(sel["patterns"]))
     for i, v in enumerate(("achar_nnkf", "achar_nnkf_constrained")):
         g = D[D.variant == v].set_index("pattern").reindex(sel["patterns"])
-        ax.bar(x + (i - 0.5) * 0.38, g.viol, 0.38, color=COL[v], hatch=["", "//"][i], edgecolor="white", label=LABEL[v] + " (best architecture)")
+        ax.plot(x + (i - 0.5) * 0.25, g.viol, MARK[v], color=COL[v], ms=7, ls="none", label=LABEL[v] + " (best architecture)")
+    for xi, p in zip(x, sel["patterns"]):
+        vv = D[D.pattern == p].set_index("variant").viol
+        ax.plot([xi - 0.125, xi + 0.125], [vv["achar_nnkf"], vv["achar_nnkf_constrained"]], color="#BBBBBB", lw=0.8, zorder=0)
     ax.set_yscale("log")
+    ax.grid(axis="y", color="#EEEEEE", lw=0.6, zorder=0)
+    ax.yaxis.set_major_locator(matplotlib.ticker.FixedLocator([5, 10, 20, 50]))
+    ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
     ax.set_xticks(x, [p.split("|")[0] for p in sel["patterns"]], rotation=0)
     ax.set_xlabel("pattern (route ID), validation period")
     ax.set_ylabel("mean distance outside\nthe interval (s, log)")
     ax.set_title("Achar NNKF on validation: faithful EKF vs state-constrained EKF")
     fig.legend(loc="outside lower center", ncols=2, frameon=False)
+    # Changed: points instead of bars (log axis).
     # Shows: Validation mean interval violation (log scale) per selected pattern for the faithful and the state-constrained Achar NNKF, each at its best architecture.
     # Methods:
     # 1. Train per-section ANN maps on training dates for the 10 selected patterns.
