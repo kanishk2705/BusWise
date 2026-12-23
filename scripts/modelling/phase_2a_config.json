@@ -1,0 +1,246 @@
+{
+ "_note": "Phase 2A configuration. Fixed before any model was fitted or any validation/test metric was computed. Any later change is versioned in config_version with a reason.",
+ "config_version": "2a.1",
+ "inputs": {
+  "phase_1_3c_commit": "f6edaff",
+  "passage_targets": "stop_to_stop_passage_travel_times.parquet",
+  "phase_1_3a_sequences": "reconstructed_stop_sequences.csv",
+  "_rule": "Phase 1 outputs are read-only. Labels, thresholds, route identities and stop coordinates are not redefined."
+ },
+ "target": {
+  "dataset": "passage_to_passage",
+  "interval": "[travel_time_lower_s, travel_time_upper_s] exactly as Phase 1.3C wrote it; rows with lower <= 0 (tier overlapping_or_non_positive_bounds) stay in every set and are scored as 'prediction <= upper'",
+  "point_approximation": {
+   "definition": "mid_c = (max(lower, 0) + upper) / 2",
+   "_use": "SECONDARY ONLY: inputs to features, the Kalman measurement centre, training target of the midpoint-trained models (LightGBM-L1 secondary and the Achar NNKF, which needs point travel times), and the secondary MAE/RMSE reference. Never a primary result."
+  }
+ },
+ "split": {
+  "_why": "Chronological by whole service date (runs never cross dates). Train covers two full weeks plus a day so every weekday appears twice; validation is the next 4 days; the in-period test is the last days before the 7-15 Dec collection gap; the post-gap days are a second, separate out-of-time test. Both tests stay untouched until model selection is frozen.",
+  "train": [
+   "2026-11-14",
+   "2026-11-28"
+  ],
+  "validation": [
+   "2026-11-29",
+   "2026-12-02"
+  ],
+  "test_in_period": [
+   "2026-12-03",
+   "2026-12-06"
+  ],
+  "test_post_gap": [
+   "2026-12-16",
+   "2026-12-17"
+  ],
+  "collection_gap": [
+   "2026-12-07",
+   "2026-12-15"
+  ],
+  "final_refit": "selected configurations are refitted on train + validation and scored once on each test set"
+ },
+ "availability_rule": {
+  "historical": "Historical tables for a row on service date d use only labels from service dates < min(d, cap); cap = first validation date for the validation fold and first test date for the test fold. No validation/test label enters a table used for that period.",
+  "real_time": "A real-time feature may use another target row only if that row's label_available_ts <= the predicted row's cutoff_ts (the label was knowable before the prediction). The row's own label, bounds, label_available_ts and destination-stop evidence are never inputs.",
+  "excluded_columns": [
+   "travel_time_lower_s",
+   "travel_time_upper_s",
+   "interval_width_s",
+   "non_positive_lower",
+   "quality_tier",
+   "flag_*",
+   "midpoint_order_inverted",
+   "from_*_ts",
+   "to_*_ts",
+   "label_available_ts",
+   "source_first_ts",
+   "source_last_ts",
+   "from_event_id",
+   "to_event_id",
+   "from_category",
+   "to_category",
+   "pattern_association",
+   "run_class",
+   "run_observed_m_lo",
+   "run_observed_m_hi",
+   "route_confidence",
+   "from_is_terminal",
+   "to_is_terminal"
+  ],
+  "_report_only": "route_confidence (Phase 1.3A uses all collection days) and run_class (needs the whole run) are used for stratified reporting only."
+ },
+ "segment": "pattern_id + from_scheduled_order (a loop repeat is a different segment)",
+ "historical_tables": {
+  "statistic": "interval median = median of the pooled lower and upper bounds of the group's intervals (minimises the summed distance outside the intervals)",
+  "levels": [
+   "segment x day-type x hour",
+   "segment x hour",
+   "segment",
+   "hour-of-day pace (s per m) x segment length"
+  ],
+  "day_types": {
+   "weekday": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "saturday": [
+    5
+   ],
+   "sunday": [
+    6
+   ]
+  },
+  "pace_fallback": "if the row's hour has no pace in its table (collection began about 11:00 IST on 14 Nov), the median of that table's hourly paces is used"
+ },
+ "models": {
+  "historical_average": {
+   "candidates": [
+    {
+     "name": "HA_segment",
+     "chain": [
+      "segment",
+      "pace"
+     ]
+    },
+    {
+     "name": "HA_segment_hour",
+     "chain": [
+      "segment x hour",
+      "segment",
+      "pace"
+     ]
+    },
+    {
+     "name": "HA_segment_daytype_hour",
+     "chain": [
+      "segment x day-type x hour",
+      "segment x hour",
+      "segment",
+      "pace"
+     ]
+    }
+   ],
+   "min_count_candidates": [
+    3,
+    10
+   ],
+   "window_candidates_days": [
+    null,
+    7
+   ],
+   "selection": "lowest mean interval violation on validation; ties within 0.5 s broken by fewer parameters"
+  },
+  "kalman": {
+   "state": "s = multiplicative deviation of a segment's travel time from the selected HA baseline (y = mid_c / b - 1)",
+   "dynamics": "Ornstein-Uhlenbeck between updates: s <- phi s, P <- phi^2 P + q (1 - phi^2), phi = exp(-dt / tau)",
+   "measurement": "every other target row of the same segment, entered at its label_available_ts; R = r0 + ((upper - max(lower,0)) / b)^2 / 12 (uniform-within-interval variance plus model noise)",
+   "prediction": "b (1 + s_pred) at the row's cutoff_ts, clipped to >= 1 s; segments with no measurement return the HA baseline",
+   "grid": {
+    "tau_min": [
+     15,
+     30,
+     60,
+     120
+    ],
+    "q": [
+     0.05,
+     0.15
+    ],
+    "r0": [
+     0.02,
+     0.1
+    ]
+   },
+   "start": "filter starts with s = 0, P = q at 00:00 IST of the first date of the scored period"
+  },
+  "achar_2022": {
+   "paper": "Achar, Natarajan, Regikumar, Kumar (2022), Predicting public transit arrival: a nonlinear approach, Transportation Research Part C 144, 103875",
+   "method": "NNKF: per-section feed-forward ANN spatial map f_n(Z_{n-1..n-Q}, T_en), temporal maps g_pv (previous bus) and g_pw (closest trip, same weekday, previous week), log travel times, EKF K-step prediction with analytic Jacobians (forward recursion)",
+   "patterns": "the 10 patterns with the most training-period passage targets, at most one pattern per route",
+   "Q_max": 4,
+   "architectures": [
+    [
+     3
+    ],
+    [
+     6
+    ],
+    [
+     9
+    ],
+    [
+     6,
+     6
+    ]
+   ],
+   "architecture_selection": "per pattern, lowest validation mean interval violation of the full NNKF",
+   "ann": "scikit-learn MLPRegressor, tanh, lbfgs, alpha 1e-3, max_iter 500, inputs standardised; seed 2026",
+   "min_section_training_rows": 30,
+   "K_max": 6,
+   "point_targets": "mid_c (secondary approximation required by the paper's point-valued formulation)",
+   "section_fallback": "sections without a trained spatial map use log of the HA_segment_hour chain (min count 3) from the row's own past-only table"
+  },
+  "lightgbm": {
+   "primary_objective": "interval-censored log-normal (AFT) negative log-likelihood, custom gradient and hessian; rows with lower <= 0 are right-bounded only (P(T <= upper))",
+   "secondary_objective": "L1 on mid_c (labelled secondary)",
+   "init_score": "log of the row's HA_segment_hour fallback prediction from its own (past-only) table",
+   "fixed": {
+    "learning_rate": 0.1,
+    "feature_fraction": 0.8,
+    "bagging_fraction": 0.8,
+    "bagging_freq": 1,
+    "min_data_in_leaf": 200,
+    "lambda_l2": 1.0,
+    "max_bin": 255,
+    "num_threads": 2,
+    "seed": 2026,
+    "deterministic": true,
+    "max_rounds": 1000,
+    "early_stopping_rounds": 50
+   },
+   "grid": {
+    "num_leaves": [
+     63,
+     255
+    ],
+    "aft_sigma": [
+     0.25,
+     0.4
+    ]
+   },
+   "early_stopping_metric": "validation mean interval violation (s)",
+   "refit_rounds": "best iteration from validation",
+   "train_run_fraction": 0.5,
+   "_train_run_fraction_why": "Timing/memory probe on the training data only (no validation scoring): 2M rows x 20 rounds took 11.8 s and the process peaked at 6.4 GB of the machine's 8 GB. A deterministic 50% of runs (hash of run ID) keeps both stages within memory; whole runs are kept or dropped together.",
+   "upper_bound_floor_for_likelihood_s": 1.0,
+   "_upper_floor_why": "45 of 12,772,216 rows have upper <= 0 (the Phase 1.3B midpoint-inverted passage pairs). log(upper) is undefined there, so the likelihood uses max(upper, 1 s). Evaluation keeps the raw bounds."
+  }
+ },
+ "evaluation": {
+  "primary": [
+   "coverage: share of target intervals containing the prediction",
+   "mean and median interval violation (s): distance from the prediction to the interval, 0 inside",
+   "mean violation among non-covered rows"
+  ],
+  "secondary": [
+   "MAE and RMSE against the raw interval midpoint (lower + upper) / 2"
+  ],
+  "breakdowns": [
+   "route_confidence",
+   "segment training frequency",
+   "hour of day",
+   "run_class",
+   "interval width",
+   "quality tier"
+  ],
+  "uncertainty": "paired cluster bootstrap over routes (B = 200, seed 2026) for differences in mean violation",
+  "dominance": "share of test rows in the top 10% of routes and segments; micro vs segment-macro averages; metrics without the top-decile routes"
+ },
+ "seeds": {
+  "global": 2026,
+  "bootstrap": 2026
+ }
+}

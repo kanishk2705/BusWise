@@ -1,0 +1,36 @@
+feature,group,source,time_reference,why_available_at_prediction_time,used_by,leakage_test
+segment_length_m,static,Phase 1.3A reference-line distance between the two stops of the pattern,none (static),fixed geometry of the pattern known before service,LightGBM; HA pace fallback,test_feature_list_registered_and_not_label
+from_scheduled_order,static,Phase 1.3A pattern stop order,none (static),fixed stop order of the pattern,LightGBM,test_feature_list_registered_and_not_label
+pattern_n_stops,static,Phase 1.3A reconstructed_stop_sequences (max scheduled_order),none (static),fixed length of the pattern,LightGBM,test_feature_list_registered_and_not_label
+rel_position,static,from_scheduled_order / pattern_n_stops,none (static),derived from two static fields,LightGBM,test_feature_list_registered_and_not_label
+route_code,static,route_id (GTFS / live route ID) as an integer code,none (static),the bus's route is known when it is tracked,LightGBM (categorical),test_feature_list_registered_and_not_label
+min_of_day,time,cutoff_ts in IST,cutoff_ts,clock time at the prediction cutoff,LightGBM,test_realtime_sources_before_cutoff
+cutoff_weekday,time,cutoff_ts in IST,cutoff_ts,calendar day at the prediction cutoff,LightGBM; paper HA,test_realtime_sources_before_cutoff
+h_seg_q25,historical,interval-median table of the segment (pooled bounds 25th pct),service dates < min(row date; fold cap),built only from earlier service dates; capped so no validation/test label enters,LightGBM,test_historical_features_past_only
+h_seg_q50,historical,segment interval median,service dates < min(row date; fold cap),as above,LightGBM; HA; Kalman baseline,test_historical_features_past_only
+h_seg_q75,historical,segment pooled bounds 75th pct,service dates < min(row date; fold cap),as above,LightGBM,test_historical_features_past_only
+h_seg_n,historical,number of history intervals of the segment,service dates < min(row date; fold cap),as above,LightGBM; HA fallback rule,test_historical_features_past_only
+h_segh_q50,historical,segment x hour interval median,service dates < min(row date; fold cap),as above,LightGBM; HA; Kalman baseline,test_historical_features_past_only
+h_segh_n,historical,segment x hour count,service dates < min(row date; fold cap),as above,LightGBM; HA fallback rule,test_historical_features_past_only
+h_segdh_q50,historical,segment x day-type x hour interval median,service dates < min(row date; fold cap),as above,LightGBM; HA,test_historical_features_past_only
+h_segdh_n,historical,segment x day-type x hour count,service dates < min(row date; fold cap),as above,LightGBM; HA fallback rule,test_historical_features_past_only
+h_pace_len,historical,hour-of-day pace (s per m) x segment length,service dates < min(row date; fold cap),as above,LightGBM; HA final fallback,test_historical_features_past_only
+lag7_segh_q50,historical,segment x hour interval median of the single date (row date - 7),service date = row date - 7 and < fold cap,one week earlier; never a validation/test date for that fold,LightGBM,test_historical_features_past_only
+pb_mid,real-time,mid_c of the latest other traversal of the same segment,that row's label_available_ts <= cutoff_ts,the earlier bus's label was complete before this prediction,LightGBM,test_realtime_sources_before_cutoff; test_previous_traversal_bruteforce
+pb_width,real-time,interval width of that traversal,label_available_ts <= cutoff_ts,as above,LightGBM,test_realtime_sources_before_cutoff
+pb_age_s,real-time,cutoff_ts - that traversal's cutoff_ts,label_available_ts <= cutoff_ts,difference of two past/present times,LightGBM,test_realtime_sources_before_cutoff
+pb_avail_age_s,real-time,cutoff_ts - that traversal's label_available_ts,label_available_ts <= cutoff_ts,non-negative by construction,LightGBM,test_realtime_sources_before_cutoff
+pb3_mid,real-time,mean mid_c of the last 3 traversals available before the cutoff,label_available_ts <= cutoff_ts (all three),rolling window in availability order,LightGBM,test_realtime_sources_before_cutoff
+pb3_age_s,real-time,cutoff_ts - oldest cutoff_ts of those 3,label_available_ts <= cutoff_ts,as above,LightGBM,test_realtime_sources_before_cutoff
+up_ratio1,real-time,mid_c of the nearest upstream segment of the same run whose label is available / that segment's historical median,upstream label_available_ts <= cutoff_ts; table as historical,the bus has already passed that segment and its label is complete,LightGBM,test_realtime_sources_before_cutoff
+up_gap_stops,real-time,stops between that upstream segment's end and the from-stop,upstream label_available_ts <= cutoff_ts,static distance in stops to an available segment,LightGBM,test_realtime_sources_before_cutoff
+up_n_avail,real-time,number of available upstream segments among the previous 6 (max 3 counted),label_available_ts <= cutoff_ts,count of complete past labels,LightGBM,test_realtime_sources_before_cutoff
+up_pace_ratio,real-time,mean pace of up to 3 available upstream segments / hour-of-day pace,label_available_ts <= cutoff_ts; table as historical,as above,LightGBM,test_realtime_sources_before_cutoff
+run_elapsed_s,real-time,cutoff_ts - earliest cutoff_ts among this run's rows at or before this stop (cumulative minimum),cutoff_ts of earlier rows of the same run,earlier GPS observation times of the same bus,LightGBM,test_realtime_sources_before_cutoff
+kalman_state,real-time (Kalman),measurements from other rows of the same segment,each enters at its label_available_ts; queried at cutoff_ts,filter only sees measurements whose labels were complete before the query,Kalman,test_kalman_uses_only_available_measurements
+achar_upstream_Z,real-time (NNKF),mid_c of the run's last Q sections with label_available_ts <= cutoff_ts,label_available_ts <= cutoff_ts,the bus has passed them and their labels are complete,Achar NNKF,test_achar_inputs_available
+achar_entry_times,real-time (NNKF),cutoff_ts of the run's earlier rows (seconds of day),earlier rows' cutoff_ts <= cutoff_ts,GPS observation times already seen,Achar NNKF,test_achar_inputs_available
+achar_previous_bus,real-time (NNKF),latest other run of the same pattern and date whose label at section n is available,label_available_ts <= cutoff_ts,as for pb_mid,Achar NNKF,test_achar_inputs_available
+achar_previous_week,historical (NNKF),run on date - 7 with the closest start time,service date = row date - 7,a week earlier; always before the row's date,Achar NNKF,test_achar_inputs_available
+route_confidence,REPORT ONLY,Phase 1.3A route confidence class,uses all collection days,NOT available at prediction time (computed from the whole collection period); never a feature,stratified reporting,test_feature_list_registered_and_not_label
+run_class,REPORT ONLY,Phase 1.3B full/partial trip,needs the whole run,NOT available at prediction time; never a feature,stratified reporting,test_feature_list_registered_and_not_label
