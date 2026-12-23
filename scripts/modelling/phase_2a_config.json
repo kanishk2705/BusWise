@@ -1,6 +1,6 @@
 {
  "_note": "Phase 2A configuration. Fixed before any model was fitted or any validation/test metric was computed. Any later change is versioned in config_version with a reason.",
- "config_version": "2a.1",
+ "config_version": "2a.2",
  "inputs": {
   "phase_1_3c_commit": "f6edaff",
   "passage_targets": "stop_to_stop_passage_travel_times.parquet",
@@ -176,12 +176,16 @@
      6
     ]
    ],
-   "architecture_selection": "per pattern, lowest validation mean interval violation of the full NNKF",
+   "architecture_selection": "per pattern and per variant, lowest validation mean interval violation",
    "ann": "scikit-learn MLPRegressor, tanh, lbfgs, alpha 1e-3, max_iter 500, inputs standardised; seed 2026",
    "min_section_training_rows": 30,
    "K_max": 6,
    "point_targets": "mid_c (secondary approximation required by the paper's point-valued formulation)",
-   "section_fallback": "sections without a trained spatial map use log of the HA_segment_hour chain (min count 3) from the row's own past-only table"
+   "section_fallback": "sections without a trained spatial map use log of the HA_segment_hour chain (min count 3) from the row's own past-only table",
+   "variants": {
+    "achar_nnkf": "faithful Alg. 3/4 + App. C",
+    "achar_nnkf_constrained": "same, with the log-time state projected onto the section's training [min, max] (adaptation, version 2a.2)"
+   }
   },
   "lightgbm": {
    "primary_objective": "interval-censored log-normal (AFT) negative log-likelihood, custom gradient and hessian; rows with lower <= 0 are right-bounded only (P(T <= upper))",
@@ -242,5 +246,13 @@
  "seeds": {
   "global": 2026,
   "bootstrap": 2026
- }
+ },
+ "_change_log": [
+  {
+   "version": "2a.2",
+   "when": "after validation scoring of the first two NNKF patterns, before any test scoring",
+   "change": "added a second, separately reported NNKF variant 'achar_nnkf_constrained' that projects the log travel-time state onto the section's training range [min, max] after every EKF prediction and correction step (and recomputes the exit time). The faithful NNKF is kept unchanged.",
+   "why": "validation diagnostics on pattern 2048|shp_3_1889: the spatial-only EKF behaved (mean violation 4.6 s vs 4.0 s for HA on the same rows) but observation updates pushed the state outside the ANNs' training range and predictions diverged (max 40,370 s). Projection onto a data-derived range is a standard state-constrained Kalman filter step and introduces no tuned threshold."
+  }
+ ]
 }

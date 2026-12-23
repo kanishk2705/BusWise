@@ -207,8 +207,13 @@ def fit_lgb(Rtr, Rva, kind, params, cfg, rounds=None):
         return "mean_violation", float(C.violation(np.maximum(pr, 1.0), lo_va, up_va).mean()), False
 
     hist = {}
+
+    def progress(env):
+        if env.iteration % 50 == 0:
+            log("round", env.iteration, env.evaluation_result_list[0][2] if env.evaluation_result_list else None)
+
     bst = lgb.train(p, dtr, num_boost_round=max_rounds, valid_sets=[dva], valid_names=["val"], feval=feval,
-                    callbacks=[lgb.early_stopping(esr, verbose=False), lgb.record_evaluation(hist)])
+                    callbacks=[lgb.early_stopping(esr, verbose=False), lgb.record_evaluation(hist), progress])
     return bst, bst.best_iteration, hist["val"]["mean_violation"]
 
 
@@ -299,28 +304,58 @@ def stage_select(a, cfg):
                 if best_kf is None or mt["mean_violation_s"] < best_kf[0]:
                     best_kf = (mt["mean_violation_s"], {"tau_min": tau, "q": q, "r0": r0})
                 log("KF", tau, q, r0, round(mt["mean_violation_s"], 2), round(mt["coverage"], 4))
-    # --- LightGBM
+    os.makedirs(os.path.join(a.out, "selection_parts"), exist_ok=True)
+    pd.DataFrame(res).to_csv(os.path.join(a.out, "selection_parts", "ha_kalman.csv"), index=False)
+    json.dump({"historical_average": best_ha, "kalman": best_kf[1]}, open(os.path.join(a.out, "selection_parts", "ha_kalman.json"), "w"), indent=1)
+    log("HA/Kalman selection", best_ha, best_kf[1])
+
+
+def lgb_grid(cfg):
+    g = cfg["models"]["lightgbm"]["grid"]
+    out = []
+    for nl in g["num_leaves"]:
+        for sg in g["aft_sigma"]:
+            out.append(("interval", {"num_leaves": nl, "aft_sigma": sg}))
+    for nl in g["num_leaves"]:
+        out.append(("midpoint_l1", {"num_leaves": nl, "aft_sigma": None}))
+    return out
+
+
+def stage_select_lgb(a, cfg):
+    """One LightGBM grid point per call (resumable); result saved to selection_parts/."""
+    kind, prm = lgb_grid(cfg)[a.grid_index]
+    f = os.path.join(a.out, "selection_parts", f"lgb_{a.grid_index}.json")
+    if os.path.exists(f):
+        log("already done", f)
+        return
+    cap = cfg["split"]["validation"][0]
+    V = attach_hist(load_rows(a.work, ["validation"]), a.work, cap)
+    V["ha_init"] = ha_init(V)
     Tr = lgb_training_rows(a.work, ["train"], cap, cfg)
     Tr["ha_init"] = ha_init(Tr)
-    V["ha_init"] = ha_init(V)
-    log("LightGBM training rows", len(Tr))
-    g = cfg["models"]["lightgbm"]["grid"]
+    log("LightGBM", kind, prm, "training rows", len(Tr), "validation rows", len(V))
+    bst, it, curve = fit_lgb(Tr, V, kind, prm, cfg)
+    pred = lgb_predict(bst, V, kind, it)
+    mt = C.interval_metrics(pred, V.travel_time_lower_s, V.travel_time_upper_s)
+    mt.update({"model": "lightgbm_" + kind, "config": json.dumps({**prm, "best_iteration": it}), "training_rows": int(len(Tr)),
+               "rounds_run": len(curve), "validation_curve_mean_violation": curve})
+    json.dump(mt, open(f, "w"), indent=1)
+    log("LGB", kind, prm, it, round(mt["mean_violation_s"], 3), round(mt["coverage"], 4))
+
+
+def stage_select_merge(a, cfg):
+    d = os.path.join(a.out, "selection_parts")
+    hk = json.load(open(os.path.join(d, "ha_kalman.json")))
+    res = pd.read_csv(os.path.join(d, "ha_kalman.csv")).to_dict("records")
     best = {}
-    for kind, sigmas in (("interval", g["aft_sigma"]), ("midpoint_l1", [None])):
-        for nl in g["num_leaves"]:
-            for sg in sigmas:
-                prm = {"num_leaves": nl, "aft_sigma": sg}
-                bst, it, curve = fit_lgb(Tr, V, kind, prm, cfg)
-                pred = lgb_predict(bst, V, kind, it)
-                mt = C.interval_metrics(pred, V.travel_time_lower_s, V.travel_time_upper_s)
-                mt.update({"model": "lightgbm_" + kind, "config": json.dumps({**prm, "best_iteration": it})})
-                res.append(mt)
-                log("LGB", kind, prm, it, round(mt["mean_violation_s"], 2), round(mt["coverage"], 4))
-                if kind not in best or mt["mean_violation_s"] < best[kind][0]:
-                    best[kind] = (mt["mean_violation_s"], {**prm, "best_iteration": it})
-    out = {"historical_average": best_ha, "kalman": best_kf[1], "lightgbm_interval": best["interval"][1], "lightgbm_midpoint_l1": best["midpoint_l1"][1],
-           "lightgbm_training_rows_fold_V": int(len(Tr))}
-    os.makedirs(a.out, exist_ok=True)
+    ntr = None
+    for i, (kind, prm) in enumerate(lgb_grid(cfg)):
+        mt = json.load(open(os.path.join(d, f"lgb_{i}.json")))
+        ntr = mt["training_rows"]
+        res.append({k: v for k, v in mt.items() if k != "validation_curve_mean_violation"})
+        if kind not in best or mt["mean_violation_s"] < best[kind][0]:
+            best[kind] = (mt["mean_violation_s"], json.loads(mt["config"]))
+    out = {**hk, "lightgbm_interval": best["interval"][1], "lightgbm_midpoint_l1": best["midpoint_l1"][1], "lightgbm_training_rows_fold_V": ntr}
     pd.DataFrame(res).to_csv(os.path.join(a.out, "validation_results.csv"), index=False)
     json.dump(out, open(os.path.join(a.out, "model_selection.json"), "w"), indent=1)
     log("selection", out)
@@ -377,11 +412,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--stage", choices=["select", "final"], required=True)
+    ap.add_argument("--stage", choices=["select", "select_lgb", "select_merge", "final"], required=True)
+    ap.add_argument("--grid-index", type=int, default=0)
     a = ap.parse_args()
     cfg = C.load_cfg()
     np.random.seed(cfg["seeds"]["global"])
-    (stage_select if a.stage == "select" else stage_final)(a, cfg)
+    {"select": stage_select, "select_lgb": stage_select_lgb, "select_merge": stage_select_merge, "final": stage_final}[a.stage](a, cfg)
 
 
 if __name__ == "__main__":

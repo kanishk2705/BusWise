@@ -13,8 +13,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import phase_2a_common as C  # noqa: E402
 import phase_2a_models as M  # noqa: E402
 
-MODELS = ["historical_average", "kalman", "achar_nnkf", "lightgbm_interval", "lightgbm_midpoint_l1"]
-ROLE = {"historical_average": "primary", "kalman": "primary", "achar_nnkf": "primary (point-trained, paper requires point times)",
+MODELS = ["historical_average", "kalman", "achar_nnkf", "achar_nnkf_constrained", "lightgbm_interval", "lightgbm_midpoint_l1"]
+ROLE = {"historical_average": "primary", "kalman": "primary", "achar_nnkf": "primary: faithful paper method (point-trained, paper requires point times)",
+        "achar_nnkf_constrained": "adaptation (v2a.2): NNKF with state projected to the training range",
         "lightgbm_interval": "primary (interval-censored objective)", "lightgbm_midpoint_l1": "SECONDARY (midpoint-trained approximation)",
         "historical_average_paper": "reference (paper HA: same weekday, +/-30 min)"}
 
@@ -105,7 +106,7 @@ def main():
     P = pd.read_parquet(os.path.join(out, "artifacts", "test_predictions_core.parquet"))
     A = pd.read_parquet(os.path.join(out, "artifacts", "achar_test_predictions.parquet"))
     D = R[R.partition.isin(["test_in_period", "test_post_gap"])].merge(P.drop(columns="partition"), on="rid", how="left")
-    D = D.merge(A[["rid", "achar_nnkf", "achar_K", "achar_reason"]], on="rid", how="left")
+    D = D.merge(A[["rid", "achar_nnkf", "achar_nnkf_constrained", "achar_K", "achar_reason"]], on="rid", how="left")
     assert D[["historical_average", "kalman", "lightgbm_interval", "lightgbm_midpoint_l1"]].notna().all().all(), "missing core predictions"
     # paper HA on the Achar patterns, from train + validation history only
     sel = json.load(open(os.path.join(out, "achar_selection.json")))

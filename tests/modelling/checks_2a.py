@@ -108,3 +108,17 @@ def check_metrics(pred, lo, up, coverage, mean_violation):
     v = np.maximum(np.maximum(lo - pred, 0), pred - up)
     assert np.isclose((v == 0).mean(), coverage), "coverage wrong"
     assert np.isclose(v.mean(), mean_violation), "mean violation wrong"
+
+
+def check_kalman_causality(predict):
+    """predict(R, base, tau_s, q, r0) -> predictions. A measurement whose label becomes available after a row's cutoff
+    must not change that row's prediction."""
+    R = pd.DataFrame({"seg": [1, 1], "cutoff_ts": [100, 400], "label_available_ts": [500, 900],
+                      "travel_time_lower_s": [280.0, 90.0], "travel_time_upper_s": [320.0, 110.0]})
+    p = predict(R, np.array([100.0, 100.0]), 3600, 0.15, 0.02)
+    assert np.isclose(p[1], 100.0), "Kalman used a measurement before its label was available"
+
+
+def check_achar_inputs(A):
+    ok = A.achar_nnkf.notna()
+    assert (A.loc[ok, "achar_input_max_label_ts"] <= A.loc[ok, "cutoff_ts"]).all(), "NNKF used an input not available at the cutoff"

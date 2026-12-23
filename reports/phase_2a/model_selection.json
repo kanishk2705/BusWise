@@ -1,0 +1,23 @@
+{
+ "historical_average": {
+  "variant": "HA_segment_hour",
+  "min_count": 3,
+  "window_days": null
+ },
+ "kalman": {
+  "tau_min": 15,
+  "q": 0.05,
+  "r0": 0.1
+ },
+ "lightgbm_interval": {
+  "num_leaves": 63,
+  "aft_sigma": 0.25,
+  "best_iteration": 458
+ },
+ "lightgbm_midpoint_l1": {
+  "num_leaves": 63,
+  "aft_sigma": null,
+  "best_iteration": 666
+ },
+ "lightgbm_training_rows_fold_V": 3922022
+}

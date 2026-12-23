@@ -190,11 +190,22 @@ def train_pattern(P, Q, arch, d_cut, d_lo_train, min_rows, seed):
             X = np.column_stack([g.lz.to_numpy()[ok], g.en.to_numpy()[ok], o.en.to_numpy()[ok]])
             gpw[n] = Net(arch, seed).fit(X, o.lz.to_numpy()[ok])
     resid = np.mean([m.var for m in f.values()]) if f else 0.1
-    return {"Q": Q, "arch": arch, "f": f, "gpv": gpv, "gpw": gpw, "fallback_var": float(resid)}
+    rng_ = P[P.service_date < d_cut].groupby("from_scheduled_order").lz.agg(["min", "max"])
+    return {"Q": Q, "arch": arch, "f": f, "gpv": gpv, "gpw": gpw, "fallback_var": float(resid),
+            "lz_range": {int(n): (float(r["min"]), float(r["max"])) for n, r in rng_.iterrows()}}
 
 
 # ------------------------------------------------------------------------------------------------ EKF
-def ekf_predict(model, x0, steps, ha_log, obs):
+def _project(model, x, n, Q):
+    """State constraint (variant achar_nnkf_constrained): log time of section n within its training range."""
+    r = model["lz_range"].get(int(n))
+    if r is not None:
+        x[0] = min(max(x[0], r[0]), r[1])
+        x[Q] = x[Q + 1] + np.exp(x[0])
+    return x
+
+
+def ekf_predict(model, x0, steps, ha_log, obs, constrained=False):
     """x0: [lz_m .. lz_{m-Q+1}, T_ex(m), T_en(m)]; steps: list of sections n; ha_log[n]: fallback; obs[n]: list of
     (net, y, u) for the available previous-bus / previous-week observations at section n."""
     Q = model["Q"]
@@ -221,6 +232,8 @@ def ekf_predict(model, x0, steps, ha_log, obs):
         Rw[0, 0] = sw
         P = A @ P @ A.T + Rw
         x = xn
+        if constrained:
+            x = _project(model, x, n, Q)
         ob = obs.get(n, [])
         if ob:
             Cm = np.zeros((len(ob), Q + 2))
@@ -236,6 +249,8 @@ def ekf_predict(model, x0, steps, ha_log, obs):
             K = P @ Cm.T @ np.linalg.inv(S)
             x = x + K @ resid
             P = (np.eye(Q + 2) - K @ Cm) @ P
+            if constrained:
+                x = _project(model, x, n, Q)
     return float(np.exp(x[0]))
 
 
@@ -251,8 +266,10 @@ def predict_rows(model, P_all, queries, d_hist_cut, cfg, ha_log_by_seg):
         sec[n] = (g.service_date.to_numpy(), g.label_available_ts.to_numpy(), g.run.to_numpy(), g.lz.to_numpy(), g.en.to_numpy())
     pw = prev_week_pairs(P_all, "9999", "0000")
     preds = np.full(len(queries), np.nan)
+    preds_c = np.full(len(queries), np.nan)
     Ks = np.zeros(len(queries), int)
     why = np.full(len(queries), "ok", dtype=object)
+    in_ts = np.full(len(queries), np.nan)      # latest label_available_ts among all real-time inputs (provenance)
     segmap = P_all.drop_duplicates("from_scheduled_order").set_index("from_scheduled_order").seg
     for qi, row in enumerate(queries.itertuples()):
         t, c, r = row.from_scheduled_order, row.cutoff_ts, row.run
@@ -271,6 +288,7 @@ def predict_rows(model, P_all, queries, d_hist_cut, cfg, ha_log_by_seg):
             why[qi] = "K_above_max"
             continue
         x0 = [avail.lz[n] for n in need] + [avail.en[m] + np.exp(avail.lz[m]), avail.en[m]]
+        latest = float(avail.label_available_ts[need].max())
         steps = list(range(m + 1, t + 1))
         obs = {}
         for n in steps:
@@ -284,6 +302,7 @@ def predict_rows(model, P_all, queries, d_hist_cut, cfg, ha_log_by_seg):
                     j -= 1
                 if j >= d0:
                     ob.append((model["gpv"][n], lzv[j], env[j]))
+                    latest = max(latest, float(la[j]))
             if n in model["gpw"] and r in pw and pw[r] in by_run:
                 gp = by_run[pw[r]]
                 if n in gp.index:
@@ -295,8 +314,10 @@ def predict_rows(model, P_all, queries, d_hist_cut, cfg, ha_log_by_seg):
             why[qi] = "section_without_map_or_history"
             continue
         preds[qi] = ekf_predict(model, x0, steps, ha_log, obs)
+        preds_c[qi] = ekf_predict(model, x0, steps, ha_log, obs, constrained=True)
         Ks[qi] = K
-    return preds, Ks, why
+        in_ts[qi] = latest
+    return {"achar_nnkf": preds, "achar_nnkf_constrained": preds_c}, Ks, why, in_ts
 
 
 # ------------------------------------------------------------------------------------------------ stages
@@ -361,22 +382,31 @@ def main():
         Sq = P[P.partition.isin(score_parts)].sort_values("cutoff_ts")
         # HA (log) per segment for fallback sections, from the scored rows' own past-only tables
         hal = dict(zip(Sq.seg, np.log(ha_log_table(Sq))))
-        archs = ac["architectures"] if a.stage == "select" else [sel["per_pattern"][pat]["arch"]]
-        best = None
-        for arch in archs:
+        variants = ("achar_nnkf", "achar_nnkf_constrained")
+        best = {}
+        for arch in (ac["architectures"] if a.stage == "select" else sorted({json.dumps(sel["per_pattern"][pat][v]["arch"]) for v in variants})):
+            arch = json.loads(arch) if isinstance(arch, str) else arch
+            if a.stage == "final" and not any(sel["per_pattern"][pat][v]["arch"] == arch for v in variants):
+                continue
             mdl = train_pattern(P, Q, arch, cap, lo_train, ac["min_section_training_rows"], seed)
-            pr, Ks, why = predict_rows(mdl, P, Sq, cap, cfg, hal)
-            ok = ~np.isnan(pr)
-            mt = C.interval_metrics(pr[ok], Sq.travel_time_lower_s.to_numpy()[ok], Sq.travel_time_upper_s.to_numpy()[ok])
-            mt.update({"pattern_id": pat, "Q": Q, "arch": json.dumps(arch), "n_sections_f": len(mdl["f"]), "n_sections_gpv": len(mdl["gpv"]),
-                       "n_sections_gpw": len(mdl["gpw"]), "applicable_share": float(ok.mean()) if len(ok) else 0.0})
-            res.append(mt)
-            log(pat, "Q", Q, "arch", arch, "f", len(mdl["f"]), "gpv", len(mdl["gpv"]), "gpw", len(mdl["gpw"]), "applicable", round(mt["applicable_share"], 3), "viol", round(mt["mean_violation_s"], 2))
-            if best is None or mt["mean_violation_s"] < best[0]:
-                best = (mt["mean_violation_s"], arch, pr, Ks, why)
-        selection["per_pattern"][pat] = {"Q": Q, "arch": best[1]}
+            prs, Ks, why, in_ts = predict_rows(mdl, P, Sq, cap, cfg, hal)
+            for v in variants:
+                if a.stage == "final" and sel["per_pattern"][pat][v]["arch"] != arch:
+                    continue
+                pr = prs[v]
+                ok = ~np.isnan(pr)
+                mt = C.interval_metrics(pr[ok], Sq.travel_time_lower_s.to_numpy()[ok], Sq.travel_time_upper_s.to_numpy()[ok])
+                mt.update({"variant": v, "pattern_id": pat, "Q": Q, "arch": json.dumps(arch), "n_sections_f": len(mdl["f"]), "n_sections_gpv": len(mdl["gpv"]),
+                           "n_sections_gpw": len(mdl["gpw"]), "applicable_share": float(ok.mean()) if len(ok) else 0.0})
+                res.append(mt)
+                log(pat, v, "Q", Q, "arch", arch, "f", len(mdl["f"]), "gpv", len(mdl["gpv"]), "gpw", len(mdl["gpw"]), "applicable", round(mt["applicable_share"], 3), "viol", round(mt["mean_violation_s"], 2))
+                if v not in best or mt["mean_violation_s"] < best[v][0]:
+                    best[v] = (mt["mean_violation_s"], arch, pr, Ks, why, in_ts)
+        selection["per_pattern"][pat] = {"Q": Q, **{v: {"arch": best[v][1]} for v in variants}}
+        b0 = best[variants[0]]
         allp.append(pd.DataFrame({"rid": Sq.rid.to_numpy(), "partition": Sq.partition.astype(str).to_numpy(), "pattern_id": pat,
-                                  "achar_nnkf": best[2], "achar_K": best[3], "achar_reason": best[4]}))
+                                  "achar_nnkf": b0[2], "achar_nnkf_constrained": best[variants[1]][2], "achar_K": b0[3], "achar_reason": b0[4],
+                                  "achar_input_max_label_ts": b0[5], "cutoff_ts": Sq.cutoff_ts.to_numpy()}))
     tag = "validation" if a.stage == "select" else "test"
     pd.DataFrame(res).to_csv(os.path.join(a.out, f"achar_{tag}_results.csv"), index=False)
     pd.concat(allp).to_parquet(os.path.join(a.out, "artifacts", f"achar_{tag}_predictions.parquet"), index=False)
