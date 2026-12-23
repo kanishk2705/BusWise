@@ -233,7 +233,18 @@ Two corrections were made to validation code during this phase, not to the extra
 
 The audit's summary writer also had a JSON key bug, which was fixed.
 
-{VALIDATION_RESULTS}
+### Results (clean worktree at aa51ddc; extraction code identical to the run-A commit)
+
+| Check | Result |
+|---|---|
+| pytest tests/traveltimes (9 synthetic + 5 full-output) | **14 passed** in 1,139 s (every row of all three datasets, all 16 buckets) |
+| Mutation tests (bucket 5) | **17/17 as expected**: 2 controls pass, 15 corruptions rejected |
+| Raw-GPS audit (seed 13, 300 per tier; 1,801 rows) | **all checks true**: bounds are raw observations in time order, evidence near both stops, straight line ≤ segment + 60 m, dwell points at the stop |
+| Rerun B vs run A (PYTHONHASHSEED 202 vs 101) | **35/35 files byte-identical**, charts and diagnostics included |
+| Previous-phase fingerprints (GTFS, raw GPS, 1.1–1.3B outputs and validation) | unchanged before and after the run |
+| Run A resources | 1,338 s, peak 4.64 GB RAM |
+
+The mutation "to-stop evidence before the cutoff on a positive row" was rejected by the bound-copy check (its to-stop bound no longer matched 1.3B) rather than by the label-time check; either rejection is correct. Logs, the first (failed) attempt's logs, the rerun comparison and a SHA-256 manifest of all outputs and code are in the validation folder.
 
 ## 10. The 56 Phase 1.3B midpoint-inverted pairs
 
