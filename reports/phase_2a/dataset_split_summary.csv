@@ -1,0 +1,5 @@
+partition,first_date,last_date,n_service_dates,rows,rows_positive_tier,rows_overlapping_tier,runs,vehicles,routes,segments,segments_seen_in_history,rows_on_segments_unseen_in_history,vehicles_seen_in_train_val,runs_shared_with_other_partitions
+train,2026-11-14,2026-11-28,15,8190459,6008963,2181496,744494,6663,2292,88778,,,,0
+validation,2026-11-29,2026-12-02,4,2208681,1619580,589101,200840,6566,2245,83223,82640.0,807.0,,0
+test_in_period,2026-12-03,2026-12-06,4,1639333,1206764,432569,149466,6559,2245,82023,81532.0,1034.0,0.9990917037600048,0
+test_post_gap,2026-12-16,2026-12-17,2,733743,555717,178026,69328,6498,2188,74721,74360.0,1043.0,0.994863324079412,0

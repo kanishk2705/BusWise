@@ -1,0 +1,72 @@
+# commit: 5b3a475e3db754d106092b302edc304136b215fb  git status --porcelain lines: 0  started: 2026-12-23T18:15:35+00:00
+# python: Python 3.13.18; pytest 9.1.1
+$ python -m pytest tests/modelling -v -rA -p no:cacheprovider
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+rootdir: /tmp/p2a_val
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 21 items
+
+tests/modelling/test_phase_2a_core.py::test_pooled_median_minimises_total_violation PASSED [  4%]
+tests/modelling/test_phase_2a_core.py::test_interval_metrics_and_non_positive_rows PASSED [  9%]
+tests/modelling/test_phase_2a_core.py::test_aft_gradient_and_hessian_match_finite_differences PASSED [ 14%]
+tests/modelling/test_phase_2a_core.py::test_kalman_uses_only_available_measurements PASSED [ 19%]
+tests/modelling/test_phase_2a_core.py::test_kalman_without_measurements_returns_baseline PASSED [ 23%]
+tests/modelling/test_phase_2a_core.py::test_ha_fallback_chain_and_min_count PASSED [ 28%]
+tests/modelling/test_phase_2a_core.py::test_feature_list_excludes_labels_and_is_registered PASSED [ 33%]
+tests/modelling/test_phase_2a_core.py::test_nnkf_jacobian_matches_finite_differences PASSED [ 38%]
+tests/modelling/test_phase_2a_core.py::test_ekf_propagation_and_correction PASSED [ 42%]
+tests/modelling/test_phase_2a_core.py::test_split_check_rejects_overlap PASSED [ 47%]
+tests/modelling/test_phase_2a_core.py::test_constrained_ekf_stays_in_training_range PASSED [ 52%]
+tests/modelling/test_phase_2a_outputs.py::test_chronological_split_and_group_disjointness PASSED [ 57%]
+tests/modelling/test_phase_2a_outputs.py::test_target_bounds_identical_to_phase_1_3c PASSED [ 61%]
+tests/modelling/test_phase_2a_outputs.py::test_realtime_sources_before_cutoff PASSED [ 66%]
+tests/modelling/test_phase_2a_outputs.py::test_previous_traversal_bruteforce PASSED [ 71%]
+tests/modelling/test_phase_2a_outputs.py::test_historical_features_past_only PASSED [ 76%]
+tests/modelling/test_phase_2a_outputs.py::test_predictions_complete_and_valid PASSED [ 80%]
+tests/modelling/test_phase_2a_outputs.py::test_comparison_table_reconciles PASSED [ 85%]
+tests/modelling/test_phase_2a_outputs.py::test_achar_inputs_available PASSED [ 90%]
+tests/modelling/test_phase_2a_outputs.py::test_model_artifact_fingerprints PASSED [ 95%]
+tests/modelling/test_phase_2a_outputs.py::test_phase_1_3c_outputs_unchanged PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/modelling/test_phase_2a_core.py::test_aft_gradient_and_hessian_match_finite_differences
+  /tmp/p2a_val/tests/modelling/../../scripts/modelling/phase_2a_models.py:166: RuntimeWarning: invalid value encountered in multiply
+    zaA = np.where(np.isfinite(za), za * A, 0.0)
+
+tests/modelling/test_phase_2a_core.py::test_nnkf_jacobian_matches_finite_differences
+tests/modelling/test_phase_2a_core.py::test_nnkf_jacobian_matches_finite_differences
+  /usr/local/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:606: ConvergenceWarning: lbfgs failed to converge after 500 iteration(s) (status=1):
+  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+  
+  Increase the number of iterations to improve the convergence (max_iter=500).
+  You might also want to scale the data as shown in:
+      https://scikit-learn.org/stable/modules/preprocessing.html
+    self.n_iter_ = _check_optimize_result("lbfgs", opt_res, self.max_iter)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED tests/modelling/test_phase_2a_core.py::test_pooled_median_minimises_total_violation
+PASSED tests/modelling/test_phase_2a_core.py::test_interval_metrics_and_non_positive_rows
+PASSED tests/modelling/test_phase_2a_core.py::test_aft_gradient_and_hessian_match_finite_differences
+PASSED tests/modelling/test_phase_2a_core.py::test_kalman_uses_only_available_measurements
+PASSED tests/modelling/test_phase_2a_core.py::test_kalman_without_measurements_returns_baseline
+PASSED tests/modelling/test_phase_2a_core.py::test_ha_fallback_chain_and_min_count
+PASSED tests/modelling/test_phase_2a_core.py::test_feature_list_excludes_labels_and_is_registered
+PASSED tests/modelling/test_phase_2a_core.py::test_nnkf_jacobian_matches_finite_differences
+PASSED tests/modelling/test_phase_2a_core.py::test_ekf_propagation_and_correction
+PASSED tests/modelling/test_phase_2a_core.py::test_split_check_rejects_overlap
+PASSED tests/modelling/test_phase_2a_core.py::test_constrained_ekf_stays_in_training_range
+PASSED tests/modelling/test_phase_2a_outputs.py::test_chronological_split_and_group_disjointness
+PASSED tests/modelling/test_phase_2a_outputs.py::test_target_bounds_identical_to_phase_1_3c
+PASSED tests/modelling/test_phase_2a_outputs.py::test_realtime_sources_before_cutoff
+PASSED tests/modelling/test_phase_2a_outputs.py::test_previous_traversal_bruteforce
+PASSED tests/modelling/test_phase_2a_outputs.py::test_historical_features_past_only
+PASSED tests/modelling/test_phase_2a_outputs.py::test_predictions_complete_and_valid
+PASSED tests/modelling/test_phase_2a_outputs.py::test_comparison_table_reconciles
+PASSED tests/modelling/test_phase_2a_outputs.py::test_achar_inputs_available
+PASSED tests/modelling/test_phase_2a_outputs.py::test_model_artifact_fingerprints
+PASSED tests/modelling/test_phase_2a_outputs.py::test_phase_1_3c_outputs_unchanged
+================== 21 passed, 3 warnings in 85.31s (0:01:25) ===================
+# pytest exit code: 0  finished: 2026-12-23T18:17:02+00:00

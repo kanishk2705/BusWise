@@ -1,0 +1,33 @@
+# commit: 5b3a475e3db754d106092b302edc304136b215fb  started: 2026-12-23T18:17:02+00:00
+OK   control: real split -> pass
+OK   test date relabelled as training -> fail: service date 2026-12-03 in the wrong partition
+OK   one run in train and test (group leakage) -> fail: a run appears in two partitions (group leakage)
+OK   control: real-time sources -> pass
+OK   previous-traversal label available after the cutoff -> fail: previous-traversal feature used a label after the cutoff
+OK   upstream label available after the cutoff -> fail: upstream feature used a label after the cutoff
+OK   control: previous traversal brute force -> pass
+OK   previous-traversal feature replaced by the row's own label -> fail: previous-traversal feature differs from a brute-force past-only recomputation
+OK   control: feature list -> pass
+OK   own upper bound used as a feature -> fail: excluded label/diagnostic columns used as features: ['travel_time_upper_s']
+OK   label availability timestamp used as a feature -> fail: excluded label/diagnostic columns used as features: ['label_available_ts']
+OK   full-run diagnostic (route_confidence) used as a feature -> fail: excluded label/diagnostic columns used as features: ['route_confidence']
+OK   unregistered feature -> fail: features without a register entry: {'new_feature'}
+OK   control: historical features -> pass
+OK   historical table includes validation-period labels -> fail: historical feature of rid 3754649 is not past-only (expected 110.5, got 110.0)
+OK   control: target bounds -> pass
+OK   target lower bound shifted by 1 s -> fail: travel_time_lower_s differs from Phase 1.3C
+OK   interval labels replaced by midpoints -> fail: travel_time_lower_s differs from Phase 1.3C
+OK   overlapping/non-positive rows dropped -> fail: row count differs from Phase 1.3C
+OK   control: predictions -> pass
+OK   duplicate prediction row -> fail: duplicate prediction rows
+OK   invalid (negative) prediction -> fail: historical_average: non-finite or < 1 s predictions
+OK   control: metric arithmetic -> pass
+OK   coverage misreported -> fail: coverage wrong
+OK   violation computed against the midpoint -> fail: mean violation wrong
+OK   control: Kalman causality -> pass
+OK   Kalman ingests measurements at their cutoff instead of label availability -> fail: Kalman used a measurement before its label was available
+OK   control: NNKF inputs -> pass
+OK   NNKF input available only after the cutoff -> fail: NNKF used an input not available at the cutoff
+
+29/29 cases as expected
+# exit code: 0  finished: 2026-12-23T18:17:59+00:00

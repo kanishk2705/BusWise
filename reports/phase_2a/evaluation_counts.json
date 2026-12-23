@@ -1,0 +1,11 @@
+{
+ "rows_scored": 2373076,
+ "achar_applicable_rows": 30117,
+ "achar_reasons": {
+  "upstream_history_shorter_than_Q": 38729,
+  "ok": 30117,
+  "no_available_upstream": 8200,
+  "K_above_max": 3955,
+  "section_without_map_or_history": 259
+ }
+}

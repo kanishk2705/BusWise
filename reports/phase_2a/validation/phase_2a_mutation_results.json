@@ -1,0 +1,205 @@
+[
+ {
+  "case": "control: real split",
+  "expected": "pass",
+  "got": "pass",
+  "message": null,
+  "detected_as_expected": true
+ },
+ {
+  "case": "test date relabelled as training",
+  "expected": "fail",
+  "got": "fail",
+  "message": "service date 2026-12-03 in the wrong partition",
+  "detected_as_expected": true
+ },
+ {
+  "case": "one run in train and test (group leakage)",
+  "expected": "fail",
+  "got": "fail",
+  "message": "a run appears in two partitions (group leakage)",
+  "detected_as_expected": true
+ },
+ {
+  "case": "control: real-time sources",
+  "expected": "pass",
+  "got": "pass",
+  "message": null,
+  "detected_as_expected": true
+ },
+ {
+  "case": "previous-traversal label available after the cutoff",
+  "expected": "fail",
+  "got": "fail",
+  "message": "previous-traversal feature used a label after the cutoff",
+  "detected_as_expected": true
+ },
+ {
+  "case": "upstream label available after the cutoff",
+  "expected": "fail",
+  "got": "fail",
+  "message": "upstream feature used a label after the cutoff",
+  "detected_as_expected": true
+ },
+ {
+  "case": "control: previous traversal brute force",
+  "expected": "pass",
+  "got": "pass",
+  "message": null,
+  "detected_as_expected": true
+ },
+ {
+  "case": "previous-traversal feature replaced by the row's own label",
+  "expected": "fail",
+  "got": "fail",
+  "message": "previous-traversal feature differs from a brute-force past-only recomputation",
+  "detected_as_expected": true
+ },
+ {
+  "case": "control: feature list",
+  "expected": "pass",
+  "got": "pass",
+  "message": null,
+  "detected_as_expected": true
+ },
+ {
+  "case": "own upper bound used as a feature",
+  "expected": "fail",
+  "got": "fail",
+  "message": "excluded label/diagnostic columns used as features: ['travel_time_upper_s']",
+  "detected_as_expected": true
+ },
+ {
+  "case": "label availability timestamp used as a feature",
+  "expected": "fail",
+  "got": "fail",
+  "message": "excluded label/diagnostic columns used as features: ['label_available_ts']",
+  "detected_as_expected": true
+ },
+ {
+  "case": "full-run diagnostic (route_confidence) used as a feature",
+  "expected": "fail",
+  "got": "fail",
+  "message": "excluded label/diagnostic columns used as features: ['route_confidence']",
+  "detected_as_expected": true
+ },
+ {
+  "case": "unregistered feature",
+  "expected": "fail",
+  "got": "fail",
+  "message": "features without a register entry: {'new_feature'}",
+  "detected_as_expected": true
+ },
+ {
+  "case": "control: historical features",
+  "expected": "pass",
+  "got": "pass",
+  "message": null,
+  "detected_as_expected": true
+ },
+ {
+  "case": "historical table includes validation-period labels",
+  "expected": "fail",
+  "got": "fail",
+  "message": "historical feature of rid 3754649 is not past-only (expected 110.5, got 110.0)",
+  "detected_as_expected": true
+ },
+ {
+  "case": "control: target bounds",
+  "expected": "pass",
+  "got": "pass",
+  "message": null,
+  "detected_as_expected": true
+ },
+ {
+  "case": "target lower bound shifted by 1 s",
+  "expected": "fail",
+  "got": "fail",
+  "message": "travel_time_lower_s differs from Phase 1.3C",
+  "detected_as_expected": true
+ },
+ {
+  "case": "interval labels replaced by midpoints",
+  "expected": "fail",
+  "got": "fail",
+  "message": "travel_time_lower_s differs from Phase 1.3C",
+  "detected_as_expected": true
+ },
+ {
+  "case": "overlapping/non-positive rows dropped",
+  "expected": "fail",
+  "got": "fail",
+  "message": "row count differs from Phase 1.3C",
+  "detected_as_expected": true
+ },
+ {
+  "case": "control: predictions",
+  "expected": "pass",
+  "got": "pass",
+  "message": null,
+  "detected_as_expected": true
+ },
+ {
+  "case": "duplicate prediction row",
+  "expected": "fail",
+  "got": "fail",
+  "message": "duplicate prediction rows",
+  "detected_as_expected": true
+ },
+ {
+  "case": "invalid (negative) prediction",
+  "expected": "fail",
+  "got": "fail",
+  "message": "historical_average: non-finite or < 1 s predictions",
+  "detected_as_expected": true
+ },
+ {
+  "case": "control: metric arithmetic",
+  "expected": "pass",
+  "got": "pass",
+  "message": null,
+  "detected_as_expected": true
+ },
+ {
+  "case": "coverage misreported",
+  "expected": "fail",
+  "got": "fail",
+  "message": "coverage wrong",
+  "detected_as_expected": true
+ },
+ {
+  "case": "violation computed against the midpoint",
+  "expected": "fail",
+  "got": "fail",
+  "message": "mean violation wrong",
+  "detected_as_expected": true
+ },
+ {
+  "case": "control: Kalman causality",
+  "expected": "pass",
+  "got": "pass",
+  "message": null,
+  "detected_as_expected": true
+ },
+ {
+  "case": "Kalman ingests measurements at their cutoff instead of label availability",
+  "expected": "fail",
+  "got": "fail",
+  "message": "Kalman used a measurement before its label was available",
+  "detected_as_expected": true
+ },
+ {
+  "case": "control: NNKF inputs",
+  "expected": "pass",
+  "got": "pass",
+  "message": null,
+  "detected_as_expected": true
+ },
+ {
+  "case": "NNKF input available only after the cutoff",
+  "expected": "fail",
+  "got": "fail",
+  "message": "NNKF used an input not available at the cutoff",
+  "detected_as_expected": true
+ }
+]
