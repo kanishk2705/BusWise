@@ -1,0 +1,68 @@
+{
+  "_note": "Fixed on 23 Dec 2026 BEFORE any Phase 1.3C travel time was computed, and committed before the first run. Definitions follow the Phase 1.3C brief. Flags never delete an observation.",
+  "inputs": {
+    "_why": "Phase 1.3B visit rows (events + visit-level exceptions) are the only source of times. Every expected visit of a scanned run is one row, so consecutive pattern stops of a run are visible even when one endpoint was not observed.",
+    "phase_1_3b_commit": "325237a",
+    "phase_1_3a_commit": "ddd6a5c"
+  },
+  "pairing": {
+    "_why": "A pair is two visits of the same run (hence the same vehicle, trip, service date and live route ID) on the same pattern, whose scheduled_order values differ by exactly 1. Adjacent visit rows whose scheduled_order differs by more than 1 are never paired (no bridging of a missing stop). Loop repeat visits are distinct scheduled orders and stay distinct.",
+    "require_same": ["run", "vehicle_id", "trip_id", "service_date", "route_id", "pattern_id"],
+    "consecutive_order_step": 1
+  },
+  "targets": {
+    "arrival_to_arrival": {
+      "endpoint_categories": ["strong_arrival", "moderate_arrival"],
+      "lower": "B.arrival_lower_ts - A.arrival_upper_ts",
+      "upper": "B.arrival_upper_ts - A.arrival_lower_ts",
+      "quality_groups": {"strong_strong": "both strong", "strong_moderate": "one strong, one moderate (either order)", "moderate_moderate": "both moderate"},
+      "_why": "Includes the dwell at A by definition (arrival to arrival). departure_only endpoints have no arrival bound and are never used."
+    },
+    "passage_to_passage": {
+      "endpoint_categories": ["passage_only"],
+      "lower": "B.passage_lower_ts - A.passage_upper_ts",
+      "upper": "B.passage_upper_ts - A.passage_lower_ts",
+      "_why": "Movement between the two stops' reference positions, not passenger-service arrival. Kept separate from arrival targets."
+    },
+    "dwell": {
+      "endpoint_categories": ["strong_arrival", "moderate_arrival"],
+      "lower": "departure_lower_ts - arrival_upper_ts",
+      "upper": "departure_upper_ts - arrival_lower_ts",
+      "_why": "Same visit only; requires all four bounds (no censored side). A single slow observation gives lower = 0: the bus may not have dwelt at all; flagged, not removed."
+    },
+    "non_positive_lower": "lower <= 0 means the endpoint intervals overlap: the travel time is not bounded as positive. The row is kept with quality tier overlapping_or_non_positive_bounds and is never replaced by a midpoint estimate.",
+    "midpoint_rule": "No target is computed from representative midpoints. Midpoints are never stored as targets."
+  },
+  "pair_status_priority": {
+    "_why": "A candidate pair that yields no target of either type gets exactly one status, the first that applies (worst endpoint first).",
+    "order": ["invalid_route_or_order_association", "ambiguous_endpoint_association", "insufficient_gps_evidence", "missing_endpoint_evidence", "endpoint_type_mismatch"],
+    "map": {
+      "invalid_or_excluded": "invalid_route_or_order_association",
+      "ambiguous_stop_or_traffic": "ambiguous_endpoint_association",
+      "ambiguous_stop_association": "ambiguous_endpoint_association",
+      "ambiguous_pattern": "ambiguous_endpoint_association",
+      "insufficient_gps_evidence": "insufficient_gps_evidence",
+      "no_observed_passage": "insufficient_gps_evidence",
+      "departure_only": "missing_endpoint_evidence",
+      "arrival_vs_passage": "endpoint_type_mismatch"
+    }
+  },
+  "flags": {
+    "_why": "Plausibility and outlier flags only; no observation is removed. Speeds use the distance between the two stops' measures along the Phase 1.3A reference line. 80 km/h is the Phase 1.3A segmentation jump limit.",
+    "implausibly_fast_kmh": 80,
+    "very_slow_kmh": 2,
+    "outlier_iqr_multiplier": 3,
+    "outlier_min_pair_observations": 20,
+    "outlier_statistic": "per stop pair and target type: an observation whose LOWER bound exceeds Q3 + 3 x IQR of that pair's upper bounds, or whose UPPER bound is below Q1 - 3 x IQR of that pair's lower bounds (bounds compared conservatively, so only intervals that cannot overlap the bulk are flagged)"
+  },
+  "prediction_cutoff": {
+    "_why": "Targets are historical label evidence. A future model may only use information available at the cutoff. Phase 1.3B classification used observations up to evidence_last_ts, which can lie after the event; such information is label-only.",
+    "arrival_to_arrival": "A.arrival_lower_ts (last observation before the bus reached stop A)",
+    "passage_to_passage": "A.passage_lower_ts (last observation before the bus passed stop A)",
+    "dwell": "arrival_lower_ts of the visit",
+    "label_available_ts": "max(evidence_last_ts of both endpoint events, all bounds used): the earliest time at which the label could have been known",
+    "context_columns_available_at_cutoff": ["route_id", "route_short_name", "pattern_id", "from_scheduled_order", "to_scheduled_order", "from_gtfs_stop_id", "to_gtfs_stop_id", "from_stop_sequence", "to_stop_sequence", "from_visit_occurrence", "to_visit_occurrence", "segment_length_m", "service_date", "cutoff_ts", "cutoff_hour_ist", "cutoff_weekday", "vehicle_id", "trip_id", "run"]
+  },
+  "time": {"unit": "seconds", "timestamps": "Unix seconds UTC (int); local time IST = UTC+05:30", "service_date": "date of the raw collection file (Phase 1.3A)"},
+  "buckets": 16
+}
