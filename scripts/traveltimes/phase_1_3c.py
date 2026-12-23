@@ -13,6 +13,7 @@ Outputs (--out):
 """
 
 import argparse
+import gc
 import glob
 import hashlib
 import json
@@ -92,12 +93,25 @@ def fingerprints(src):
             for k, d in src.items()}
 
 
+CATS = ["vehicle_id", "trip_id", "service_date", "route_id", "run_class", "pattern_id", "pattern_association", "gtfs_stop_id", "route_confidence"]
+
+
+def vid(run, order):
+    """Phase 1.3B visit/event id format: V<run>-<scheduled_order:03d> (identical for events and exceptions)."""
+    return np.array([f"V{r}-{o:03d}" for r, o in zip(np.asarray(run, dtype=np.int64), np.asarray(order, dtype=np.int64))], dtype=object)
+
+
 def load_visits(p13b, b):
-    E = pd.read_parquet(os.path.join(p13b, "evidence", f"events_b{b:02d}.parquet"), columns=["event_id", "evidence_category"] + VCOLS)
-    X = pd.read_parquet(os.path.join(p13b, "evidence", f"exceptions_b{b:02d}.parquet"), columns=["visit_id", "exception_type"] + VCOLS)
-    E = E.rename(columns={"event_id": "visit_id", "evidence_category": "category"})
-    X = X.rename(columns={"exception_type": "category"})
-    V = pd.concat([E, X], ignore_index=True)
+    parts = []
+    for f, idc, cc in [("events", "event_id", "evidence_category"), ("exceptions", "visit_id", "exception_type")]:
+        t = pq.read_table(os.path.join(p13b, "evidence", f"{f}_b{b:02d}.parquet"), columns=[idc, cc] + VCOLS, read_dictionary=CATS + [cc]).to_pandas()
+        exp = vid(t.run, t.scheduled_order)
+        assert (t[idc].to_numpy() == exp).all(), "Phase 1.3B id does not follow V<run>-<order>"
+        parts.append(t.drop(columns=[idc]).rename(columns={cc: "category"}))
+        del t
+    V = pd.concat(parts, ignore_index=True)
+    for c in CATS + ["category"]:
+        V[c] = V[c].astype(str).astype("category")
     return V.sort_values(["run", "scheduled_order"], kind="stable").reset_index(drop=True)
 
 
@@ -113,7 +127,7 @@ def build_pairs(V, cfg, short, extent):
     i = np.flatnonzero(nxt)
     A, B = V.iloc[i].reset_index(drop=True), V.iloc[i + 1].reset_index(drop=True)
     for c in cfg["pairing"]["require_same"]:
-        assert (A[c].to_numpy() == B[c].to_numpy()).all(), f"pair endpoints differ in {c}"
+        assert (A[c].astype(str).to_numpy() == B[c].astype(str).to_numpy()).all(), f"pair endpoints differ in {c}"
     step = (B.scheduled_order.to_numpy() - A.scheduled_order.to_numpy()).astype(int)
     assert (step >= 1).all()
     P = pd.DataFrame({"run": A.run, "vehicle_id": A.vehicle_id, "trip_id": A.trip_id, "service_date": A.service_date, "route_id": A.route_id,
@@ -124,12 +138,18 @@ def build_pairs(V, cfg, short, extent):
                       "to_stop_sequence": B.stop_sequence, "from_visit_occurrence": A.visit_occurrence, "to_visit_occurrence": B.visit_occurrence,
                       "from_is_terminal": A.is_terminal, "to_is_terminal": B.is_terminal,
                       "segment_length_m": B.stop_measure_m.to_numpy() - A.stop_measure_m.to_numpy(),
-                      "from_event_id": A.visit_id, "to_event_id": B.visit_id, "from_category": A.category, "to_category": B.category})
-    P["pair_id"] = "P" + P.run.astype(str) + "-" + P.from_scheduled_order.astype(int).map("{:03d}".format) + "-" + P.to_scheduled_order.astype(int).map("{:03d}".format)
+                      "from_category": A.category.astype(str).to_numpy(), "to_category": B.category.astype(str).to_numpy()})
     ex = extent.reindex(P.run)
     P["run_observed_m_lo"] = ex.m_lo.to_numpy()
     P["run_observed_m_hi"] = ex.m_hi.to_numpy()
     return P, A, B
+
+
+def add_ids(T):
+    T["pair_id"] = np.array([f"P{r}-{a:03d}-{b:03d}" for r, a, b in zip(T.run.to_numpy(np.int64), T.from_scheduled_order.to_numpy(np.int64), T.to_scheduled_order.to_numpy(np.int64))], dtype=object)
+    T["from_event_id"] = vid(T.run, T.from_scheduled_order)
+    T["to_event_id"] = vid(T.run, T.to_scheduled_order)
+    return T
 
 
 def pair_targets(P, A, B, cfg):
@@ -139,7 +159,7 @@ def pair_targets(P, A, B, cfg):
     pas = cons & (cat_a == "passage_only") & (cat_b == "passage_only") & A.passage_lower_ts.notna().to_numpy() & B.passage_lower_ts.notna().to_numpy()
     out = []
     for kind, sel, lo_c, hi_c in [("arrival_to_arrival", arr, "arrival_lower_ts", "arrival_upper_ts"), ("passage_to_passage", pas, "passage_lower_ts", "passage_upper_ts")]:
-        T = P[sel].copy()
+        T = add_ids(P[sel].copy())
         a, b = A[sel], B[sel]
         T["from_lower_ts"], T["from_upper_ts"] = a[lo_c].to_numpy(), a[hi_c].to_numpy()
         T["to_lower_ts"], T["to_upper_ts"] = b[lo_c].to_numpy(), b[hi_c].to_numpy()
@@ -177,7 +197,7 @@ def pair_status(P, done, cfg):
     m = cfg["pair_status_priority"]["map"]
     order = cfg["pair_status_priority"]["order"]
     rank = {s: k for k, s in enumerate(order)}
-    S = P[~done].copy()
+    S = add_ids(P[~done].copy())
     ca, cb = S.from_category.to_numpy(), S.to_category.to_numpy()
     sa = np.array([m.get(c, "") for c in ca], dtype=object)
     sb = np.array([m.get(c, "") for c in cb], dtype=object)
@@ -241,6 +261,8 @@ def main():
         TP = flag_outliers(TP, "travel_time_lower_s", "travel_time_upper_s", key, cfg)
         # dwell: same visit, all four bounds present
         D = V[V.category.isin(ARR)].copy()
+        D["visit_id"] = vid(D.run, D.scheduled_order)
+        D["category"] = D.category.astype(str)
         waterfall["dwell_candidate_visits"] += len(D)
         D = D[D[["arrival_lower_ts", "arrival_upper_ts", "departure_lower_ts", "departure_upper_ts"]].notna().all(axis=1)].copy()
         D["dwell_lower_s"] = D.departure_lower_ts - D.arrival_upper_ts
@@ -296,6 +318,8 @@ def main():
         cov.append(c.reset_index())
         exc_agg.append(X.groupby(["route_id", "pattern_id", "from_scheduled_order", "to_scheduled_order", "from_gtfs_stop_id", "to_gtfs_stop_id", "pair_status"]).size().rename("pairs").reset_index())
         print(f"bucket {b}: visits {len(V):,} pairs {len(P):,} arrival {len(TA):,} passage {len(TP):,} dwell {len(D):,}", flush=True)
+        del V, P, A, B, TA, TP, X, D, Pc, parts, base, c, bi
+        gc.collect()
     wa.close(); wp.close(); wd.close()
     COV = pd.concat(cov, ignore_index=True)
     num = [c for c in COV.columns if c not in ["pattern_id", "from_scheduled_order", "to_scheduled_order", "route_id", "from_gtfs_stop_id", "to_gtfs_stop_id"]
