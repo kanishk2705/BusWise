@@ -19,9 +19,10 @@ def main():
             "segment_length_m", "travel_time_lower_s", "travel_time_upper_s", "interval_width_s", "quality_tier", "run_class", "route_confidence",
             "cutoff_hour_ist", "seg"]
     T = pq.read_table(os.path.join(a.work, "rows.parquet"), columns=cols).to_pandas()
-    for c in ("service_date", "partition", "route_id", "pattern_id", "quality_tier", "run_class", "route_confidence", "run", "vehicle_id"):
-        T[c] = T[c].astype(str)
+    # sample membership must hash the run ID in its stored dtype (int64), exactly as the training loader does
     h = pd.util.hash_pandas_object(T.run, index=False).to_numpy() % 1000
+    for c in ("service_date", "partition", "route_id", "pattern_id", "quality_tier", "run_class", "route_confidence", "vehicle_id"):
+        T[c] = T[c].astype(str)
     T["in_sample_50"] = h < 500
     T["in_sample_75"] = h < 750
     E = T[T.travel_time_upper_s <= 0].copy()
