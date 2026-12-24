@@ -1,0 +1,39 @@
+{
+ "total": 45,
+ "all_upper_exactly_zero": true,
+ "by_partition": [
+  {
+   "partition": "test_in_period",
+   "rows": 6,
+   "in_sample_50": 3,
+   "in_sample_75": 3
+  },
+  {
+   "partition": "test_post_gap",
+   "rows": 3,
+   "in_sample_50": 1,
+   "in_sample_75": 2
+  },
+  {
+   "partition": "train",
+   "rows": 31,
+   "in_sample_50": 17,
+   "in_sample_75": 24
+  },
+  {
+   "partition": "validation",
+   "rows": 5,
+   "in_sample_50": 3,
+   "in_sample_75": 4
+  }
+ ],
+ "fit_dates_main_100pct": 31,
+ "fit_dates_main_50pct": 17,
+ "fit_dates_main_75pct": 24,
+ "fit_rows_main_100pct": 7849968,
+ "patterns": [
+  "1417|shp_3_178",
+  "2817|shp_3_462"
+ ],
+ "max_share_removed_any_group": 0.05714285714285714
+}

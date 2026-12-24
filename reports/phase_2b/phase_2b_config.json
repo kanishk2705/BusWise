@@ -1,0 +1,192 @@
+{
+ "_note": "Phase 2B configuration. Written and committed before any Phase 2B experiment was run. Any change after that is versioned in change_log with a reason.",
+ "config_version": "2b.2",
+ "inputs": {
+  "phase_2a_feature_work": "read-only Phase 2A feature inputs (rows.parquet, hist/, hist7/, lag7/); fingerprints in preflight/phase_2b_preflight.json",
+  "phase_2a_config": "scripts/modelling/phase_2a_config.json (split dates, availability rules, features)",
+  "frozen": [
+   "Phase 1.3C outputs",
+   "Phase 2A outputs, models, predictions and reports",
+   "Phase 2A audit outputs"
+  ]
+ },
+ "evaluation_boundary": {
+  "fit": "training dates only (2026-11-15 .. 2026-11-28; 14 Nov has no history and is not used for fitting, as in Phase 2A)",
+  "select": "validation dates only (2026-11-29 .. 2026-12-02)",
+  "phase_2a_test_dates": "2026-12-03..06 and 2026-12-16..17 were already scored and discussed in Phase 2A. They are a historical benchmark only, scored once after the Phase 2B freeze and never used for any decision; never described as unseen.",
+  "untouched_holdout": "raw positions of 2026-12-18 .. 2026-12-23 (six complete days), downloaded and SHA-256 hashed at preflight without being read. Building their labels needs the Phase 1.3A/1.3B pipeline to attach new runs to the frozen route patterns, which is new label-generation code and needs its own review. They are therefore NOT scored in Phase 2B; scoring them once with the frozen Phase 2B model is a separate, pre-registered step."
+ },
+ "lightgbm": {
+  "version_required": "4.7.0",
+  "fixed": {
+   "learning_rate": 0.1,
+   "num_leaves": 63,
+   "feature_fraction": 0.8,
+   "bagging_fraction": 0.8,
+   "bagging_freq": 1,
+   "min_data_in_leaf": 200,
+   "lambda_l2": 1.0,
+   "max_bin": 255,
+   "seed": 2026,
+   "deterministic": true,
+   "force_row_wise": true,
+   "num_threads": 2,
+   "verbose": 1
+  },
+  "_fixed_why": "Phase 2A selected hyperparameters (63 leaves, sigma 0.25) are kept so that only the audited factors change. force_row_wise/deterministic/num_threads per the Phase 2A determinism probe; verbose 1 records LightGBM's histogram-mode line.",
+  "objective": "interval-censored log-normal AFT (Phase 2A primary), sigma 0.25, custom gradient/hessian, init score = past-only HA_segment_hour",
+  "max_rounds": 1000,
+  "early_stopping_rounds": 50,
+  "early_stopping_metric": "validation mean interval violation (s), all validation rows"
+ },
+ "excluded_label_policy": {
+  "rule": "rows with travel_time_upper_s <= 0 are excluded from the likelihood (training rows only)",
+  "kept_in": "every dataset, every evaluation table (primary view: all records) and the audit CSV; no Phase 1.3C label is changed",
+  "phase_2a_treatment_for_comparison": "kept in training with upper floored at 1 s (experiment E0)"
+ },
+ "route_variants": {
+  "none": "no route identity feature",
+  "categorical_train_dict": "route_id -> integer code from the sorted route IDs present in that fit's training rows; any other route -> reserved code 'unseen' (never present in training, so LightGBM sends it down the not-in-set branch); declared categorical; LightGBM categorical defaults",
+  "grouped_regularised": "as categorical_train_dict, but routes with fewer than 1000 rows in that fit's training rows share one 'rare' code, and LightGBM categorical regularisation is raised: min_data_per_group 500, cat_smooth 50, max_cat_threshold 16. Threshold and settings fixed here, not tuned.",
+  "phase_2a_reference": "route_code from Phase 2A (dictionary of all partitions' route IDs), categorical, defaults (experiment E0/E1 only)"
+ },
+ "training_fraction": {
+  "values": [
+   0.5,
+   0.75,
+   1.0
+  ],
+  "rule": "whole runs kept when hash(run) mod 1000 < 1000*fraction (pandas hash_pandas_object, nested samples)"
+ },
+ "experiments": [
+  {
+   "id": "E0",
+   "factor": "baseline",
+   "route": "phase_2a_reference",
+   "exclude_nonpositive": false,
+   "fraction": 0.5
+  },
+  {
+   "id": "E1",
+   "factor": "excluded-label policy",
+   "route": "phase_2a_reference",
+   "exclude_nonpositive": true,
+   "fraction": 0.5
+  },
+  {
+   "id": "E2_none",
+   "factor": "route",
+   "route": "none",
+   "exclude_nonpositive": true,
+   "fraction": 0.5
+  },
+  {
+   "id": "E2_cat",
+   "factor": "route",
+   "route": "categorical_train_dict",
+   "exclude_nonpositive": true,
+   "fraction": 0.5
+  },
+  {
+   "id": "E2_grp",
+   "factor": "route",
+   "route": "grouped_regularised",
+   "exclude_nonpositive": true,
+   "fraction": 0.5
+  },
+  {
+   "id": "E3_075",
+   "factor": "training fraction",
+   "route": "<selected in E2>",
+   "exclude_nonpositive": true,
+   "fraction": 0.75
+  },
+  {
+   "id": "E3_100",
+   "factor": "training fraction",
+   "route": "<selected in E2>",
+   "exclude_nonpositive": true,
+   "fraction": 1.0
+  }
+ ],
+ "rolling_origin": {
+  "_purpose": "check whether the route decision is stable across validation periods (not a replacement for the main split)",
+  "origins": [
+   {
+    "id": "RO_A",
+    "fit": [
+     "2026-11-15",
+     "2026-11-21"
+    ],
+    "validate": [
+     "2026-11-22",
+     "2026-11-25"
+    ],
+    "history_cap": "2026-11-22"
+   },
+   {
+    "id": "RO_B",
+    "fit": [
+     "2026-11-15",
+     "2026-11-25"
+    ],
+    "validate": [
+     "2026-11-26",
+     "2026-11-28"
+    ],
+    "history_cap": "2026-11-26"
+   },
+   {
+    "id": "MAIN",
+    "fit": [
+     "2026-11-15",
+     "2026-11-28"
+    ],
+    "validate": [
+     "2026-11-29",
+     "2026-12-02"
+    ],
+    "history_cap": "2026-11-29"
+   }
+  ],
+  "variants": [
+   "none",
+   "categorical_train_dict",
+   "grouped_regularised"
+  ],
+  "fraction": 0.5
+ },
+ "selection_rule": {
+  "primary": "lowest validation mean violation (all validation rows)",
+  "coverage_guard": "a candidate is eligible only if its validation coverage is not more than 0.5 percentage points below the E1 reference",
+  "tie": "candidates within 0.02 s of the best (the Phase 2A cross-run tolerance) are tied; among tied candidates choose the simpler one: no route feature over grouped over categorical; smaller training fraction only if larger shows no gain beyond the tie band",
+  "route_stability": "the route choice is confirmed only if it is not worse than the alternatives by more than 0.02 s at the rolling origins; otherwise report the instability and keep the simpler variant",
+  "no_single_score": "coverage and violation are reported separately; no combined score"
+ },
+ "final_model": {
+  "refit": "selected configuration refitted on train + validation (validation dates are now training) with the best iteration from the MAIN validation run; route dictionary rebuilt from the refit rows",
+  "determinism_check": "refit twice in separate processes; model file and predictions must be byte-identical",
+  "historical_benchmark": "after freeze, score Phase 2A test dates once for reference only"
+ },
+ "breakdowns": [
+  "segment frequency",
+  "hour of day",
+  "route confidence",
+  "seen/unseen route (training dictionary)",
+  "run class",
+  "interval width",
+  "quality tier"
+ ],
+ "seeds": {
+  "global": 2026
+ },
+ "change_log": [
+  {
+   "version": "2b.2",
+   "date": "2026-12-24",
+   "change": "grouped_regularised rare threshold 5000 -> 1000 training rows",
+   "evidence": "Profile of route row counts in the MAIN fit sample (training rows only, 50% runs, 3,922,022 rows, 2,273 routes), run before any validation experiment: at 5000 only 208 routes (41.8% of rows) keep their own code and 58% of rows fall into 'rare', so the variant would mostly be 'no route'; at 1000, 1,024 routes (89.5% of rows) keep a code and the long tail (10.5% of rows, routes with < 2x min_data_per_group rows) is pooled. No validation outcome was looked at.",
+   "validation_seen": false
+  }
+ ]
+}

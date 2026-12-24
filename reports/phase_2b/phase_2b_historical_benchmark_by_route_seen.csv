@@ -1,0 +1,13 @@
+partition,routes,model,n,mean_violation_s,coverage,status
+test_in_period,seen,phase_2b_lightgbm_interval,1639123,6.494214461299521,0.8073811422327671,"historical benchmark - already examined, not unseen"
+test_in_period,seen,phase_2a_lightgbm_interval,1639123,6.552598661626397,0.8065746133755674,"historical benchmark - already examined, not unseen"
+test_in_period,seen,phase_2a_historical_average,1639123,6.989559552918758,0.8213477573068036,"historical benchmark - already examined, not unseen"
+test_in_period,unseen in Phase 2B refit,phase_2b_lightgbm_interval,210,12.45726727885572,0.638095238095238,"historical benchmark - already examined, not unseen"
+test_in_period,unseen in Phase 2B refit,phase_2a_lightgbm_interval,210,11.628895766097122,0.6666666666666666,"historical benchmark - already examined, not unseen"
+test_in_period,unseen in Phase 2B refit,phase_2a_historical_average,210,12.397676265265472,0.6428571428571429,"historical benchmark - already examined, not unseen"
+test_post_gap,seen,phase_2b_lightgbm_interval,733370,7.118150999793992,0.7908422760680148,"historical benchmark - already examined, not unseen"
+test_post_gap,seen,phase_2a_lightgbm_interval,733370,7.173722851288798,0.7896287003831627,"historical benchmark - already examined, not unseen"
+test_post_gap,seen,phase_2a_historical_average,733370,7.690199098125283,0.8050956543081936,"historical benchmark - already examined, not unseen"
+test_post_gap,unseen in Phase 2B refit,phase_2b_lightgbm_interval,373,22.062037519664802,0.5442359249329759,"historical benchmark - already examined, not unseen"
+test_post_gap,unseen in Phase 2B refit,phase_2a_lightgbm_interval,373,22.244226842584673,0.5495978552278821,"historical benchmark - already examined, not unseen"
+test_post_gap,unseen in Phase 2B refit,phase_2a_historical_average,373,26.74426004201728,0.5388739946380697,"historical benchmark - already examined, not unseen"

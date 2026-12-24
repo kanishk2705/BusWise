@@ -1,0 +1,403 @@
+Phase 2B test execution log
+started (UTC): 2026-12-24T11:01:11.720984+00:00
+clean worktree: /tmp/p2b_clean at commit 9d12ee81374e99a0a2220a0b9f5f0990033577df; uncommitted changes: 0
+python: 3.13.18; platform: Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39
+paths below: <work> = the Claude Science work folder's .cache; <results> = /home/claude/results
+
+===== $  python -m pytest -v -rs tests/modelling_2b   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+rootdir: /tmp/p2b_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 17 items
+
+tests/modelling_2b/test_phase_2b_core.py::test_lightgbm_parameters_are_pinned_and_deterministic PASSED [  5%]
+tests/modelling_2b/test_phase_2b_core.py::test_version_pin_is_enforced PASSED [ 11%]
+tests/modelling_2b/test_phase_2b_core.py::test_categorical_dictionary_uses_training_routes_only_and_reserves_unseen PASSED [ 17%]
+tests/modelling_2b/test_phase_2b_core.py::test_grouped_dictionary_pools_rare_and_keeps_unseen_separate PASSED [ 23%]
+tests/modelling_2b/test_phase_2b_core.py::test_dictionary_does_not_change_when_validation_routes_differ PASSED [ 29%]
+tests/modelling_2b/test_phase_2b_core.py::test_objective_without_excluded_rows_has_no_floor_and_finite_gradients PASSED [ 35%]
+tests/modelling_2b/test_phase_2b_core.py::test_cross_process_determinism_on_synthetic_data PASSED [ 41%]
+tests/modelling_2b/test_phase_2b_core.py::test_config_predeclares_selection_and_holdout PASSED [ 47%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_every_experiment_was_predeclared_and_respects_the_split PASSED [ 52%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_lightgbm_configuration_recorded_in_every_run PASSED [ 58%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_route_dictionaries_are_training_only PASSED [ 64%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_exclusion_counts_match_the_audit PASSED [ 70%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_validation_predictions_valid_and_metrics_recompute PASSED [ 76%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_history_features_are_causal_and_reproducible PASSED [ 82%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_selection_is_reproduced_from_validation_results PASSED [ 88%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_freeze_is_deterministic_and_fingerprinted PASSED [ 94%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_frozen_phase_2a_and_1_3c_artefacts_unchanged PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/modelling_2b/test_phase_2b_core.py::test_objective_without_excluded_rows_has_no_floor_and_finite_gradients
+  /tmp/p2b_clean/scripts/modelling/phase_2a_models.py:166: RuntimeWarning: invalid value encountered in multiply
+    zaA = np.where(np.isfinite(za), za * A, 0.0)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 17 passed, 1 warning in 26.85s ========================
+
+
+===== $ BUSWISE_P2A_WORK=<work>/p2a BUSWISE_P2A_OUT=<results>/modelling_phase2a BUSWISE_P13C=<results>/traveltimes_phase1_3c BUSWISE_P13C_MANIFEST=<results>/traveltimes_phase1_3c_validation/phase_1_3c_manifest_sha256.csv BUSWISE_P2A_DET=<work>/p2a_det BUSWISE_P2A_VALIDATION=<results>/modelling_phase2a_validation python -m pytest -v -rs tests/modelling   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+rootdir: /tmp/p2b_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 29 items
+
+tests/modelling/test_phase_2a_audit.py::test_bootstrap_paired_and_route_level PASSED [  3%]
+tests/modelling/test_phase_2a_audit.py::test_original_bootstrap_matches_independent_reimplementation PASSED [  6%]
+tests/modelling/test_phase_2a_audit.py::test_sensitivity_all_view_equals_frozen_comparison PASSED [ 10%]
+tests/modelling/test_phase_2a_audit.py::test_nonpositive_rows_traced_and_counted PASSED [ 13%]
+tests/modelling/test_phase_2a_audit.py::test_bootstrap_uses_2000_resamples_and_reproduces_frozen_b200 PASSED [ 17%]
+tests/modelling/test_phase_2a_audit.py::test_frozen_predictions_unchanged PASSED [ 20%]
+tests/modelling/test_phase_2a_audit.py::test_route_feature_categorical_and_mapping_consistent PASSED [ 24%]
+tests/modelling/test_phase_2a_audit.py::test_pinned_lightgbm_configuration_is_reproducible PASSED [ 27%]
+tests/modelling/test_phase_2a_core.py::test_pooled_median_minimises_total_violation PASSED [ 31%]
+tests/modelling/test_phase_2a_core.py::test_interval_metrics_and_non_positive_rows PASSED [ 34%]
+tests/modelling/test_phase_2a_core.py::test_aft_gradient_and_hessian_match_finite_differences PASSED [ 37%]
+tests/modelling/test_phase_2a_core.py::test_kalman_uses_only_available_measurements PASSED [ 41%]
+tests/modelling/test_phase_2a_core.py::test_kalman_without_measurements_returns_baseline PASSED [ 44%]
+tests/modelling/test_phase_2a_core.py::test_ha_fallback_chain_and_min_count PASSED [ 48%]
+tests/modelling/test_phase_2a_core.py::test_feature_list_excludes_labels_and_is_registered PASSED [ 51%]
+tests/modelling/test_phase_2a_core.py::test_nnkf_jacobian_matches_finite_differences PASSED [ 55%]
+tests/modelling/test_phase_2a_core.py::test_ekf_propagation_and_correction PASSED [ 58%]
+tests/modelling/test_phase_2a_core.py::test_split_check_rejects_overlap PASSED [ 62%]
+tests/modelling/test_phase_2a_core.py::test_constrained_ekf_stays_in_training_range PASSED [ 65%]
+tests/modelling/test_phase_2a_outputs.py::test_chronological_split_and_group_disjointness PASSED [ 68%]
+tests/modelling/test_phase_2a_outputs.py::test_target_bounds_identical_to_phase_1_3c PASSED [ 72%]
+tests/modelling/test_phase_2a_outputs.py::test_realtime_sources_before_cutoff PASSED [ 75%]
+tests/modelling/test_phase_2a_outputs.py::test_previous_traversal_bruteforce PASSED [ 79%]
+tests/modelling/test_phase_2a_outputs.py::test_historical_features_past_only PASSED [ 82%]
+tests/modelling/test_phase_2a_outputs.py::test_predictions_complete_and_valid PASSED [ 86%]
+tests/modelling/test_phase_2a_outputs.py::test_comparison_table_reconciles PASSED [ 89%]
+tests/modelling/test_phase_2a_outputs.py::test_achar_inputs_available PASSED [ 93%]
+tests/modelling/test_phase_2a_outputs.py::test_model_artifact_fingerprints PASSED [ 96%]
+tests/modelling/test_phase_2a_outputs.py::test_phase_1_3c_outputs_unchanged PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/modelling/test_phase_2a_core.py::test_aft_gradient_and_hessian_match_finite_differences
+  /tmp/p2b_clean/scripts/modelling/phase_2a_models.py:166: RuntimeWarning: invalid value encountered in multiply
+    zaA = np.where(np.isfinite(za), za * A, 0.0)
+
+tests/modelling/test_phase_2a_core.py::test_nnkf_jacobian_matches_finite_differences
+tests/modelling/test_phase_2a_core.py::test_nnkf_jacobian_matches_finite_differences
+  /usr/local/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:606: ConvergenceWarning: lbfgs failed to converge after 500 iteration(s) (status=1):
+  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+  
+  Increase the number of iterations to improve the convergence (max_iter=500).
+  You might also want to scale the data as shown in:
+      https://scikit-learn.org/stable/modules/preprocessing.html
+    self.n_iter_ = _check_optimize_result("lbfgs", opt_res, self.max_iter)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 29 passed, 3 warnings in 40.74s ========================
+
+
+===== $ BUSWISE_P13C=<results>/traveltimes_phase1_3c BUSWISE_P13B=<results>/arrivals_phase1_3b BUSWISE_P13C_SOURCES=<work>/p13c_sources.json python -m pytest -v -rs tests/traveltimes   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+rootdir: /tmp/p2b_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 14 items
+
+tests/traveltimes/test_phase_1_3c_core.py::test_arrival_interval_arithmetic_and_groups PASSED [  7%]
+tests/traveltimes/test_phase_1_3c_core.py::test_strong_strong_tier_and_overlap_flag PASSED [ 14%]
+tests/traveltimes/test_phase_1_3c_core.py::test_skipped_stop_is_never_bridged PASSED [ 21%]
+tests/traveltimes/test_phase_1_3c_core.py::test_mixed_event_types_and_departure_only_give_no_target PASSED [ 28%]
+tests/traveltimes/test_phase_1_3c_core.py::test_status_priority_worst_endpoint_wins PASSED [ 35%]
+tests/traveltimes/test_phase_1_3c_core.py::test_runs_never_pair_with_each_other_and_loops_stay_distinct PASSED [ 42%]
+tests/traveltimes/test_phase_1_3c_core.py::test_midpoint_inversion_is_only_flagged_and_bounds_overlap PASSED [ 50%]
+tests/traveltimes/test_phase_1_3c_core.py::test_cutoff_and_label_time PASSED [ 57%]
+tests/traveltimes/test_phase_1_3c_core.py::test_speed_flags_use_the_whole_interval PASSED [ 64%]
+tests/traveltimes/test_phase_1_3c_outputs.py::test_schemas_are_stable_and_hold_no_undeclared_feature PASSED [ 71%]
+tests/traveltimes/test_phase_1_3c_outputs.py::test_every_target_row_and_reconciliation PASSED [ 78%]
+tests/traveltimes/test_phase_1_3c_outputs.py::test_coverage_and_summary_tables_reconcile PASSED [ 85%]
+tests/traveltimes/test_phase_1_3c_outputs.py::test_no_timetable_or_midpoint_columns PASSED [ 92%]
+tests/traveltimes/test_phase_1_3c_outputs.py::test_inputs_and_previous_phases_unchanged PASSED [100%]
+
+======================= 14 passed in 1251.47s (0:20:51) ========================
+
+
+===== $ BUSWISE_P13B=<results>/arrivals_phase1_3b BUSWISE_P13A=<results>/routes_phase1_3a BUSWISE_P13A_WORK=<work>/p13a/work BUSWISE_P12F=<results>/stops_phase1_2f/stop_inventory_phase_1_2f_approved.csv BUSWISE_GTFS=<work>/gtfs_v32 BUSWISE_P13B_SOURCES=<work>/p13b_sources.json python -m pytest -v -rs tests/arrivals   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+rootdir: /tmp/p2b_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 23 items
+
+tests/arrivals/test_phase_1_3b_core.py::test_dwell_at_stop_is_strong_arrival_with_interval_bounds PASSED [  4%]
+tests/arrivals/test_phase_1_3b_core.py::test_moving_past_is_passage_only_never_arrival PASSED [  8%]
+tests/arrivals/test_phase_1_3b_core.py::test_stop_between_distant_observations_is_not_a_visit PASSED [ 13%]
+tests/arrivals/test_phase_1_3b_core.py::test_wide_gap_crossing_is_insufficient PASSED [ 17%]
+tests/arrivals/test_phase_1_3b_core.py::test_stopping_near_but_not_at_the_stop_is_ambiguous PASSED [ 21%]
+tests/arrivals/test_phase_1_3b_core.py::test_one_episode_between_two_close_stops_is_not_assigned PASSED [ 26%]
+tests/arrivals/test_phase_1_3b_core.py::test_queue_without_free_flow_is_ambiguous PASSED [ 30%]
+tests/arrivals/test_phase_1_3b_core.py::test_run_starting_at_terminal_gives_departure_only_with_censored_arrival PASSED [ 34%]
+tests/arrivals/test_phase_1_3b_core.py::test_long_dwell_at_intermediate_stop_is_ambiguous_but_not_at_terminal PASSED [ 39%]
+tests/arrivals/test_phase_1_3b_core.py::test_loop_revisit_gives_two_ordered_events PASSED [ 43%]
+tests/arrivals/test_phase_1_3b_core.py::test_return_leg_dwell_is_not_given_to_outbound_stop PASSED [ 47%]
+tests/arrivals/test_phase_1_3b_core.py::test_run_off_every_pattern_is_not_associated PASSED [ 52%]
+tests/arrivals/test_phase_1_3b_core.py::test_tied_patterns_record_the_tie_and_scan_only_common_stops PASSED [ 56%]
+tests/arrivals/test_phase_1_3b_core.py::test_full_run_prefers_the_pattern_it_actually_follows PASSED [ 60%]
+tests/arrivals/test_phase_1_3b_core.py::test_each_stop_gets_at_most_one_row_per_run_and_runs_do_not_mix PASSED [ 65%]
+tests/arrivals/test_phase_1_3b_core.py::test_later_revisit_behind_progress_is_not_given_to_an_earlier_stop PASSED [ 69%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_every_event_row_passes_the_independent_checks PASSED [ 73%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_every_exception_row_passes_the_independent_checks PASSED [ 78%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_visits_reconcile_with_coverage_routes_and_days PASSED [ 82%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_live_only_routes_have_no_events_and_are_reported PASSED [ 86%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_loop_repeat_visits_are_kept_and_ordered PASSED [ 91%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_csv_exports_match_the_parquet_rows PASSED [ 95%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_inputs_and_previous_phases_unchanged PASSED [100%]
+
+======================== 23 passed in 393.67s (0:06:33) ========================
+
+
+===== $ BUSWISE_GTFS=<work>/gtfs_v32 BUSWISE_P12F=<results>/stops_phase1_2f/stop_inventory_phase_1_2f_approved.csv BUSWISE_P13A=<results>/routes_phase1_3a BUSWISE_P13A_WORK=<work>/p13a/work BUSWISE_P13A_SOURCES=<work>/p13a/sources.json python -m pytest -v -rs tests/routes   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+rootdir: /tmp/p2b_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 25 items
+
+tests/routes/test_phase_1_3a_core.py::test_runs_break_on_gap_route_trip_and_jump PASSED [  4%]
+tests/routes/test_phase_1_3a_core.py::test_heading_comes_from_movement PASSED [  8%]
+tests/routes/test_phase_1_3a_core.py::test_projection_uses_direction_on_shared_road PASSED [ 12%]
+tests/routes/test_phase_1_3a_core.py::test_points_far_from_reference_are_not_projected PASSED [ 16%]
+tests/routes/test_phase_1_3a_core.py::test_run_classes PASSED            [ 20%]
+tests/routes/test_phase_1_3a_core.py::test_bins_need_two_buses PASSED    [ 24%]
+tests/routes/test_phase_1_3a_core.py::test_stops_in_order_conflict_and_off_route PASSED [ 28%]
+tests/routes/test_phase_1_3a_core.py::test_closed_loop_first_stop_does_not_cascade PASSED [ 32%]
+tests/routes/test_phase_1_3a_core.py::test_loop_stop_visited_twice_gets_two_increasing_positions PASSED [ 36%]
+tests/routes/test_phase_1_3a_core.py::test_opposite_direction_stop_is_flagged_not_silently_matched PASSED [ 40%]
+tests/routes/test_phase_1_3a_core.py::test_confidence_levels_and_live_only_cap PASSED [ 44%]
+tests/routes/test_phase_1_3a_core.py::test_bus_driving_against_the_route_is_reverse_not_off_path PASSED [ 48%]
+tests/routes/test_phase_1_3a_core.py::test_live_only_reference_is_representative_not_longest PASSED [ 52%]
+tests/routes/test_phase_1_3a_outputs.py::test_no_duplicate_route_pattern_stop_entries PASSED [ 56%]
+tests/routes/test_phase_1_3a_outputs.py::test_stop_sequences_valid_and_consistent PASSED [ 60%]
+tests/routes/test_phase_1_3a_outputs.py::test_every_stop_in_approved_inventory_with_same_working_coordinates PASSED [ 64%]
+tests/routes/test_phase_1_3a_outputs.py::test_original_gtfs_stop_ids_and_order_preserved PASSED [ 68%]
+tests/routes/test_phase_1_3a_outputs.py::test_opposite_direction_patterns_not_merged PASSED [ 72%]
+tests/routes/test_phase_1_3a_outputs.py::test_partial_trips_not_treated_as_full PASSED [ 76%]
+tests/routes/test_phase_1_3a_outputs.py::test_runs_never_cross_invalid_gaps PASSED [ 80%]
+tests/routes/test_phase_1_3a_outputs.py::test_unmatched_live_ids_remain_identifiable PASSED [ 84%]
+tests/routes/test_phase_1_3a_outputs.py::test_low_confidence_routes_kept PASSED [ 88%]
+tests/routes/test_phase_1_3a_outputs.py::test_previous_phase_sources_unchanged PASSED [ 92%]
+tests/routes/test_phase_1_3a_outputs.py::test_assembly_reproducible PASSED [ 96%]
+tests/routes/test_phase_1_3a_outputs.py::test_reconstruction_bucket_reproducible SKIPPED [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/routes/test_phase_1_3a_outputs.py:227: set BUSWISE_SLOW=1 to re-run one bucket of the reconstruction (~1 min)
+================== 24 passed, 1 skipped in 181.18s (0:03:01) ===================
+
+
+===== $ BUSWISE_GTFS=<work>/gtfs_v32 BUSWISE_P12A=<results>/stops_phase1_2a BUSWISE_P12B=<results>/stops_phase1_2b BUSWISE_P12C=<results>/stops_phase1_2c BUSWISE_P12D=<results>/stops_phase1_2d BUSWISE_P12E=<results>/stops_phase1_2e BUSWISE_P12F=<results>/stops_phase1_2f python -m pytest -v -rs tests/stops   (exit 1) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+rootdir: /tmp/p2b_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 17 items
+
+tests/stops/test_phase_1_2f_inventory.py::test_policy_approves_only_p1_without_caution PASSED [  5%]
+tests/stops/test_phase_1_2f_inventory.py::test_policy_rejects_unknown_cases PASSED [ 11%]
+tests/stops/test_phase_1_2f_inventory.py::test_01_all_6862_official_stops_once PASSED [ 17%]
+tests/stops/test_phase_1_2f_inventory.py::test_02_exactly_17_corrections_applied_and_they_are_the_no_caution_p1 PASSED [ 23%]
+tests/stops/test_phase_1_2f_inventory.py::test_03_all_54_minor_p1_deferred PASSED [ 29%]
+tests/stops/test_phase_1_2f_inventory.py::test_04_r100_deferred PASSED   [ 35%]
+tests/stops/test_phase_1_2f_inventory.py::test_05_all_7_p2_deferred PASSED [ 41%]
+tests/stops/test_phase_1_2f_inventory.py::test_06_20_groups_with_40_members PASSED [ 47%]
+tests/stops/test_phase_1_2f_inventory.py::test_07_no_excluded_or_opposite_pair_grouped PASSED [ 52%]
+tests/stops/test_phase_1_2f_inventory.py::test_08_gtfs_ids_names_codes_and_timetable_refs_unchanged PASSED [ 58%]
+tests/stops/test_phase_1_2f_inventory.py::test_09_non_approved_working_coordinates_equal_official PASSED [ 64%]
+tests/stops/test_phase_1_2f_inventory.py::test_10_approved_working_coordinates_equal_gps_exactly PASSED [ 70%]
+tests/stops/test_phase_1_2f_inventory.py::test_11_original_gtfs_coordinates_preserved PASSED [ 76%]
+tests/stops/test_phase_1_2f_inventory.py::test_12_no_source_file_modified FAILED [ 82%]
+tests/stops/test_phase_1_2f_inventory.py::test_decision_log_matches_inventory PASSED [ 88%]
+tests/stops/test_phase_1_2f_inventory.py::test_deferred_proposals_keep_their_evidence PASSED [ 94%]
+tests/stops/test_phase_1_2f_inventory.py::test_rerun_reproduces_outputs_byte_for_byte FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________________ test_12_no_source_file_modified ________________________
+
+    @needs_data
+    def test_12_no_source_file_modified():
+        fp = json.load(open(os.path.join(ENV["P12F"], "fingerprints.json")))
+        assert fp["unchanged"] and fp["before"] == fp["after"]
+        dirs = {"gtfs_v32": ENV["GTFS"], "phase_1_2b": ENV["P12B"], "phase_1_2c": ENV["P12C"], "phase_1_2d": ENV["P12D"], "phase_1_2e": ENV["P12E"]}
+        for k, d in dirs.items():
+            for rel, h in fp["before"][k].items():
+                assert sha(os.path.join(d, rel)) == h, f"{k}/{rel} changed"
+        for rel, h in fp["before"]["phase_1_2a"].items():
+>           assert sha(os.path.join(ENV["P12A"], rel)) == h
+E           AssertionError: assert '916428febf68...3ac3a1a9e70f2' == '988761a158c8...f7569efd72d68'
+E             
+E             - 988761a158c8b3090c88a1143008ebbc4a1f0452b5a81bfd2adf7569efd72d68
+E             + 916428febf6814c136e07e53512dce4cb75278006f882574b493ac3a1a9e70f2
+
+tests/stops/test_phase_1_2f_inventory.py:176: AssertionError
+_________________ test_rerun_reproduces_outputs_byte_for_byte __________________
+
+tmp_path = PosixPath('/root/claude-science-work/claude-042486f3/.tmp/pytest-of-root/pytest-8/test_rerun_reproduces_outputs_0')
+
+    @needs_data
+    def test_rerun_reproduces_outputs_byte_for_byte(tmp_path):
+        args = [sys.executable, SCRIPT, "--gtfs-dir", ENV["GTFS"], "--p12a", ENV["P12A"], "--p12b", ENV["P12B"], "--p12c", ENV["P12C"],
+                "--p12d", ENV["P12D"], "--p12e", ENV["P12E"], "--out", str(tmp_path)]
+>       subprocess.run(args, check=True, capture_output=True)
+
+tests/stops/test_phase_1_2f_inventory.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = True, timeout = None, check = True
+popenargs = (['/root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5..., '<work>/gtfs_v32', '--p12a', '/home/claude/results/stops_phase1_2a', ...],)
+kwargs = {'stdout': -1, 'stderr': -1}
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['/root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python', '/tmp/p2b_clean/scripts/stops/phase_1_2f.py', '--gtfs-dir', '<work>/gtfs_v32', '--p12a', '/home/claude/results/stops_phase1_2a', '--p12b', '/home/claude/results/stops_phase1_2b', '--p12c', '/home/claude/results/stops_phase1_2c', '--p12d', '/home/claude/results/stops_phase1_2d', '--p12e', '/home/claude/results/stops_phase1_2e', '--out', '/root/claude-science-work/claude-042486f3/.tmp/pytest-of-root/pytest-8/test_rerun_reproduces_outputs_0']' returned non-zero exit status 1.
+
+/usr/local/lib/python3.13/subprocess.py:578: CalledProcessError
+========================= 2 failed, 15 passed in 3.50s =========================
+
+
+===== $ python scripts/audit/phase_2b_mutations.py   (exit 0) =====
+OK  control  route dictionary (categorical): []
+OK  control  route dictionary (grouped): []
+OK  mutation validation route added to dictionary: ['1 dictionary routes not in the fit rows (non-training IDs leaked)']
+OK  mutation unseen code collides with a training route: ['unseen code also assigned to a training route']
+OK  control  unseen route mapped (control): []
+OK  mutation unseen route mapped to code 0: ['unseen route mapped to 0.0, expected 2273']
+OK  mutation large route pooled as rare: ['route 2232 (20564 rows) wrongly pooled']
+OK  control  split (E2_cat): []
+OK  mutation fit dates overlap validation: ['fit end 2026-11-29 not before validation start 2026-11-29']
+OK  mutation history cap after first validation date: ['history cap 2026-11-30 != first validation date 2026-11-29']
+OK  mutation validation reaches a test date: ['dates 2026-11-15..2026-11-28/2026-11-29..2026-12-03 differ from pre-declared origin MAIN']
+OK  control  history cap respected: []
+OK  mutation history table includes the row's own date: ['104568 history values differ from the cap table']
+OK  control  LightGBM configuration: []
+OK  mutation LightGBM force_row_wise=False: ['lightgbm param force_row_wise=False, expected True']
+OK  mutation LightGBM deterministic=False: ['lightgbm param deterministic=False, expected True']
+OK  mutation LightGBM num_threads=0: ['lightgbm param num_threads=0, expected 2']
+OK  mutation LightGBM seed=1: ['lightgbm param seed=1, expected 2026']
+OK  mutation LightGBM version drift: ['lightgbm version 4.6.0']
+OK  control  excluded-label audit: []
+OK  mutation audit row dropped: ['audit has 44 rows, expected 45']
+OK  mutation sample membership hashed on string run IDs: ['15 train audit rows in the 50% sample, expected 17 (Phase 2A audit)']
+OK  control  exclusion count (E2_cat): []
+OK  mutation exclusion flag off: ['exclusion flag differs from the pre-declared experiment']
+OK  mutation exclusion count off by one: ['18 non-positive rows in fit sample, expected 17']
+OK  control  validation predictions: []
+OK  mutation prediction below 1 s: ['prediction below the 1 s floor']
+OK  mutation NaN prediction: ['non-finite prediction']
+OK  mutation duplicate rid: ['duplicate rid']
+OK  mutation dropped prediction rows: ['2208671 predictions, expected 2208681']
+OK  control  metric recomputation: []
+OK  mutation reported mean violation altered by 0.001 s: ['mean violation 6.364085477416067 != reported 6.365085477416067']
+OK  mutation reported coverage altered by 0.0001: ['coverage 0.8065691695631918 != reported 0.8066691695631918']
+OK  control  model fingerprint: []
+OK  mutation one bit flipped in model file: ['fingerprint mismatch: model.txt']
+OK  control  Phase 2A artefacts (temp copy): []
+OK  mutation Phase 2A artefact edited: ['changed modelling_phase2a/dataset_split_summary.csv']
+OK  mutation Phase 2A artefact deleted: ['missing modelling_phase2a/model_selection.json']
+OK  control  route selection reproduced: []
+OK  mutation stored route choice altered: ['selection categorical_train_dict not reproduced (none)']
+{'n': 40, 'mutations': 27, 'controls': 13, 'mutations_caught': 27, 'controls_passed': 13, 'all_ok': True}
+
+
+finished (UTC): 2026-12-24T11:33:05.751823+00:00
+
+===== RE-RUN of tests/stops: the run above pointed BUSWISE_P12A at <results>/stops_phase1_2a, which is a later copy of the Phase 1.2A outputs (its candidate_stops.csv hash 916428fe… differs from the 988761a1… recorded in Phase 1.2F fingerprints). The Phase 1.2A outputs the fingerprints refer to are <work>/stops_full (hash 988761a1…). =====
+===== $ BUSWISE_GTFS=<work>/gtfs_v32 BUSWISE_P12A=<work>/stops_full BUSWISE_P12B=<results>/stops_phase1_2b BUSWISE_P12C=<results>/stops_phase1_2c BUSWISE_P12D=<results>/stops_phase1_2d BUSWISE_P12E=<results>/stops_phase1_2e BUSWISE_P12F=<results>/stops_phase1_2f python -m pytest -v -rs tests/stops   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+rootdir: /tmp/p2b_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 17 items
+
+tests/stops/test_phase_1_2f_inventory.py::test_policy_approves_only_p1_without_caution PASSED [  5%]
+tests/stops/test_phase_1_2f_inventory.py::test_policy_rejects_unknown_cases PASSED [ 11%]
+tests/stops/test_phase_1_2f_inventory.py::test_01_all_6862_official_stops_once PASSED [ 17%]
+tests/stops/test_phase_1_2f_inventory.py::test_02_exactly_17_corrections_applied_and_they_are_the_no_caution_p1 PASSED [ 23%]
+tests/stops/test_phase_1_2f_inventory.py::test_03_all_54_minor_p1_deferred PASSED [ 29%]
+tests/stops/test_phase_1_2f_inventory.py::test_04_r100_deferred PASSED   [ 35%]
+tests/stops/test_phase_1_2f_inventory.py::test_05_all_7_p2_deferred PASSED [ 41%]
+tests/stops/test_phase_1_2f_inventory.py::test_06_20_groups_with_40_members PASSED [ 47%]
+tests/stops/test_phase_1_2f_inventory.py::test_07_no_excluded_or_opposite_pair_grouped PASSED [ 52%]
+tests/stops/test_phase_1_2f_inventory.py::test_08_gtfs_ids_names_codes_and_timetable_refs_unchanged PASSED [ 58%]
+tests/stops/test_phase_1_2f_inventory.py::test_09_non_approved_working_coordinates_equal_official PASSED [ 64%]
+tests/stops/test_phase_1_2f_inventory.py::test_10_approved_working_coordinates_equal_gps_exactly PASSED [ 70%]
+tests/stops/test_phase_1_2f_inventory.py::test_11_original_gtfs_coordinates_preserved PASSED [ 76%]
+tests/stops/test_phase_1_2f_inventory.py::test_12_no_source_file_modified PASSED [ 82%]
+tests/stops/test_phase_1_2f_inventory.py::test_decision_log_matches_inventory PASSED [ 88%]
+tests/stops/test_phase_1_2f_inventory.py::test_deferred_proposals_keep_their_evidence PASSED [ 94%]
+tests/stops/test_phase_1_2f_inventory.py::test_rerun_reproduces_outputs_byte_for_byte PASSED [100%]
+
+============================== 17 passed in 7.19s ==============================
+
+
+finished (UTC): 2026-12-24T11:39:39.666221+00:00

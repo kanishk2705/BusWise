@@ -1,0 +1,390 @@
+{
+ "n": 40,
+ "mutations": 27,
+ "controls": 13,
+ "mutations_caught": 27,
+ "controls_passed": 13,
+ "all_ok": true,
+ "results": [
+  {
+   "name": "route dictionary (categorical)",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "route dictionary (grouped)",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "validation route added to dictionary",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "1 dictionary routes not in the fit rows (non-training IDs leaked)",
+    "unseen code also assigned to a training route",
+    "codes not in sorted route-ID order"
+   ]
+  },
+  {
+   "name": "unseen code collides with a training route",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "unseen code also assigned to a training route"
+   ]
+  },
+  {
+   "name": "unseen route mapped (control)",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "unseen route mapped to code 0",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "unseen route mapped to 0.0, expected 2273"
+   ]
+  },
+  {
+   "name": "large route pooled as rare",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "route 2232 (20564 rows) wrongly pooled"
+   ]
+  },
+  {
+   "name": "split (E2_cat)",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "fit dates overlap validation",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "fit end 2026-11-29 not before validation start 2026-11-29",
+    "dates 2026-11-15..2026-11-29/2026-11-29..2026-12-02 differ from pre-declared origin MAIN"
+   ]
+  },
+  {
+   "name": "history cap after first validation date",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "history cap 2026-11-30 != first validation date 2026-11-29"
+   ]
+  },
+  {
+   "name": "validation reaches a test date",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "dates 2026-11-15..2026-11-28/2026-11-29..2026-12-03 differ from pre-declared origin MAIN",
+    "validation reaches a test date"
+   ]
+  },
+  {
+   "name": "history cap respected",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "history table includes the row's own date",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "104568 history values differ from the cap table"
+   ]
+  },
+  {
+   "name": "LightGBM configuration",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "LightGBM force_row_wise=False",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "lightgbm param force_row_wise=False, expected True"
+   ]
+  },
+  {
+   "name": "LightGBM deterministic=False",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "lightgbm param deterministic=False, expected True"
+   ]
+  },
+  {
+   "name": "LightGBM num_threads=0",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "lightgbm param num_threads=0, expected 2"
+   ]
+  },
+  {
+   "name": "LightGBM seed=1",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "lightgbm param seed=1, expected 2026"
+   ]
+  },
+  {
+   "name": "LightGBM version drift",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "lightgbm version 4.6.0"
+   ]
+  },
+  {
+   "name": "excluded-label audit",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "audit row dropped",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "audit has 44 rows, expected 45",
+    "partition counts {'train': 30, 'validation': 5, 'test_in_period': 6, 'test_post_gap': 3}",
+    "16 train audit rows in the 50% sample, expected 17 (Phase 2A audit)"
+   ]
+  },
+  {
+   "name": "sample membership hashed on string run IDs",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "15 train audit rows in the 50% sample, expected 17 (Phase 2A audit)"
+   ]
+  },
+  {
+   "name": "exclusion count (E2_cat)",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "exclusion flag off",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "exclusion flag differs from the pre-declared experiment"
+   ]
+  },
+  {
+   "name": "exclusion count off by one",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "18 non-positive rows in fit sample, expected 17"
+   ]
+  },
+  {
+   "name": "validation predictions",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "prediction below 1 s",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "prediction below the 1 s floor"
+   ]
+  },
+  {
+   "name": "NaN prediction",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "non-finite prediction"
+   ]
+  },
+  {
+   "name": "duplicate rid",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "duplicate rid"
+   ]
+  },
+  {
+   "name": "dropped prediction rows",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "2208671 predictions, expected 2208681"
+   ]
+  },
+  {
+   "name": "metric recomputation",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "reported mean violation altered by 0.001 s",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "mean violation 6.364085477416067 != reported 6.365085477416067"
+   ]
+  },
+  {
+   "name": "reported coverage altered by 0.0001",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "coverage 0.8065691695631918 != reported 0.8066691695631918"
+   ]
+  },
+  {
+   "name": "model fingerprint",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "one bit flipped in model file",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "fingerprint mismatch: model.txt"
+   ]
+  },
+  {
+   "name": "Phase 2A artefacts (temp copy)",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "Phase 2A artefact edited",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "changed modelling_phase2a/dataset_split_summary.csv"
+   ]
+  },
+  {
+   "name": "Phase 2A artefact deleted",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "missing modelling_phase2a/model_selection.json"
+   ]
+  },
+  {
+   "name": "route selection reproduced",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "stored route choice altered",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "selection categorical_train_dict not reproduced (none)"
+   ]
+  }
+ ]
+}

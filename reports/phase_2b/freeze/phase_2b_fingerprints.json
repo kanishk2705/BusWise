@@ -1,0 +1,9 @@
+{
+ "freeze_record_sha256": "4cacc43ee2b4568b458830f5c7693263afc38889c501255d81854fb034dace4e",
+ "model_sha256": "7369136956eb8e02f72aba6977dd0b7be3735107bc46e4498bdd9355415d208d",
+ "route_dictionary_sha256": null,
+ "historical_benchmark_predictions_sha256": "645916306f8781e2392cec6f002b466a2a586faaaf1c418ba550745718431826",
+ "historical_benchmark_prediction_values_sha256": "829cab3d21101222f3febedcf3c103e7258cc3b9174204f44a2076e22babf9f9",
+ "predictions_A_vs_B_identical": true,
+ "benchmark_rows": 2373076
+}
