@@ -20,6 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "scripts", "modelling"))
 import phase_2a_common as C  # noqa: E402
+sys.path.insert(0, HERE)
+import phase_2b_train as T2B  # noqa: E402
 
 REFIT = ["2026-11-15", "2026-12-02"]
 CAP = "2026-12-03"
@@ -76,7 +78,7 @@ def main():
            "config_version": cfg["config_version"], "config_sha256": sha(os.path.join(HERE, "phase_2b_config.json")),
            "model": "LightGBM gradient boosting, interval-censored log-normal AFT objective (custom gradient/hessian), sigma 0.25, init score = log past-only HA_segment_hour",
            "hyperparameters": reps["A"]["lgb_params"], "rounds": rounds, "rounds_source": f"best iteration of {fexp} on validation",
-           "features": [f for f in __import__("phase_2b_train").BASE_FEATURES] + ([] if route == "none" else ["route_feature"]),
+           "features": list(T2B.BASE_FEATURES) + ([] if route == "none" else ["route_feature"]),
            "route_policy": {"variant": route, "definition": cfg["route_variants"][route] if route in cfg["route_variants"] else None,
                             "mapping_built_from": "refit training rows only (15 Nov - 2 Dec)"},
            "training_data": {"dates": REFIT, "history_cap": CAP, "run_fraction": frac, "rows": reps["A"]["fit_rows"],
