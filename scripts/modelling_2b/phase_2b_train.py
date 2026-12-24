@@ -108,7 +108,7 @@ def route_dictionary(route_ids, variant, cfg):
         mp = {r: i for i, r in enumerate(ids)}
         return {"map": mp, "unseen_code": len(ids), "rare_code": None, "n_routes": len(ids)}
     if variant == "grouped_regularised":
-        thr = 5000
+        thr = 1000
         keep = [r for r in ids if vc[r] >= thr]
         mp = {r: i for i, r in enumerate(keep)}
         rare = len(keep)
@@ -212,7 +212,7 @@ def fit(a, cfg):
         return "mean_violation", float(C.violation(np.maximum(np.exp(preds), 1.0), lo_va, up_va).mean()), False
 
     curve = {}
-    bst = lgb.train(p, dtr, num_boost_round=cfg["lightgbm"]["max_rounds"], valid_sets=[dva], valid_names=["val"], feval=feval,
+    bst = lgb.train(p, dtr, num_boost_round=a.max_rounds or cfg["lightgbm"]["max_rounds"], valid_sets=[dva], valid_names=["val"], feval=feval,
                     callbacks=[lgb.early_stopping(cfg["lightgbm"]["early_stopping_rounds"], verbose=False), lgb.record_evaluation(curve)])
     it = bst.best_iteration
     pred = np.maximum(np.exp(np.log(Va["ha"]) + bst.predict(Xva, raw_score=True, num_iteration=it)), 1.0)
@@ -230,7 +230,7 @@ def fit(a, cfg):
     imp["gain_share"] = imp.gain / imp.gain.sum()
     imp.to_csv(os.path.join(a.out, "feature_importance.csv"), index=False)
     res = {"experiment": a.name, "route": variant, "exclude_nonpositive": a.exclude_nonpositive, "fraction": a.fraction, "fit_dates": [fit_days[0], fit_days[-1]],
-           "validate_dates": [val_days[0], val_days[-1]], "history_cap": a.cap, "fit_rows": n_fit, "nonpositive_rows_in_fit_dates_sample": n_excl,
+           "validate_dates": [val_days[0], val_days[-1]], "history_cap": a.cap, "fit_rows": n_fit, "max_rounds": a.max_rounds or cfg["lightgbm"]["max_rounds"], "nonpositive_rows_in_fit_dates_sample": n_excl,
            "validation_rows": int(len(lo_va)), "best_iteration": int(it), "rounds_run": len(curve["val"]["mean_violation"]),
            "val_mean_violation_s": mt["mean_violation_s"], "val_coverage": mt["coverage"], "val_median_violation_s": mt["median_violation_s"],
            "val_mean_violation_outside_s": mt["mean_violation_outside_s"], "val_mae_vs_midpoint_s": mt["mae_vs_midpoint_s"],
@@ -317,6 +317,7 @@ def main():
     ap.add_argument("--fraction", type=float, default=0.5)
     ap.add_argument("--exclude-nonpositive", action="store_true")
     ap.add_argument("--rounds", type=int)
+    ap.add_argument("--max-rounds", type=int, default=None, help="smoke/determinism tests only; experiments use the config value")
     ap.add_argument("--model")
     ap.add_argument("--route-dict")
     ap.add_argument("--partitions")
