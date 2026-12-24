@@ -196,7 +196,7 @@ See `phase_2a_route_feature_audit.md`. In brief:
 
 ## 6. Tests
 
-`tests/modelling/test_phase_2a_audit.py` adds 9 tests:
+`tests/modelling/test_phase_2a_audit.py` adds 8 tests:
 - bootstrap pairing and route-level resampling (synthetic);
 - agreement of the original and re-implemented bootstrap (synthetic);
 - the all-records sensitivity view equals the frozen table;
@@ -206,7 +206,7 @@ See `phase_2a_route_feature_audit.md`. In brief:
 - the route feature is categorical and consistently mapped;
 - the pinned LightGBM configurations are reproducible, the histogram mode changes the interval model, and the hash seed has no effect.
 
-The audit run of all 30 Phase 2A tests (21 existing + 9 new) is logged in `phase_2a_audit_test_execution.log`.
+**29 of 29 Phase 2A tests pass** (21 existing + 8 new), run from a clean worktree at the audit commit (`1d1a1f0`). Log: `phase_2a_audit_test_execution.log`.
 
 ## 7. Remaining limitations
 
