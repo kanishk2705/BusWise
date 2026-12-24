@@ -1,0 +1,55 @@
+{
+ "rows": 45,
+ "by_partition": {
+  "train": 31,
+  "test_in_period": 6,
+  "validation": 5,
+  "test_post_gap": 3
+ },
+ "all_midpoint_order_inverted": true,
+ "all_in_phase_1_3b_inversion_list": true,
+ "tiers": {
+  "overlapping_or_non_positive_bounds": 45
+ },
+ "upper_s_range": [
+  0.0,
+  0.0
+ ],
+ "lower_s_range": [
+  -121.0,
+  -44.0
+ ],
+ "segment_length_m_median": -9.899999999999636,
+ "segment_length_m_range": [
+  -9.899999999999636,
+  -5.0
+ ],
+ "share_to_upper_before_from_upper": 1.0,
+ "routes": 2,
+ "patterns": 2,
+ "from_to_categories": {
+  "passage_only->passage_only": 45
+ },
+ "aft_floor": {
+  "training_rows_fold_V": 3922022,
+  "nonpositive_rows_in_fold_V_training_sample": 17,
+  "share_of_total_abs_gradient_at_init": 6.786014862020772e-06,
+  "share_of_total_nll_at_init": 4.398532857796156e-06,
+  "mean_abs_gradient_ratio_bad_vs_other": 1.5655861663803912,
+  "init_prediction_s_median_bad_rows": 1.0,
+  "nonpositive_rows_in_final_refit_sample": 20,
+  "final_refit_rows": 5025107
+ },
+ "validation": {
+  "rows": 2208681,
+  "nonpositive_rows": 5,
+  "ha_selected_rank_all": 1,
+  "ha_selected_rank_positive_upper": 1,
+  "lightgbm_gap_best_to_second_s": {
+   "lightgbm_interval": 0.019547544437332753,
+   "lightgbm_midpoint_l1": 0.004572813062984515
+  },
+  "max_possible_shift_of_a_validation_mean_from_5_rows_if_each_missed_by_3600s": 0.008149660362904376
+ },
+ "sensitivity_all_view_matches_frozen_table": true
+}

@@ -7,6 +7,16 @@ BusWise, Delhi bus GTFS-RT. This phase is the first reproducible benchmark for p
 3. Achar et al. (2022) NNKF, the base paper
 4. LightGBM
 
+**Scope of the claims** (wording tightened in the final audit, 24 Dec; numbers unchanged):
+
+- **Target.** The model predicts passage-to-passage *segment* travel time: one bus between two consecutive stops. It does not predict complete journey time, multi-stop arrival time or passenger-facing arrival time. No multi-stop accuracy claim is supported.
+- **Labels are intervals.** Each label is a GPS-derived interval [lower, upper] that brackets the true time, not an exactly observed travel time.
+- **Coverage** is the share of test intervals that contain the prediction.
+- **Mean violation** is the average distance from the prediction to its interval, with zero inside the interval.
+- **No single winner.** The historical average has the highest coverage; LightGBM has the lowest mean violation. LightGBM's gain is statistically clear but modest in absolute terms: about 0.4–0.5 s on intervals with a median width of 66 s.
+- **Post-gap test.** This is a separate temporal robustness check on two days. It does not show long-term drift behaviour.
+- **Achar NNKF.** Its results apply only to the 10 selected high-volume patterns and to the rows where it could be applied. The constrained NNKF is a documented adaptation, not the faithful paper method.
+
 Every number below comes from files in `results/modelling_phase2a/` (deliverables) or `results/modelling_phase2a_validation/` (tests, mutations, rerun, manifest).
 
 **Commits**
@@ -62,7 +72,7 @@ On **1.64 M** in-period test targets (3–6 Dec) and **0.73 M** post-gap targets
 
 **Target.** The Phase 1.3C interval [`travel_time_lower_s`, `travel_time_upper_s`] is used unchanged.
 - Rows with lower ≤ 0 (tier `overlapping_or_non_positive_bounds`, 26% of rows) stay in every set. They are scored as "prediction ≤ upper".
-- 45 rows have upper ≤ 0. These are the Phase 1.3B midpoint-inverted pairs. Every prediction misses them; they stay in.
+- 45 rows have upper ≤ 0: 31 train, 5 validation, 6 in-period test, 3 post-gap test. All have upper = 0 exactly. All are Phase 1.3B midpoint-inverted pairs on the same two stops (5001 and 4742), which two patterns list in opposite orders with a negative reference-line separation of 5–10 m. Every prediction misses them, and they stay in. The final audit shows that excluding them changes no headline metric beyond the fourth decimal (`audit/phase_2a_nonpositive_target_sensitivity.csv`).
 
 **Primary metrics:**
 - coverage;
@@ -100,7 +110,7 @@ It is never presented as a label.
 
 \* 6 Dec has only 3,033 rows (collection stopped). \** 16 Dec is partial (collection restarted).
 
-**The 7–15 Dec gap** is handled explicitly. The post-gap days form a separate out-of-time test, scored with models and history frozen at 2 Dec. All models degrade there by about 10% (HA 6.99 → 7.70 s), which is evidence of drift across the gap.
+**The 7–15 Dec gap** is handled explicitly. The post-gap days form a separate out-of-time test, scored with models and history frozen at 2 Dec. All models are about 10% worse there (HA 6.99 → 7.70 s). This is consistent with conditions changing across the gap, but two days are a robustness check, not evidence about long-term drift.
 
 **Why this split:**
 - Two full weeks of training means every weekday is seen twice.
@@ -276,6 +286,8 @@ The post-gap common subset (n = 10,006) shows the same order. HA 5.47, Kalman 5.
 - Sundays and Saturdays are represented by only 2 days each in training.
 - Historical tables are frozen at the cap. A deployed system would update them daily; the MLOps phases will study that.
 - `route_confidence` comes from all collection days, so it is used for reporting only.
+- **Route feature (final audit).** `route_code` is correctly categorical and consistently mapped. In a validation-only diagnostic, however, it made validation error *worse* than dropping it (6.428 vs 6.332 s): likely overfitting on about 2,300 route levels. The frozen result is unchanged. Its 27% gain share must not be read as evidence that route identity drives travel time, and route generalisation has not been demonstrated (`audit/phase_2a_route_feature_audit.md`).
+- **Date-level uncertainty.** The confidence intervals resample routes, not dates. With 4 in-period and 2 post-gap dates, date-to-date uncertainty cannot be estimated. The LightGBM gain has the same sign on all 6 dates (`audit/phase_2a_service_date_sensitivity.csv`).
 
 ## 9. Validation and reproducibility
 
@@ -289,7 +301,7 @@ All runs used a clean worktree at `5b3a475`. Logs are in `results/modelling_phas
   - labels and predictions: shifted bounds, midpoint labels, dropped overlapping rows, duplicate or invalid predictions;
   - metrics: misreported coverage, violation computed against the midpoint;
   - model inputs: a Kalman filter ingesting at cutoff, an NNKF input after the cutoff.
-- **Reproducibility:** rerun B is in `phase_2a_rerun.log` and `phase_2a_rerun_comparison.csv`.
+- **Reproducibility: a *partial* independent rerun, not a complete pipeline reproduction.** Rerun B is in `phase_2a_rerun.log` and `phase_2a_rerun_comparison.csv`.
 
   **Setup.** Clean worktree, `PYTHONHASHSEED` 202 against 101, separate folders. Re-run: features and all history tables, the HA/Kalman selection, LightGBM grid point 0 (as a sample), the NNKF selection for both variants, the final refits, the evaluation and the charts. To fit the time budget, LightGBM grid points 1–5 were copied from run A, not re-run.
 
@@ -308,7 +320,15 @@ All runs used a clean worktree at `5b3a475`. Logs are in `results/modelling_phas
 
   **Size of the effect on test metrics:** at most 0.016 s of mean violation and 0.06 points of coverage, for example in-period full set 6.5532 → 6.5519 s. That is negligible against LightGBM's 0.44 s gain over HA, and no conclusion changes.
 
-  **Diagnosis.** Repeated fits in one process are bit-identical for both objectives, with or without `force_col_wise`. The most likely cause is that LightGBM picks its histogram mode by timing when no mode is pinned. Run A's grid point 0 ran while the NNKF job loaded the CPU; run B's ran alone. This is a likely explanation, not a verified one. Recommendation for Phase 2B: pin `force_col_wise=true` in the config.
+  **Single predictions.** The aggregate tolerance above does not extend to single predictions. Run A and run B `lightgbm_interval` predictions differ on 2,372,960 of 2,373,076 rows: mean absolute difference 1.23 s, 99th percentile 9.1 s, maximum 673 s. The two runs produced genuinely different interval models.
+
+  **Diagnosis** (final audit, `audit/phase_2a_determinism_probe.md`). This was a controlled experiment on training and validation data only, with each fit in its own process. It found:
+  - `PYTHONHASHSEED` has no effect.
+  - LightGBM's automatic row-wise/col-wise histogram choice flips with CPU timing.
+  - For the interval objective, row-wise and col-wise histograms produce different model bytes.
+  - With the histogram mode, thread count and `deterministic=true` all pinned, fits are byte-identical across processes, hash seeds and CPU load.
+
+  The mechanism is demonstrated. That run A and run B actually used different modes cannot be proven, because their LightGBM logging was silenced. Phase 2B should pin `force_row_wise=true`, `deterministic=true`, a fixed `num_threads` and the LightGBM version, and log the chosen mode. With that, same-machine reruns are byte-identical. The documented tolerance across machines is aggregate metrics within 0.02 s and 0.1 percentage points.
 
   `phase_2a_manifest_sha256.csv` lists every deliverable and code file of run A.
 - Model artifacts carry SHA-256 hashes (`artifacts/model_fingerprints.json`). The full deliverable manifest is `phase_2a_manifest_sha256.csv`.
@@ -323,9 +343,21 @@ All runs used a clean worktree at `5b3a475`. Logs are in `results/modelling_phas
 
 We scored them on days they never saw, including two days after a 10-day data gap. Because GPS only brackets when a bus passed a stop, each true travel time is a range. A prediction counts as correct when it falls inside that range, and otherwise we measure how far outside it is.
 
-The historical average is already right 82% of the time. LightGBM reduces the size of misses by about 7% and keeps that gain after the gap. The Kalman filter adds almost nothing, and the base paper's method was unstable on our data and lost to the simple average.
+The historical average already lands inside the range 82% of the time. LightGBM makes the misses about 7% smaller, roughly half a second, and keeps that gain on the two days after the gap. The Kalman filter adds almost nothing, and the base paper's method was unstable on our data and lost to the simple average.
 
-Every feature is checked to be available at prediction time. Twenty-nine deliberate leaks and corruptions were all caught by our tests."
+This is one segment at a time, not full-journey arrival time.
+
+Every feature is checked to be available at prediction time. Our tests caught all 19 deliberate leaks and corruptions, and the 10 unmodified controls passed."
+
+## Final audit (24 Dec 2026)
+
+See `audit/phase_2a_final_audit_report.md`, which covers:
+- the 45 non-positive targets;
+- 2,000-resample paired route bootstrap, route dominance and service dates;
+- the actual scope of the rerun and the LightGBM determinism probe;
+- the route feature.
+
+No frozen model, selection, prediction or label was changed.
 
 ## Deliverables
 

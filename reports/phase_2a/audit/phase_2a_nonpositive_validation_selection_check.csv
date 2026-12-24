@@ -1,0 +1,13 @@
+model,config,val_mean_violation_all,val_mean_violation_positive_upper,rank_all,rank_positive_upper
+historical_average,"{""variant"": ""HA_segment"", ""min_count"": 3, ""window_days"": null}",7.608724410447941,7.60873937127608,6.0,6.0
+historical_average,"{""variant"": ""HA_segment"", ""min_count"": 3, ""window_days"": 7}",7.746666246112295,7.746681519213117,11.0,11.0
+historical_average,"{""variant"": ""HA_segment"", ""min_count"": 10, ""window_days"": null}",7.645063503185556,7.645078546278122,7.0,7.0
+historical_average,"{""variant"": ""HA_segment"", ""min_count"": 10, ""window_days"": 7}",7.874949232011604,7.874964795519406,12.0,12.0
+historical_average,"{""variant"": ""HA_segment_hour"", ""min_count"": 3, ""window_days"": null}",6.95930242510918,6.959315915776043,1.0,1.0
+historical_average,"{""variant"": ""HA_segment_hour"", ""min_count"": 3, ""window_days"": 7}",7.5207223456576795,7.520737107266775,5.0,5.0
+historical_average,"{""variant"": ""HA_segment_hour"", ""min_count"": 10, ""window_days"": null}",7.093885220762698,7.09389901609805,2.0,2.0
+historical_average,"{""variant"": ""HA_segment_hour"", ""min_count"": 10, ""window_days"": 7}",7.667158247256449,7.667173340367088,8.0,8.0
+historical_average,"{""variant"": ""HA_segment_daytype_hour"", ""min_count"": 3, ""window_days"": null}",7.095274075157331,7.095287873636771,3.0,3.0
+historical_average,"{""variant"": ""HA_segment_daytype_hour"", ""min_count"": 3, ""window_days"": 7}",7.69269059276987,7.692705743680626,10.0,10.0
+historical_average,"{""variant"": ""HA_segment_daytype_hour"", ""min_count"": 10, ""window_days"": null}",7.106937580972253,7.106951405855534,4.0,4.0
+historical_average,"{""variant"": ""HA_segment_daytype_hour"", ""min_count"": 10, ""window_days"": 7}",7.681117257181376,7.681132381892419,9.0,9.0

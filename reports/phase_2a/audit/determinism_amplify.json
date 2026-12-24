@@ -1,0 +1,29 @@
+[
+ {
+  "config": "force_row_wise",
+  "model_sha256": "329f4d22c8744c4e25ce63db0321ad833e41a5a6d83dc04fdb839568864591e1",
+  "val_mean_violation_s": 6.422668999382559,
+  "seconds": 150.4,
+  "best_iteration": 217,
+  "pred_file": "/root/claude-science-work/claude-042486f3/.cache/p2a_det/pred_amplify_force_row_wise.npy",
+  "max_abs_pred_diff_vs_row_wise_s": 0.0
+ },
+ {
+  "config": "force_col_wise",
+  "model_sha256": "4991a8315f249f69163254e11df001489428f20faf6ae8c7bfb13ab185b4d7a1",
+  "val_mean_violation_s": 6.4226757787668936,
+  "seconds": 159.9,
+  "best_iteration": 217,
+  "pred_file": "/root/claude-science-work/claude-042486f3/.cache/p2a_det/pred_amplify_force_col_wise.npy",
+  "max_abs_pred_diff_vs_row_wise_s": 3.589158686702831
+ },
+ {
+  "config": "force_row_wise_repeat",
+  "model_sha256": "329f4d22c8744c4e25ce63db0321ad833e41a5a6d83dc04fdb839568864591e1",
+  "val_mean_violation_s": 6.422668999382559,
+  "seconds": 183.6,
+  "best_iteration": 217,
+  "pred_file": "/root/claude-science-work/claude-042486f3/.cache/p2a_det/pred_amplify_force_row_wise_repeat.npy",
+  "max_abs_pred_diff_vs_row_wise_s": 0.0
+ }
+]

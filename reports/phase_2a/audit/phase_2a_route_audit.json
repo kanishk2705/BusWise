@@ -1,0 +1,24 @@
+{
+ "mapping": {
+  "route_ids": 2310,
+  "one_code_per_route_id": true,
+  "code_equals_rank_of_sorted_id": true,
+  "mapping_built_from": "the dictionary of route IDs in all Phase 1.3C rows (all partitions); IDs only, no labels",
+  "routes_only_in_test_partitions": 9,
+  "routes_only_in_validation": 9
+ },
+ "lightgbm_interval": {
+  "route_split_count": 15086,
+  "categorical_route_splits": 15086,
+  "categories_in_model": 1715,
+  "routes_in_refit_sample": 2284,
+  "model_categories_subset_of_refit_routes": false
+ },
+ "lightgbm_midpoint_l1": {
+  "route_split_count": 22594,
+  "categorical_route_splits": 22594,
+  "categories_in_model": 1715,
+  "routes_in_refit_sample": 2284,
+  "model_categories_subset_of_refit_routes": false
+ }
+}

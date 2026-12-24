@@ -143,9 +143,19 @@ def main():
     I["share"] = I.gain / pd.read_csv(os.path.join(a.out, "feature_importance.csv")).query("model == 'lightgbm_interval'").gain.sum()
     fig, ax = plt.subplots(figsize=(7.2, 3.6), layout="constrained")
     ax.barh(np.arange(len(I))[::-1], I.share * 100, color=COL["lightgbm_interval"])
-    ax.set_yticks(np.arange(len(I))[::-1], I.feature)
+    NICE = {"route_code": "route (categorical)", "h_segh_q50": "segment x hour past median", "h_segh_n": "segment x hour past count",
+            "h_seg_q50": "segment past median", "min_of_day": "time of day", "h_seg_q75": "segment past 75th pct", "cutoff_weekday": "weekday",
+            "pb3_mid": "last 3 buses, mean", "pb_mid": "previous bus", "h_seg_n": "segment past count", "h_seg_q25": "segment past 25th pct",
+            "h_pace_len": "hourly pace x length", "segment_length_m": "segment length", "h_segdh_q50": "segment x day-type x hour median",
+            "pb_age_s": "previous bus age", "lag7_segh_q50": "same hour, 7 days earlier", "pb3_age_s": "last 3 buses, age",
+            "up_ratio1": "upstream segment ratio", "run_elapsed_s": "trip elapsed time", "from_scheduled_order": "stop order",
+            "pb_width": "previous bus interval width", "pb_avail_age_s": "previous bus label age", "up_pace_ratio": "upstream pace ratio",
+            "pattern_n_stops": "pattern length (stops)", "rel_position": "relative position", "h_segdh_n": "segment x day-type x hour count",
+            "up_gap_stops": "upstream gap (stops)", "up_n_avail": "upstream segments available"}
+    ax.set_yticks(np.arange(len(I))[::-1], [f"{NICE.get(f, f)} ({f})" for f in I.feature])
     ax.set_xlabel("share of total split gain (%)")
     ax.set_title("LightGBM (interval objective): 15 most used features")
+    # Changed: plain-language feature labels with the code name in brackets; values unchanged.
     # Shows: LightGBM interval-objective feature importance: horizontal bars of each feature's share of total split gain, top 15 features.
     # Methods:
     # 1. Final LightGBM (interval objective) refitted on train + validation.
