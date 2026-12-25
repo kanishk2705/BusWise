@@ -1,0 +1,53 @@
+{
+ "dates": [
+  "2026-12-16",
+  "2026-12-17"
+ ],
+ "runs_frozen": 164409,
+ "runs_replay": 164611,
+ "run_match": {
+  "both": 164409,
+  "right_only": 202,
+  "left_only": 0
+ },
+ "run_points_equal": 164409,
+ "run_class_compared": 157657,
+ "run_class_equal": 157657,
+ "passage_labels_frozen": 733743,
+ "passage_labels_replay": 733745,
+ "passage_label_match": {
+  "both": 733743,
+  "right_only": 2,
+  "left_only": 0
+ },
+ "passage_fields_equal_of_matched": {
+  "matched": 733743,
+  "travel_time_lower_s": 733675,
+  "travel_time_upper_s": 733675,
+  "from_lower_ts": 733710,
+  "from_upper_ts": 733710,
+  "to_lower_ts": 733708,
+  "to_upper_ts": 733708,
+  "quality_tier": 733723,
+  "cutoff_ts": 733710,
+  "label_available_ts": 733729,
+  "segment_length_m": 733743,
+  "pattern_association": 733743,
+  "run_class": 733743,
+  "route_confidence": 733743,
+  "non_positive_lower": 733723,
+  "midpoint_order_inverted": 733743,
+  "flag_implausibly_fast": 733743,
+  "flag_very_slow": 733743,
+  "to_gtfs_stop_id": 733743,
+  "from_gtfs_stop_id": 733743
+ },
+ "identical": false,
+ "interpretation": {
+  "runs": "all 164,409 frozen runs of 16-17 Dec found with identical point counts; the 202 extra replay runs are runs of live-only route IDs that Phase 1.3A could not give a reference (fewer than 30 points) and therefore never listed; Phase 2C classes them unmatched_run",
+  "run_classes": "157,657 of 157,657 runs on routes with a frozen stop sequence get the same frozen run class",
+  "labels": "all 733,743 frozen passage labels of 16-17 Dec are reproduced; 733,675 (99.991%) with identical bounds; 68 differ by one observation at one end and 2 extra labels appear",
+  "cause_of_68_and_2": "batch composition, not the Phase 2C adaptation: running the unchanged frozen phase_1_3b.scan_route on route 2203 with all 3,739 frozen runs (14 Nov-17 Dec, as Phase 1.3B did) versus only its 239 runs of 16-17 Dec changes 5 of 7,489 visits of the same runs (all at one stop). The frozen code sorts runs by composite floating-point keys (run index x 1e9 + measure along the route), so a few crossings that fall within rounding of a stop's measure resolve differently with a different number of runs in the batch. The frozen code is not modified; holdout labels are computed with all six holdout days in one batch per route bucket",
+  "verdict": "the adaptation reproduces the frozen label definition; residual differences (0.009%) are a property of the frozen Phase 1.3B implementation"
+ }
+}
