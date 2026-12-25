@@ -40,10 +40,16 @@ def check_raw_hashes(folder, prereg, dates):
     return errs
 
 
-def check_manifest(manifest, root):
+def check_manifest(manifest, root, repo=None):
+    """repo:<path> entries are checked against the repository working tree when repo is given."""
     errs = []
     for r in csv.DictReader(open(manifest)):
-        p = os.path.join(root, r["file"])
+        if r["file"].startswith("repo:"):
+            if repo is None:
+                continue
+            p = os.path.join(repo, r["file"][len("repo:"):])
+        else:
+            p = os.path.join(root, r["file"])
         if not os.path.exists(p):
             errs.append(f"missing {r['file']}")
         elif sha(p) != r["sha256"]:
@@ -166,8 +172,11 @@ def check_no_future(L, RA):
     """Bounds inside the run's own observation window; cutoff = first bound; label time after every bound and evidence."""
     errs = []
     b = L[["from_lower_ts", "from_upper_ts", "to_lower_ts", "to_upper_ts"]].to_numpy(float)
-    if not ((b[:, 0] <= b[:, 1]) & (b[:, 2] <= b[:, 3]) & (b[:, 0] <= b[:, 2])).all():
-        errs.append("passage bounds out of order")
+    if not ((b[:, 0] <= b[:, 1]) & (b[:, 2] <= b[:, 3])).all():
+        errs.append("passage bracket with lower bound after upper bound")
+    inv = b[:, 2] < b[:, 0]          # B bracket starts before A's: allowed by the frozen definition only as a non-positive interval
+    if (inv & ~L.non_positive_lower.to_numpy(bool)).any():
+        errs.append("endpoint order inverted without the non-positive flag")
     if (L.cutoff_ts.to_numpy(float) != np.round(L.from_lower_ts.to_numpy(float))).any():
         errs.append("cutoff is not the first bound")
     if (L.label_available_ts.to_numpy(float) < np.round(b.max(axis=1))).any():

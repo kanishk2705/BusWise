@@ -47,7 +47,7 @@ def test_raw_hashes_match_preregistration():
 def test_frozen_phase_1_3_references_unchanged():
     errs = K.check_manifest(os.path.join(RES, "routes_phase1_3a_corrections", "phase_1_3a_deliverable_manifest.csv"), os.path.join(RES, "routes_phase1_3a"))
     errs += K.check_manifest(os.path.join(RES, "arrivals_phase1_3b_validation", "phase_1_3b_manifest.csv"), os.path.join(RES, "arrivals_phase1_3b"))
-    errs += K.check_manifest(os.path.join(RES, "traveltimes_phase1_3c_validation", "phase_1_3c_manifest_sha256.csv"), RES)
+    errs += K.check_manifest(os.path.join(RES, "traveltimes_phase1_3c_validation", "phase_1_3c_manifest_sha256.csv"), RES, REPO)
     assert errs == []
 
 
