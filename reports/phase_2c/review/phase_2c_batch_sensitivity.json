@@ -1,0 +1,61 @@
+{
+ "denominator": "delivered six-day-batch passage labels",
+ "totals": {
+  "labels_six_day_batch": 3302804,
+  "labels_single_day_batch": 3302803,
+  "matched": 3302803,
+  "matched_identical": 3302759,
+  "matched_different": 44,
+  "only_in_six_day_batch": 1,
+  "only_in_single_day_batch": 0
+ },
+ "matched_with_different_bounds": 44,
+ "matched_same_bounds_other_field_differs": 0,
+ "runs_involved": 32,
+ "patterns_involved": 9,
+ "share_differing_or_unmatched": 1.3624786696394941e-05,
+ "by_date": {
+  "2026-12-18": {
+   "labels_six_day_batch": 539236,
+   "matched_different": 0,
+   "only_in_six_day_batch": 0,
+   "only_in_single_day_batch": 0
+  },
+  "2026-12-19": {
+   "labels_six_day_batch": 549708,
+   "matched_different": 5,
+   "only_in_six_day_batch": 0,
+   "only_in_single_day_batch": 0
+  },
+  "2026-12-20": {
+   "labels_six_day_batch": 594687,
+   "matched_different": 7,
+   "only_in_six_day_batch": 1,
+   "only_in_single_day_batch": 0
+  },
+  "2026-12-21": {
+   "labels_six_day_batch": 550009,
+   "matched_different": 7,
+   "only_in_six_day_batch": 0,
+   "only_in_single_day_batch": 0
+  },
+  "2026-12-22": {
+   "labels_six_day_batch": 554213,
+   "matched_different": 8,
+   "only_in_six_day_batch": 0,
+   "only_in_single_day_batch": 0
+  },
+  "2026-12-23": {
+   "labels_six_day_batch": 514951,
+   "matched_different": 17,
+   "only_in_six_day_batch": 0,
+   "only_in_single_day_batch": 0
+  }
+ },
+ "abs_delta_s_quantiles": {
+  "0.5": 33.0,
+  "0.9": 56.499999999999986,
+  "1.0": 77.0
+ },
+ "note": "the delivered labels come from one six-day batch per bucket and are not replaced; this run is diagnostic"
+}

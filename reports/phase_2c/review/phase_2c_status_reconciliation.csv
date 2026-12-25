@@ -1,0 +1,82 @@
+record,rule_id,final_status,condition,runs_condition_true,runs_assigned_by_this_rule,condition_true_but_earlier_rule_won,produces_labels,passage_labels,arrival_labels,reason_text_matches_rule,rules,passage_labels_in_label_file,service_date
+rule,R01,rejected_data_quality,"route_id missing, or every point an invalid coordinate",0.0,0,0.0,False,0.0,0.0,0.0,,,
+rule,R02,unmatched_run,live route_id has no frozen reference line with a GTFS stop sequence,29494.0,29494,0.0,False,0.0,0.0,29494.0,,,
+rule,R03,unmatched_run,frozen run class reverse_direction,5196.0,5196,0.0,False,0.0,0.0,5196.0,,,
+rule,R04,unmatched_run,frozen run class off_path,42480.0,42480,0.0,False,0.0,0.0,42480.0,,,
+rule,R05,rejected_data_quality,frozen run class mixed_direction,140.0,140,0.0,False,0.0,0.0,140.0,,,
+rule,R06,insufficient_gps_evidence,frozen run class short_or_stationary,263497.0,263497,0.0,False,0.0,0.0,263497.0,,,
+rule,R07,unmatched_run,frozen 1.3B association no_pattern_match,7564.0,7564,0.0,False,0.0,0.0,7564.0,,,
+rule,R08,ambiguous_attachment,frozen 1.3B association tied,38601.0,38601,0.0,True,340994.0,3940.0,38601.0,,,
+rule,R09,partial_run,unique association and frozen run class partial_trip,101708.0,101708,0.0,True,649981.0,8656.0,101708.0,,,
+rule,R10,strong_attachment,"unique, full_trip, best share >= 0.95, frozen route confidence high or medium",121178.0,121178,0.0,True,1582097.0,15911.0,121178.0,,,
+rule,R11,acceptable_with_caution,"unique, full_trip, otherwise",184064.0,62886,121178.0,True,729732.0,6329.0,62886.0,,,
+status,,strong_attachment,,,121178,,True,1582097.0,15911.0,,R10,1582097.0,
+status,,acceptable_with_caution,,,62886,,True,729732.0,6329.0,,R11,729732.0,
+status,,partial_run,,,101708,,True,649981.0,8656.0,,R09,649981.0,
+status,,ambiguous_attachment,,,38601,,True,340994.0,3940.0,,R08,340994.0,
+status,,unmatched_run,,,84734,,False,0.0,0.0,,R02;R03;R04;R07,0.0,
+status,,insufficient_gps_evidence,,,263497,,False,0.0,0.0,,R06,0.0,
+status,,rejected_data_quality,,,140,,False,0.0,0.0,,R01;R05,0.0,
+status_by_date,,acceptable_with_caution,,,10699,,,120476.0,,,,,2026-12-18
+status_by_date,,ambiguous_attachment,,,6541,,,55696.0,,,,,2026-12-18
+status_by_date,,insufficient_gps_evidence,,,43996,,,0.0,,,,,2026-12-18
+status_by_date,,partial_run,,,17050,,,105821.0,,,,,2026-12-18
+status_by_date,,rejected_data_quality,,,24,,,0.0,,,,,2026-12-18
+status_by_date,,strong_attachment,,,20208,,,257243.0,,,,,2026-12-18
+status_by_date,,unmatched_run,,,13959,,,0.0,,,,,2026-12-18
+status_by_date,,acceptable_with_caution,,,10447,,,122696.0,,,,,2026-12-19
+status_by_date,,ambiguous_attachment,,,6535,,,56159.0,,,,,2026-12-19
+status_by_date,,insufficient_gps_evidence,,,43654,,,0.0,,,,,2026-12-19
+status_by_date,,partial_run,,,17092,,,106843.0,,,,,2026-12-19
+status_by_date,,rejected_data_quality,,,20,,,0.0,,,,,2026-12-19
+status_by_date,,strong_attachment,,,20297,,,264010.0,,,,,2026-12-19
+status_by_date,,unmatched_run,,,14021,,,0.0,,,,,2026-12-19
+status_by_date,,acceptable_with_caution,,,10828,,,134234.0,,,,,2026-12-20
+status_by_date,,ambiguous_attachment,,,6013,,,58264.0,,,,,2026-12-20
+status_by_date,,insufficient_gps_evidence,,,37117,,,0.0,,,,,2026-12-20
+status_by_date,,partial_run,,,15697,,,108624.0,,,,,2026-12-20
+status_by_date,,rejected_data_quality,,,37,,,0.0,,,,,2026-12-20
+status_by_date,,strong_attachment,,,21242,,,293565.0,,,,,2026-12-20
+status_by_date,,unmatched_run,,,13085,,,0.0,,,,,2026-12-20
+status_by_date,,acceptable_with_caution,,,10579,,,121930.0,,,,,2026-12-21
+status_by_date,,ambiguous_attachment,,,6457,,,57381.0,,,,,2026-12-21
+status_by_date,,insufficient_gps_evidence,,,45315,,,0.0,,,,,2026-12-21
+status_by_date,,partial_run,,,17084,,,110000.0,,,,,2026-12-21
+status_by_date,,rejected_data_quality,,,21,,,0.0,,,,,2026-12-21
+status_by_date,,strong_attachment,,,20044,,,260698.0,,,,,2026-12-21
+status_by_date,,unmatched_run,,,13912,,,0.0,,,,,2026-12-21
+status_by_date,,acceptable_with_caution,,,9951,,,116860.0,,,,,2026-12-22
+status_by_date,,ambiguous_attachment,,,6663,,,59338.0,,,,,2026-12-22
+status_by_date,,insufficient_gps_evidence,,,48564,,,0.0,,,,,2026-12-22
+status_by_date,,partial_run,,,17911,,,115327.0,,,,,2026-12-22
+status_by_date,,rejected_data_quality,,,18,,,0.0,,,,,2026-12-22
+status_by_date,,strong_attachment,,,19798,,,262688.0,,,,,2026-12-22
+status_by_date,,unmatched_run,,,15369,,,0.0,,,,,2026-12-22
+status_by_date,,acceptable_with_caution,,,10382,,,113536.0,,,,,2026-12-23
+status_by_date,,ambiguous_attachment,,,6392,,,54156.0,,,,,2026-12-23
+status_by_date,,insufficient_gps_evidence,,,44851,,,0.0,,,,,2026-12-23
+status_by_date,,partial_run,,,16874,,,103366.0,,,,,2026-12-23
+status_by_date,,rejected_data_quality,,,20,,,0.0,,,,,2026-12-23
+status_by_date,,strong_attachment,,,19589,,,243893.0,,,,,2026-12-23
+status_by_date,,unmatched_run,,,14388,,,0.0,,,,,2026-12-23
+check,,,candidate_runs,,672744,,,,,,,,
+check,,,unique_run_ids,,1,,,,,,,,
+check,,,distinct_final_statuses,,7,,,,,,,,
+check,,,decision_rules,,11,,,,,,,,
+check,,,every_run_has_one_status,,1,,,,,,,,
+check,,,every_run_has_a_reason,,1,,,,,,,,
+check,,,every_run_matches_a_rule,,1,,,,,,,,
+check,,,rederived_equals_recorded,,672744,,,,,,,,
+check,,,reason_text_matches_first_rule,,672744,,,,,,,,
+check,,,status_counts_sum,,672744,,,,,,,,
+check,,,label_producing_runs,,324373,,,,,,,,
+check,,,label_producing_runs_rederived,,324373,,,,,,,,
+check,,,runs_appearing_in_label_file,,300134,,,,,,,,
+check,,,label_runs_all_label_producing,,1,,,,,,,,
+check,,,ambiguous_runs,,38601,,,,,,,,
+check,,,ambiguous_runs_with_labels,,35725,,,,,,,,
+check,,,ambiguous_labels,,340994,,,,,,,,
+check,,,non_label_runs_with_any_label,,0,,,,,,,,
+check,,,non_label_runs_in_label_file,,0,,,,,,,,
+check,,,association_present_for_mixed_or_short_runs,,0,,,,,,,,
+check,,,association_present_for_non_full_partial_runs,,0,,,,,,,,

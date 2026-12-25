@@ -1,0 +1,83 @@
+{
+ "primary": {
+  "label_rows": 3302804,
+  "feature_rows": 3302804,
+  "holdout_rid_unique_labels": true,
+  "holdout_rid_unique_features": true,
+  "joined_one_to_one": 3302804,
+  "labels_without_features": 0,
+  "features_without_labels": 0,
+  "fields_equal_after_join": {
+   "pair_id": 3302804,
+   "run": 3302804,
+   "pattern_id": 3302804,
+   "from_scheduled_order": 3302804,
+   "to_scheduled_order": 3302804,
+   "service_date": 3302804,
+   "cutoff_ts": 3302804,
+   "label_available_ts": 3302804,
+   "attachment_status": 3302804,
+   "quality_tier": 3302804,
+   "flag_nonpositive_segment_length": 3302804,
+   "segment_unseen_in_frozen_rows": 3302804,
+   "seg": 3302804
+  }
+ },
+ "alternative": {
+  "label_rows": 3302804,
+  "feature_rows": 3302804,
+  "holdout_rid_unique_labels": true,
+  "holdout_rid_unique_features": true,
+  "joined_one_to_one": 3302804,
+  "labels_without_features": 0,
+  "features_without_labels": 0,
+  "fields_equal_after_join": {
+   "pair_id": 3302804,
+   "run": 3302804,
+   "pattern_id": 3302804,
+   "from_scheduled_order": 3302804,
+   "to_scheduled_order": 3302804,
+   "service_date": 3302804,
+   "cutoff_ts": 3302804,
+   "label_available_ts": 3302804,
+   "attachment_status": 3302804,
+   "quality_tier": 3302804,
+   "flag_nonpositive_segment_length": 3302804,
+   "segment_unseen_in_frozen_rows": 3302804,
+   "seg": 3302804
+  }
+ },
+ "real_time_sources": {
+  "rows_with_previous_traversal": 3302117,
+  "previous_traversal_source_found": 3302117,
+  "previous_traversal_same_segment": 3302117,
+  "previous_traversal_label_ts_matches_source": 3302117,
+  "previous_traversal_available_by_cutoff": 3302117,
+  "previous_traversal_from_same_run": 0,
+  "rows_with_upstream": 2794274,
+  "upstream_source_found": 2794274,
+  "upstream_available_by_cutoff": 2794274,
+  "upstream_same_run": 2794274
+ },
+ "history_tables": {
+  "cap": "2026-12-18",
+  "frozen_dates_used": [
+   "2026-11-14",
+   "2026-12-17"
+  ],
+  "tables_identical_to_frozen_only_recompute": {
+   "pace.parquet": true,
+   "seg.parquet": true,
+   "segdh.parquet": true,
+   "segh.parquet": true
+  },
+  "seg_table_total_n": 12772216,
+  "frozen_rows_before_cap": 12772216,
+  "holdout_dates_in_history": false,
+  "note": "every history table equals the frozen builder applied to frozen labels of dates < 2026-12-18 only; a holdout label in a table would change n or a quantile"
+ },
+ "alternative_history": {
+  "cap": "2026-12-03",
+  "tables": "the frozen Phase 2A tables W/.cache/p2a/hist/H=2026-12-03 (Phase 2A manifest), unchanged"
+ }
+}

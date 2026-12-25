@@ -1,0 +1,352 @@
+{
+ "n": 36,
+ "mutations": 25,
+ "controls": 11,
+ "mutations_caught": 25,
+ "controls_passed": 11,
+ "all_ok": true,
+ "results": [
+  {
+   "name": "status assignment",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "status counts",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "priority error: reverse run given a later rule's status",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "10 runs whose recorded status is not the first matching rule (priority error)"
+   ]
+  },
+  {
+   "name": "priority error: mixed run given unmatched",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "5 runs whose recorded status is not the first matching rule (priority error)"
+   ]
+  },
+  {
+   "name": "caution run promoted to strong",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "10 runs whose recorded status is not the first matching rule (priority error)"
+   ]
+  },
+  {
+   "name": "insufficient-evidence run producing labels",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "a rejected/unmatched/insufficient run produced labels"
+   ]
+  },
+  {
+   "name": "candidate run dropped",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "status counts sum to 672743 not 672744"
+   ]
+  },
+  {
+   "name": "run with two statuses (duplicated)",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "a run appears more than once"
+   ]
+  },
+  {
+   "name": "partial / ambiguous retained",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "ambiguous labels silently converted to strong",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "label status differs from its run",
+    "ambiguous status and tied association disagree"
+   ]
+  },
+  {
+   "name": "partial-run labels silently converted to full trips",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "label run class differs from its run",
+    "partial status and partial run class disagree"
+   ]
+  },
+  {
+   "name": "partial-run labels relabelled strong",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "label status differs from its run",
+    "partial status and partial run class disagree"
+   ]
+  },
+  {
+   "name": "batch composition",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "bucket processed with one date per batch",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "bucket 05 batch holds days [2] instead of all 6"
+   ]
+  },
+  {
+   "name": "bucket re-extracted (day-specific rerun overwrote labels)",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "a bucket was extracted more than once (rerun overwrite)"
+   ]
+  },
+  {
+   "name": "label file not the extraction output",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "label file differs from the extraction outputs"
+   ]
+  },
+  {
+   "name": "frozen segment geometry",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "changed frozen segment length",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "30 labels whose segment length differs from the frozen stop measures"
+   ]
+  },
+  {
+   "name": "non-positive length replaced by a positive substitute",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "3350 labels whose segment length differs from the frozen stop measures"
+   ]
+  },
+  {
+   "name": "non-positive segment without its flag",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "20 labels whose non-positive-length flag disagrees with the frozen length"
+   ]
+  },
+  {
+   "name": "feature schema",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "unseen segment code passed as a model feature",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "model columns not float32: ['seg']",
+    "seg is passed as a model input"
+   ]
+  },
+  {
+   "name": "feature column renamed",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "model columns missing: ['h_seg_q50']"
+   ]
+  },
+  {
+   "name": "feature column dtype changed",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "model columns not float32: ['pb_mid']"
+   ]
+  },
+  {
+   "name": "unseen-segment fallback",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "unseen segment given invented history",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "unseen segment has segment history"
+   ]
+  },
+  {
+   "name": "feature-to-label join",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "missing feature rows",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "100 rows without a partner"
+   ]
+  },
+  {
+   "name": "duplicated feature rows",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "holdout_rid not unique"
+   ]
+  },
+  {
+   "name": "feature rows joined to the wrong labels",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "feature row joined to the wrong label"
+   ]
+  },
+  {
+   "name": "history tables from frozen labels only",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "holdout labels entering the pooled history",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "history table seg.parquet differs from the frozen-only recompute"
+   ]
+  },
+  {
+   "name": "real-time availability",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "future upstream source in a feature row",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "src_up_label_ts: real-time source label not available at the cutoff"
+   ]
+  },
+  {
+   "name": "evaluation protocol",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "protocol with the primary cutoff removed",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "protocol lacks '2026-12-18'"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "dates": [
+  "2026-12-16",
+  "2026-12-17"
+ ],
+ "runs_frozen": 164409,
+ "runs_replay": 164611,
+ "run_match": {
+  "both": 164409,
+  "right_only": 202,
+  "left_only": 0
+ },
+ "run_points_equal": 164409,
+ "run_class_compared": 157657,
+ "run_class_equal": 157657,
+ "passage_labels_frozen": 733743,
+ "passage_labels_replay": 733745,
+ "passage_label_match": {
+  "both": 733743,
+  "right_only": 2,
+  "left_only": 0
+ },
+ "passage_fields_equal_of_matched": {
+  "matched": 733743,
+  "travel_time_lower_s": 733675,
+  "travel_time_upper_s": 733675,
+  "from_lower_ts": 733710,
+  "from_upper_ts": 733710,
+  "to_lower_ts": 733708,
+  "to_upper_ts": 733708,
+  "quality_tier": 733723,
+  "cutoff_ts": 733710,
+  "label_available_ts": 733729,
+  "segment_length_m": 733743,
+  "pattern_association": 733743,
+  "run_class": 733743,
+  "route_confidence": 733743,
+  "non_positive_lower": 733723,
+  "midpoint_order_inverted": 733743,
+  "flag_implausibly_fast": 733743,
+  "flag_very_slow": 733743,
+  "to_gtfs_stop_id": 733743,
+  "from_gtfs_stop_id": 733743
+ },
+ "identical": false
+}

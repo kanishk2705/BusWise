@@ -1,0 +1,364 @@
+{
+ "status": {
+  "candidate_runs": 672744,
+  "unique_run_ids": true,
+  "distinct_final_statuses": 7,
+  "decision_rules": 11,
+  "every_run_has_one_status": true,
+  "every_run_has_a_reason": true,
+  "every_run_matches_a_rule": true,
+  "rederived_equals_recorded": 672744,
+  "reason_text_matches_first_rule": 672744,
+  "status_counts_sum": 672744,
+  "label_producing_runs": 324373,
+  "label_producing_runs_rederived": 324373,
+  "runs_appearing_in_label_file": 300134,
+  "label_runs_all_label_producing": true,
+  "ambiguous_runs": 38601,
+  "ambiguous_runs_with_labels": 35725,
+  "ambiguous_labels": 340994,
+  "non_label_runs_with_any_label": 0,
+  "non_label_runs_in_label_file": 0,
+  "association_present_for_mixed_or_short_runs": 0,
+  "association_present_for_non_full_partial_runs": 0
+ },
+ "ambiguous_partial": {
+  "labels_status_equals_run_status": 3302804,
+  "labels": 3302804,
+  "ambiguous_labels": 340994,
+  "ambiguous_labels_flagged_tied": 340994,
+  "ambiguous_labels_with_two_or_more_candidates": 340994,
+  "ambiguous_labels_on_first_candidate": 340994,
+  "tied_labels_not_ambiguous": 0,
+  "partial_labels": 649981,
+  "partial_labels_run_class_partial": 649981,
+  "partial_trip_labels_not_partial_or_ambiguous": 0,
+  "full_trip_labels_with_partial_status": 0,
+  "strong_or_caution_labels_not_unique_full": 0,
+  "pairs_not_consecutive": 0,
+  "ambiguous_endpoint_candidate_checks": 1640972,
+  "ambiguous_endpoints_not_common_to_all_tied_patterns": 0
+ },
+ "nonpositive": {
+  "segments": 62,
+  "labels": 3350,
+  "negative_length_segments": 2,
+  "zero_length_segments": 60,
+  "all_lengths_equal_frozen": true,
+  "all_stops_equal_frozen": true,
+  "every_label_flag_correct": true,
+  "labels_upper_le_0": 16,
+  "upper_le_0_all_on_flagged_segments": true,
+  "segments_with_frozen_period_labels": 62,
+  "frozen_period_labels_on_these_segments": 14265,
+  "frozen_period_upper_le_0_on_these_segments": 45,
+  "any_negative_label_length_made_positive": false
+ },
+ "batch": {
+  "buckets": {
+   "00": {
+    "runs": 19089,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 179553
+   },
+   "01": {
+    "runs": 19264,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 178254
+   },
+   "02": {
+    "runs": 24833,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 256996
+   },
+   "03": {
+    "runs": 18518,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 190987
+   },
+   "04": {
+    "runs": 22054,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 217801
+   },
+   "05": {
+    "runs": 20038,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 198798
+   },
+   "06": {
+    "runs": 19687,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 192321
+   },
+   "07": {
+    "runs": 19597,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 183483
+   },
+   "08": {
+    "runs": 21269,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 220064
+   },
+   "09": {
+    "runs": 19197,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 186160
+   },
+   "10": {
+    "runs": 22157,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 220737
+   },
+   "11": {
+    "runs": 18269,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 180561
+   },
+   "12": {
+    "runs": 24882,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 259771
+   },
+   "13": {
+    "runs": 21245,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 203752
+   },
+   "14": {
+    "runs": 19587,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 186287
+   },
+   "15": {
+    "runs": 22251,
+    "days_in_batch": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "passage_rows": 247279
+   }
+  },
+  "all_buckets_contain_all_six_days": true,
+  "passage_rows_in_extract_files": 3302804,
+  "passage_rows_in_label_file": 3302804,
+  "label_file_equals_extract_files": true,
+  "extract_log_lines_per_bucket": {
+   "00": 1,
+   "01": 1,
+   "02": 1,
+   "03": 1,
+   "04": 1,
+   "05": 1,
+   "06": 1,
+   "07": 1,
+   "08": 1,
+   "09": 1,
+   "10": 1,
+   "11": 1,
+   "12": 1,
+   "13": 1,
+   "14": 1,
+   "15": 1
+  },
+  "each_bucket_extracted_exactly_once": true
+ },
+ "feature_schema": {
+  "identical_interface": true,
+  "primary_missing": [],
+  "primary_float32": true,
+  "unseen": {
+   "rows": 1452,
+   "segments": 682,
+   "segment_codes_above_frozen_max": true,
+   "seg_is_model_input": false,
+   "history_quantiles_all_nan": true,
+   "history_counts_all_zero": true,
+   "ha_level_counts": {
+    "pace": 1452
+   },
+   "ha_init_finite_positive": true,
+   "h_pace_len_finite": true,
+   "frozen_training_rows_without_segment_history_2026_11_15": 31961,
+   "frozen_rows_same_representation": true,
+   "traceable_to_frozen_stop_sequence": true
+  }
+ },
+ "feature_join": {
+  "primary": {
+   "label_rows": 3302804,
+   "feature_rows": 3302804,
+   "holdout_rid_unique_labels": true,
+   "holdout_rid_unique_features": true,
+   "joined_one_to_one": 3302804,
+   "labels_without_features": 0,
+   "features_without_labels": 0,
+   "fields_equal_after_join": {
+    "pair_id": 3302804,
+    "run": 3302804,
+    "pattern_id": 3302804,
+    "from_scheduled_order": 3302804,
+    "to_scheduled_order": 3302804,
+    "service_date": 3302804,
+    "cutoff_ts": 3302804,
+    "label_available_ts": 3302804,
+    "attachment_status": 3302804,
+    "quality_tier": 3302804,
+    "flag_nonpositive_segment_length": 3302804,
+    "segment_unseen_in_frozen_rows": 3302804,
+    "seg": 3302804
+   }
+  },
+  "alternative": {
+   "label_rows": 3302804,
+   "feature_rows": 3302804,
+   "holdout_rid_unique_labels": true,
+   "holdout_rid_unique_features": true,
+   "joined_one_to_one": 3302804,
+   "labels_without_features": 0,
+   "features_without_labels": 0,
+   "fields_equal_after_join": {
+    "pair_id": 3302804,
+    "run": 3302804,
+    "pattern_id": 3302804,
+    "from_scheduled_order": 3302804,
+    "to_scheduled_order": 3302804,
+    "service_date": 3302804,
+    "cutoff_ts": 3302804,
+    "label_available_ts": 3302804,
+    "attachment_status": 3302804,
+    "quality_tier": 3302804,
+    "flag_nonpositive_segment_length": 3302804,
+    "segment_unseen_in_frozen_rows": 3302804,
+    "seg": 3302804
+   }
+  },
+  "real_time_sources": {
+   "rows_with_previous_traversal": 3302117,
+   "previous_traversal_source_found": 3302117,
+   "previous_traversal_same_segment": 3302117,
+   "previous_traversal_label_ts_matches_source": 3302117,
+   "previous_traversal_available_by_cutoff": 3302117,
+   "previous_traversal_from_same_run": 0,
+   "rows_with_upstream": 2794274,
+   "upstream_source_found": 2794274,
+   "upstream_available_by_cutoff": 2794274,
+   "upstream_same_run": 2794274
+  },
+  "alternative_history": {
+   "cap": "2026-12-03",
+   "tables": "the frozen Phase 2A tables W/.cache/p2a/hist/H=2026-12-03 (Phase 2A manifest), unchanged"
+  },
+  "history_identical": true
+ }
+}

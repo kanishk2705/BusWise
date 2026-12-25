@@ -1,0 +1,92 @@
+{
+ "frozen_code": {
+  "scripts/routes/phase_1_3a.py": {
+   "last_commit": "42e63ee 2026-12-19 23:10:28 +0530 Phase 1.3A: global stop alignment (loop cascade fix), reverse-direction runs, representative live-only reference, deterministic outputs; 25 tests",
+   "sha256_now": "274e453315f29e4e366fe11b71c049c66f43048e52225ca0cd64e98e77e8c66d",
+   "unchanged_since_phase_2b_final_250c5e4": true,
+   "unchanged_since_phase_1_3c_manifest": "not in the 1.3C manifest"
+  },
+  "scripts/arrivals/phase_1_3b.py": {
+   "last_commit": "325237a 2026-12-22 23:03:00 +0530 Phase 1.3B fix: evidence items behind the run's progress (later revisits) are never assigned to an earlier stop; strict chronological-order check, core test and mutation case; memory-light uniqueness test",
+   "sha256_now": "cbeda7a14c620de825c9b27a61c08382c41d88b20e97ca5ba23baa4959768888",
+   "unchanged_since_phase_2b_final_250c5e4": true,
+   "unchanged_since_phase_1_3c_manifest": "not in the 1.3C manifest"
+  },
+  "scripts/traveltimes/phase_1_3c.py": {
+   "last_commit": "cbad46d 2026-12-23 11:31:48 +0530 Phase 1.3C: memory-light visit loading (categorical columns, IDs rebuilt only for written rows); independent checks, output tests, mutation and raw-GPS audit scripts",
+   "sha256_now": "1eae2fd8732abcbe9f13aac9a59f13d388907d79690c988f30ad3a1714349996",
+   "unchanged_since_phase_2b_final_250c5e4": true,
+   "unchanged_since_phase_1_3c_manifest": true
+  },
+  "scripts/routes/phase_1_3a_config.json": {
+   "last_commit": "42e63ee 2026-12-19 23:10:28 +0530 Phase 1.3A: global stop alignment (loop cascade fix), reverse-direction runs, representative live-only reference, deterministic outputs; 25 tests",
+   "sha256_now": "a6fa7ee49d52f960a6be85fe3c193fbae531a8ec63297a5e5aa55edd88e6dfed",
+   "unchanged_since_phase_2b_final_250c5e4": true,
+   "unchanged_since_phase_1_3c_manifest": "not in the 1.3C manifest"
+  },
+  "scripts/arrivals/phase_1_3b_config.json": {
+   "last_commit": "325237a 2026-12-22 23:03:00 +0530 Phase 1.3B fix: evidence items behind the run's progress (later revisits) are never assigned to an earlier stop; strict chronological-order check, core test and mutation case; memory-light uniqueness test",
+   "sha256_now": "8860cee2f37b67b72537ee0528d48faab435fdde763fefdc7af69aba14edbbc9",
+   "unchanged_since_phase_2b_final_250c5e4": true,
+   "unchanged_since_phase_1_3c_manifest": "not in the 1.3C manifest"
+  },
+  "scripts/traveltimes/phase_1_3c_config.json": {
+   "last_commit": "ea8608e 2026-12-23 11:03:29 +0530 Phase 1.3C: predeclared travel-time definitions, pairing rules, status priority, flags and prediction cutoff (fixed before any computation)",
+   "sha256_now": "1ae2e95746c91d9439e3d0536dc299121a183899833fcf8ec4608561b6790e98",
+   "unchanged_since_phase_2b_final_250c5e4": true,
+   "unchanged_since_phase_1_3c_manifest": true
+  },
+  "scripts/stops/discover_stops.py": {
+   "last_commit": "9b7bddb 2026-12-18 23:37:05 +0530 Phase 1.2A: GPS-based stop discovery (script, thresholds, README)",
+   "sha256_now": "c60c1d51d325e9c72b8db80b2e64c1a6100afa703d40b829d3e1502964ac8c90",
+   "unchanged_since_phase_2b_final_250c5e4": true,
+   "unchanged_since_phase_1_3c_manifest": "not in the 1.3C manifest"
+  }
+ },
+ "phase_2c_commits_touching_frozen_code": [],
+ "rerun": {
+  "files_compared": 146,
+  "byte_identical": 146,
+  "different": [],
+  "run_attachment_identical": true,
+  "comparison_summary_identical": true,
+  "difference_files_identical": true
+ },
+ "residual": {
+  "denominator_matched_frozen_labels": 733743,
+  "frozen_labels_total": 733743,
+  "replay_labels_total": 733745,
+  "labels_with_different_bounds": 68,
+  "share_of_matched": 9.267550082249506e-05,
+  "labels_with_same_bounds_other_field_differs": 2,
+  "other_fields_differing": [
+   "label_available_ts"
+  ],
+  "extra_replay_labels": 2,
+  "share_of_replay_labels": 2.7257425944980886e-06,
+  "frozen_labels_missing_in_replay": 0,
+  "labels_with_identical_bounds": 733675,
+  "abs_delta_lower_s": {
+   "count": 68.0,
+   "mean": 32.44117647058823,
+   "std": 12.466531137219327,
+   "min": 11.0,
+   "25%": 22.0,
+   "50%": 33.0,
+   "75%": 33.0,
+   "max": 66.0
+  },
+  "abs_delta_upper_s": {
+   "count": 68.0,
+   "mean": 36.3235294117647,
+   "std": 17.919755775646706,
+   "min": 11.0,
+   "25%": 22.0,
+   "50%": 33.0,
+   "75%": 36.25,
+   "max": 120.0
+  },
+  "patterns_involved": 27,
+  "runs_involved": 51
+ }
+}

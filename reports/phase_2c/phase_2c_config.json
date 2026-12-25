@@ -1,10 +1,24 @@
 {
  "_note": "Phase 2C configuration. Written and committed after the preflight hash check and BEFORE any holdout positions file was parsed. Every threshold that decides a run's or a visit's outcome is either reused unchanged from the frozen Phase 1.3A/1.3B/1.3C configs or declared here with its reason. Nothing here is tuned on holdout outcomes, model performance or Phase 2A test metrics. Any change after the first holdout read goes to change_log with the reason and what had been seen.",
- "config_version": "2c.1",
+ "config_version": "2c.2",
  "holdout": {
-  "dates": ["2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"],
+  "dates": [
+   "2026-12-18",
+   "2026-12-19",
+   "2026-12-20",
+   "2026-12-21",
+   "2026-12-22",
+   "2026-12-23"
+  ],
   "raw_files": "positions_<date>.parquet (and health_<date>.parquet, not used for labels) in the pre-registered holdout folder; SHA-256 must equal reports/phase_2b/holdout_raw_sha256.txt",
-  "read_columns": ["vehicle_id", "route_id", "trip_id", "lat", "lon", "ts"],
+  "read_columns": [
+   "vehicle_id",
+   "route_id",
+   "trip_id",
+   "lat",
+   "lon",
+   "ts"
+  ],
   "run_id_base": 1000000000,
   "run_id_day_stride": 10000000,
   "_run_id_why": "Phase 1.3A run IDs are day_index x 10,000,000 + local index (max 240,114,549). Holdout runs use 1,000,000,000 + holdout_day_index x 10,000,000 + local index, so no holdout run ID can equal a frozen run ID."
@@ -37,17 +51,99 @@
  "attachment_status": {
   "_why": "Seven explicit statuses, applied in this order (first match wins). Statuses 1-4 never produce labels; 5-7 produce labels exactly as Phase 1.3B/1.3C would have, and the status travels with every label. No run is moved to another route or pattern than the frozen ones of its own live route_id.",
   "order": [
-   {"status": "rejected_data_quality", "rule": "run whose route_id is missing or whose points are all invalid coordinates"},
-   {"status": "unmatched_run", "rule": "live route_id has no frozen reference line with a GTFS stop sequence (live-only or new route ID), OR frozen run class reverse_direction or off_path (contradictory direction or off the reference), OR 1.3B association no_pattern_match (no frozen pattern of the route within 40 m of >= 80% of projected points)"},
-   {"status": "rejected_data_quality", "rule": "frozen run class mixed_direction (moves both ways along the reference)"},
-   {"status": "insufficient_gps_evidence", "rule": "frozen run class short_or_stationary (< 10 projected points or < 20% span)"},
-   {"status": "ambiguous_attachment", "rule": "1.3B association tied (two or more frozen patterns within 0.02 of the best share): labelled only on stops common to all tied patterns, under the first pattern ID, as Phase 1.3B did; never silently resolved"},
-   {"status": "partial_run", "rule": "unique association, frozen run class partial_trip (20-80% of the reference)"},
-   {"status": "strong_attachment", "rule": "unique association, full_trip, best pattern share >= 0.95, frozen route confidence high or medium"},
-   {"status": "acceptable_with_caution", "rule": "unique association, full_trip, otherwise (share 0.80-0.95 or route confidence low / insufficient_evidence)"}
+   {
+    "status": "rejected_data_quality",
+    "rule": "run whose route_id is missing or whose points are all invalid coordinates"
+   },
+   {
+    "status": "unmatched_run",
+    "rule": "live route_id has no frozen reference line with a GTFS stop sequence (live-only or new route ID), OR frozen run class reverse_direction or off_path (contradictory direction or off the reference), OR 1.3B association no_pattern_match (no frozen pattern of the route within 40 m of >= 80% of projected points)"
+   },
+   {
+    "status": "rejected_data_quality",
+    "rule": "frozen run class mixed_direction (moves both ways along the reference)"
+   },
+   {
+    "status": "insufficient_gps_evidence",
+    "rule": "frozen run class short_or_stationary (< 10 projected points or < 20% span)"
+   },
+   {
+    "status": "ambiguous_attachment",
+    "rule": "1.3B association tied (two or more frozen patterns within 0.02 of the best share): labelled only on stops common to all tied patterns, under the first pattern ID, as Phase 1.3B did; never silently resolved"
+   },
+   {
+    "status": "partial_run",
+    "rule": "unique association, frozen run class partial_trip (20-80% of the reference)"
+   },
+   {
+    "status": "strong_attachment",
+    "rule": "unique association, full_trip, best pattern share >= 0.95, frozen route confidence high or medium"
+   },
+   {
+    "status": "acceptable_with_caution",
+    "rule": "unique association, full_trip, otherwise (share 0.80-0.95 or route confidence low / insufficient_evidence)"
+   }
   ],
   "strong_min_pattern_share": 0.95,
-  "_strong_why": "My pick, declared before any holdout read: 0.95 = 1.3B's 0.80 minimum plus three quarters of the remaining margin, so 'strong' means at most 5% of a full trip's projected points lie more than 40 m from its pattern's own shape. It only splits labelled runs into strong / caution; it never adds or removes a label."
+  "_strong_why": "My pick, declared before any holdout read: 0.95 = 1.3B's 0.80 minimum plus three quarters of the remaining margin, so 'strong' means at most 5% of a full trip's projected points lie more than 40 m from its pattern's own shape. It only splits labelled runs into strong / caution; it never adds or removes a label.",
+  "decision_rules_canonical": [
+   [
+    "R01",
+    "rejected_data_quality",
+    "route_id missing, or every point an invalid coordinate"
+   ],
+   [
+    "R02",
+    "unmatched_run",
+    "run_class route_not_in_frozen_reference (live route_id without a frozen reference line and stop sequence)"
+   ],
+   [
+    "R03",
+    "unmatched_run",
+    "run_class reverse_direction"
+   ],
+   [
+    "R04",
+    "unmatched_run",
+    "run_class off_path"
+   ],
+   [
+    "R05",
+    "rejected_data_quality",
+    "run_class mixed_direction"
+   ],
+   [
+    "R06",
+    "insufficient_gps_evidence",
+    "run_class short_or_stationary"
+   ],
+   [
+    "R07",
+    "unmatched_run",
+    "1.3B association no_pattern_match"
+   ],
+   [
+    "R08",
+    "ambiguous_attachment",
+    "1.3B association tied"
+   ],
+   [
+    "R09",
+    "partial_run",
+    "unique association and run_class partial_trip"
+   ],
+   [
+    "R10",
+    "strong_attachment",
+    "unique, full_trip, best share >= 0.95, frozen route confidence high or medium"
+   ],
+   [
+    "R11",
+    "acceptable_with_caution",
+    "unique, full_trip, otherwise"
+   ]
+  ],
+  "_canonical_why": "Eleven ordered decision rules map to seven mutually exclusive final statuses (rejected_data_quality: R01,R05; unmatched_run: R02,R03,R04,R07; one rule each for the other five). This is the exact order of phase_2c_holdout.attachment_status, which ran. The 2c.1 'order' list above condensed R02-R04 and R07 into one entry placed before R05/R06; R07 can only hold for full/partial runs (association is computed only for them) and R05/R06 only for mixed/short runs, so the condensed order and the implemented order assign identical statuses (verified on all 672,744 runs)."
  },
  "labels": {
   "_why": "Same Phase 1.3C definitions: passage-to-passage (the Phase 2A/2B model target), arrival-to-arrival and dwell. Only consecutive scheduled orders of one run on one frozen pattern. No midpoint, timetable or interpolated value is a bound.",
@@ -65,5 +161,14 @@
   "real_time": "previous traversal and upstream features from holdout rows of the same service date whose label_available_ts <= the row's cutoff_ts (frozen rule); a run never feeds itself as previous traversal",
   "missing_history": "recorded per row (h_seg_n = 0, h_segh_n = 0, no HA level) and summarised; never imputed beyond the frozen fallback chain"
  },
- "change_log": []
+ "change_log": [
+  {
+   "version": "2c.2",
+   "date": "2026-12-25",
+   "change": "documentation of the attachment rules made exact: decision_rules_canonical (11 rules -> 7 statuses) added; the 2c.1 'order' list is kept as written",
+   "behaviour_changed": false,
+   "evidence": "re-deriving every run's status from its recorded evidence with the canonical rules reproduces all 672,744 recorded statuses and reasons (phase_2c_status_reconciliation.csv); no output regenerated",
+   "holdout_model_output_seen": false
+  }
+ ]
 }

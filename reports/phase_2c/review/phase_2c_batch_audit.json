@@ -1,0 +1,219 @@
+{
+ "buckets": {
+  "00": {
+   "runs": 19089,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 179553
+  },
+  "01": {
+   "runs": 19264,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 178254
+  },
+  "02": {
+   "runs": 24833,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 256996
+  },
+  "03": {
+   "runs": 18518,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 190987
+  },
+  "04": {
+   "runs": 22054,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 217801
+  },
+  "05": {
+   "runs": 20038,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 198798
+  },
+  "06": {
+   "runs": 19687,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 192321
+  },
+  "07": {
+   "runs": 19597,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 183483
+  },
+  "08": {
+   "runs": 21269,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 220064
+  },
+  "09": {
+   "runs": 19197,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 186160
+  },
+  "10": {
+   "runs": 22157,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 220737
+  },
+  "11": {
+   "runs": 18269,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 180561
+  },
+  "12": {
+   "runs": 24882,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 259771
+  },
+  "13": {
+   "runs": 21245,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 203752
+  },
+  "14": {
+   "runs": 19587,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 186287
+  },
+  "15": {
+   "runs": 22251,
+   "days_in_batch": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "passage_rows": 247279
+  }
+ },
+ "all_buckets_contain_all_six_days": true,
+ "passage_rows_in_extract_files": 3302804,
+ "passage_rows_in_label_file": 3302804,
+ "label_file_equals_extract_files": true,
+ "extract_log_lines_per_bucket": {
+  "00": 1,
+  "01": 1,
+  "02": 1,
+  "03": 1,
+  "04": 1,
+  "05": 1,
+  "06": 1,
+  "07": 1,
+  "08": 1,
+  "09": 1,
+  "10": 1,
+  "11": 1,
+  "12": 1,
+  "13": 1,
+  "14": 1,
+  "15": 1
+ },
+ "each_bucket_extracted_exactly_once": true
+}
