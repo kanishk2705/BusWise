@@ -23,6 +23,10 @@ WORK = os.path.join(CW, "p2c")
 TAB = os.path.join(RES, "holdout_phase2c", "tables")
 CFG = json.load(open(os.path.join(REPO, "scripts", "holdout_2c", "phase_2c_config.json")))
 DATES = CFG["holdout"]["dates"]
+LCOLS = ["holdout_rid", "pair_id", "quality_tier", "travel_time_lower_s", "travel_time_upper_s", "interval_width_s", "non_positive_lower",
+         "flag_nonpositive_segment_length", "from_lower_ts", "from_upper_ts", "to_lower_ts", "to_upper_ts", "run", "route_id", "pattern_id",
+         "pattern_association", "attachment_status", "from_scheduled_order", "to_scheduled_order", "from_gtfs_stop_id", "to_gtfs_stop_id",
+         "segment_length_m", "seg", "segment_unseen_in_frozen_rows", "cutoff_ts", "label_available_ts"]
 pytestmark = pytest.mark.skipif(not os.path.exists(os.path.join(TAB, "phase_2c_daily_coverage.csv")), reason="Phase 2C outputs not present")
 
 
@@ -30,7 +34,7 @@ pytestmark = pytest.mark.skipif(not os.path.exists(os.path.join(TAB, "phase_2c_d
 def D():
     S = pd.read_csv(os.path.join(RES, "routes_phase1_3a", "reconstructed_stop_sequences.csv"), dtype={"route_id": str, "gtfs_stop_id": str, "pattern_id": str},
                     float_precision="round_trip")
-    L = pd.read_parquet(os.path.join(TAB, "phase_2c_holdout_labels.parquet"))
+    L = pd.read_parquet(os.path.join(TAB, "phase_2c_holdout_labels.parquet"), columns=LCOLS)
     RA = pd.read_csv(os.path.join(TAB, "phase_2c_run_attachment.csv.gz"), dtype={"route_id": str, "vehicle_id": str, "trip_id": str, "matched_pattern_id": str},
                      keep_default_na=False, na_values=[""])
     RA["produces_labels"] = RA.produces_labels.astype(str) == "True"
@@ -68,7 +72,7 @@ def test_frozen_segment_codes_preserved(D):
 
 
 def test_every_accepted_run_traces_to_raw_observations(D):
-    cnt = pd.concat([pd.read_parquet(f, columns=["run"]) for f in glob.glob(os.path.join(WORK, "segments", "b*_*.parquet"))]).run.value_counts()
+    cnt = pd.concat([pd.read_parquet(f, columns=["run"]).run.value_counts() for f in glob.glob(os.path.join(WORK, "segments", "b*_*.parquet"))]).groupby(level=0).sum()
     assert K.check_run_traceability(D["RA"], cnt) == []
 
 
@@ -116,11 +120,12 @@ def test_every_run_counted_and_explained(D):
 
 
 def test_feature_rows_compatible_and_past_only(D):
-    Fe = pd.read_parquet(os.path.join(WORK, "holdout_feature_rows_primary.parquet"))
+    Fe = pd.read_parquet(os.path.join(WORK, "holdout_feature_rows_primary.parquet"), columns=["holdout_rid", "cutoff_ts", "src_pb_label_ts", "src_up_label_ts", "H"])
     assert K.check_features(Fe, D["L"], "2026-12-18") == []
     sys.path.insert(0, os.path.join(REPO, "scripts", "modelling_2b"))
     import phase_2b_train as T2B
-    assert all(c in Fe.columns for c in T2B.BASE_FEATURES) and len(T2B.BASE_FEATURES) == 27
+    cols = pq.read_schema(os.path.join(WORK, "holdout_feature_rows_primary.parquet")).names
+    assert all(c in cols for c in T2B.BASE_FEATURES) and len(T2B.BASE_FEATURES) == 27
     # history built only from frozen dates before the cap
     info = json.load(open(os.path.join(WORK, "feature_compatibility.json")))
     assert max(info["history_dates_available"]) < "2026-12-18"

@@ -30,7 +30,9 @@ def main():
     cfg = json.load(open(os.path.join(REPO, "scripts", "holdout_2c", "phase_2c_config.json")))
     dates = cfg["holdout"]["dates"]
     S = pd.read_csv(os.path.join(RES, "routes_phase1_3a", "reconstructed_stop_sequences.csv"), dtype={"route_id": str, "gtfs_stop_id": str, "pattern_id": str}, float_precision="round_trip")
-    L = pd.read_parquet(os.path.join(TAB, "phase_2c_holdout_labels.parquet"))
+    sys.path.insert(0, os.path.join(REPO, "tests", "holdout_2c"))
+    from test_phase_2c import LCOLS
+    L = pd.read_parquet(os.path.join(TAB, "phase_2c_holdout_labels.parquet"), columns=LCOLS)
     RA = pd.read_csv(os.path.join(TAB, "phase_2c_run_attachment.csv.gz"), dtype={"route_id": str, "vehicle_id": str, "trip_id": str, "matched_pattern_id": str},
                      keep_default_na=False, na_values=[""])
     RA["produces_labels"] = RA.produces_labels.astype(str) == "True"
