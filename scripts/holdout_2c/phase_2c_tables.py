@@ -14,9 +14,9 @@ LABEL_STATUSES = ["strong_attachment", "acceptable_with_caution", "partial_run",
 ALL_STATUSES = LABEL_STATUSES + ["unmatched_run", "insufficient_gps_evidence", "rejected_data_quality"]
 
 
-def cat_all(pattern):
+def cat_all(pattern, columns=None):
     fs = [f for f in sorted(glob.glob(pattern)) if pq.read_metadata(f).num_rows]
-    return pd.concat([pd.read_parquet(f) for f in fs], ignore_index=True) if fs else pd.DataFrame()
+    return pd.concat([pd.read_parquet(f, columns=columns) for f in fs], ignore_index=True) if fs else pd.DataFrame()
 
 
 def main():
@@ -33,8 +33,11 @@ def main():
     L = pd.read_parquet(os.path.join(a.work, "holdout_passage_labels_with_context.parquet"))
     AR = cat_all(os.path.join(a.work, "extract", "arrival_b*.parquet"))
     DW = cat_all(os.path.join(a.work, "extract", "dwell_b*.parquet"))
-    PX = cat_all(os.path.join(a.work, "extract", "pair_exceptions_b*.parquet"))
-    VI = cat_all(os.path.join(a.work, "extract", "visits_b*.parquet"))
+    PX = cat_all(os.path.join(a.work, "extract", "pair_exceptions_b*.parquet"), ["service_date", "pair_status"])
+    VI = cat_all(os.path.join(a.work, "extract", "visits_b*.parquet"), ["run", "service_date", "evidence_category"])
+    for c in ("service_date", "evidence_category"):
+        VI[c] = VI[c].astype("category")
+    PX["pair_status"] = PX.pair_status.astype("category")
     S = pd.read_csv(os.path.join(a.p13a, "reconstructed_stop_sequences.csv"), dtype={"route_id": str, "gtfs_stop_id": str}, usecols=["route_id", "route_short_name", "pattern_id", "scheduled_order", "gtfs_stop_id", "route_confidence"])
     # ---------------- run attachment
     cnt_p = L.groupby("run").size()
@@ -57,7 +60,7 @@ def main():
     rt["attachment_status"] = "unmatched_run"
     rt["status_reason"] = "live route_id with no frozen reference line and GTFS stop sequence (" + rt.runs.astype(str) + " runs on " + rt.dates.astype(str) + " dates)"
     EX = pd.concat([EX, rt[["exception_level", "route_id", "attachment_status", "status_reason", "runs", "points"]]], ignore_index=True)
-    EX.to_csv(os.path.join(a.out, "phase_2c_run_attachment_exceptions.csv"), index=False)
+    EX.to_csv(os.path.join(a.out, "phase_2c_run_attachment_exceptions.csv.gz"), index=False)
     # ---------------- labels (evaluation target: passage-to-passage), with provenance and status
     lab_cols = ["holdout_rid", "pair_id", "target_type", "quality_group", "quality_tier", "travel_time_lower_s", "travel_time_upper_s", "interval_width_s",
                 "non_positive_lower", "flag_nonpositive_segment_length", "flag_implausibly_fast", "flag_very_slow", "flag_outlier", "midpoint_order_inverted",

@@ -349,8 +349,8 @@ def stage_features(a, C):
     smap = F.drop_duplicates(["pattern_id", "from_scheduled_order"]).set_index(["pattern_id", "from_scheduled_order"]).seg
     assert smap.index.is_unique and smap.is_unique
     k = pd.MultiIndex.from_arrays([T.pattern_id.astype(str), T.from_scheduled_order.astype(np.int64)])
-    seg = smap.reindex(k).to_numpy()
-    unseen = np.isnan(seg.astype(float))
+    seg = np.array(smap.reindex(k).to_numpy(), dtype=float, copy=True)
+    unseen = np.isnan(seg)
     T["segment_unseen_in_frozen_rows"] = unseen
     newkeys = pd.Series(list(zip(T.pattern_id[unseen], T.from_scheduled_order[unseen]))).drop_duplicates().sort_values().tolist()
     newcode = {kk: int(smap.max()) + 1 + i for i, kk in enumerate(newkeys)}
@@ -366,6 +366,14 @@ def stage_features(a, C):
     Fp = pq.read_table(os.path.join(a.p2a_work, "rows.parquet"), columns=["seg", "label_available_ts", "cutoff_ts", "travel_time_lower_s", "travel_time_upper_s",
                                                                           "interval_width_s", "run", "rid"]).to_pandas()
     Fp["mid_c"] = (np.maximum(Fp.travel_time_lower_s.to_numpy(), 0.0) + Fp.travel_time_upper_s.to_numpy()) / 2.0
+    Fp = Fp.drop(columns=["travel_time_lower_s", "travel_time_upper_s"])
+    # memory: frozen rows that can matter are those available at or after the first holdout cutoff and, per segment,
+    # the last three available before it (the previous-traversal window is three); this subset gives identical features
+    c0 = int(T.cutoff_ts.min())
+    Fp = Fp.sort_values(["seg", "label_available_ts", "rid"], kind="stable")
+    early = Fp.label_available_ts.to_numpy() < c0
+    keep = ~early | (Fp[early].groupby("seg").cumcount(ascending=False).reindex(Fp.index).fillna(0).to_numpy() < 3)
+    Fp = Fp[keep]
     pool = pd.concat([Fp[["seg", "label_available_ts", "cutoff_ts", "mid_c", "interval_width_s", "run", "rid"]],
                       T[["seg", "label_available_ts", "cutoff_ts", "mid_c", "interval_width_s", "run", "rid"]]], ignore_index=True)
     del Fp
@@ -430,6 +438,16 @@ def stage_features(a, C):
     for c in U.columns:
         T[c] = U[c].to_numpy()
     del Su, U
+    # ---- save the labels with context, then keep only what the frozen feature interface needs (memory)
+    T["service_date"] = T.service_date.astype(str)
+    T.drop(columns=["mid_c"]).to_parquet(os.path.join(a.work, "holdout_passage_labels_with_context.parquet"), index=False)
+    ident = ["holdout_rid", "rid", "pair_id", "run", "vehicle_id", "trip_id", "service_date", "route_id", "pattern_id", "from_scheduled_order", "to_scheduled_order",
+             "seg", "segment_unseen_in_frozen_rows", "attachment_status", "run_class", "route_confidence", "quality_tier", "flag_nonpositive_segment_length",
+             "cutoff_ts", "label_available_ts", "cutoff_hour_ist", "cutoff_weekday"]
+    srcs = ["src_pb_label_ts", "src_pb_rid", "src_pb_is_holdout", "src_up_label_ts", "src_up_rid"]
+    keepc = list(dict.fromkeys(ident + srcs + [c for c in M2A.ROW_COLS if c in T.columns] + ["daytype", "up_seg", "segment_length_m"]))
+    T = T[keepc].copy()
+    gc.collect()
     # ---- history tables from FROZEN labels only (dates < cap), with the frozen builder
     Fh = pq.read_table(os.path.join(a.p2a_work, "rows.parquet"), columns=["service_date", "seg", "cutoff_hour_ist", "daytype", "segment_length_m",
                                                                           "travel_time_lower_s", "travel_time_upper_s"]).to_pandas()
@@ -448,11 +466,6 @@ def stage_features(a, C):
     hist_dates = sorted(Fh.service_date.unique())
     del Fh
     gc.collect()
-    T["service_date"] = T.service_date.astype(str)
-    ident = ["holdout_rid", "rid", "pair_id", "run", "vehicle_id", "trip_id", "service_date", "route_id", "pattern_id", "from_scheduled_order", "to_scheduled_order",
-             "seg", "segment_unseen_in_frozen_rows", "attachment_status", "run_class", "route_confidence", "quality_tier", "flag_nonpositive_segment_length",
-             "cutoff_ts", "label_available_ts", "cutoff_hour_ist", "cutoff_weekday"]
-    srcs = ["src_pb_label_ts", "src_pb_rid", "src_pb_is_holdout", "src_up_label_ts", "src_up_rid"]
     res = {}
     for name, work, cap in (("primary", hw, C["feature_compatibility"]["history_cap"].split()[0]),
                             ("alternative", a.p2a_work, C["feature_compatibility"]["history_cap_alternative"].split()[0])):
@@ -476,7 +489,6 @@ def stage_features(a, C):
     res["previous_traversal_from_frozen_rows"] = int((T.src_pb_rid.notna() & ~T.src_pb_is_holdout.astype(bool)).sum())
     res["previous_traversal_from_holdout_rows"] = int(T.src_pb_is_holdout.astype(bool).sum())
     json.dump(res, open(os.path.join(a.work, "feature_compatibility.json"), "w"), indent=1, default=int)
-    T.drop(columns=["mid_c"]).to_parquet(os.path.join(a.work, "holdout_passage_labels_with_context.parquet"), index=False)
     log("features", json.dumps({k: v for k, v in res.items() if k in ("primary", "alternative")}, default=int)[:1500])
 
 
