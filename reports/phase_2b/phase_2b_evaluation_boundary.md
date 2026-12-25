@@ -56,3 +56,19 @@ The hashes recorded at preflight let that later step show that the holdout files
 - Validation spans four days, 29 Nov–2 Dec, which is a single Sunday–Wednesday stretch. Weekday effects past those four days are only weakly checked, and the rolling-origin check adds two more short periods.
 - Validation has been used for early stopping since Phase 2A. Its numbers are optimistic for the selected configuration and are no estimate of future error. Only the pre-registered holdout can give that.
 - The historical benchmark cannot confirm a Phase 2B improvement. It can only show agreement or disagreement with the 2A results already seen.
+
+## 6. Traceability clarification (added 25 Dec 2026, Phase 2C)
+
+This section was added after Phase 2B finished. Sections 1–5 above are unchanged and still read as they did at commit `9f933f9`.
+
+The experiment plan was first recorded as **config 2b.1**, committed in `9f933f9` (2026-12-24 13:41:05 +0530) together with this document. One pre-experiment amendment then produced **config 2b.2**, committed in `68659c4` (2026-12-24 13:42:56 +0530).
+
+- **The change.** The rare-route threshold of the `grouped_regularised` route variant went from 5,000 to 1,000 training rows.
+- **The evidence.** A profile of route row counts in the MAIN fit sample, using training rows only. The reason is logged in the config's `change_log` with `validation_seen: false`.
+- **What ran in between.** Only a smoke test of the training script and that profile.
+  - The smoke test fitted on 22–25 Nov and evaluated on 26 Nov. All of these are training-partition dates.
+  - No validation, test or holdout outcome was computed or inspected.
+  - The first validation experiment (E0) wrote its result at 13:55.
+- **What ran under which version.** Every Phase 2B experiment, the selection and the freeze ran under 2b.2. Config 2b.1 was never used for any experiment.
+
+The history above is kept as it happened. 2b.2 is an amendment of 2b.1, not the original plan. Where this document or the Phase 2B report says "the config committed before any experiment", read: 2b.1 as committed in `9f933f9`, amended once to 2b.2 in `68659c4` before the first validation experiment.
