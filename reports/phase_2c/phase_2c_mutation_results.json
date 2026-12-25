@@ -1,0 +1,413 @@
+{
+ "n": 42,
+ "mutations": 28,
+ "controls": 14,
+ "mutations_caught": 28,
+ "controls_passed": 14,
+ "all_ok": true,
+ "results": [
+  {
+   "name": "labels on frozen segments",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "pattern IDs rebuilt from holdout data",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "50 labels on a segment absent from the frozen reference"
+   ]
+  },
+  {
+   "name": "stop measures re-placed from holdout GPS (segment length changed)",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "50 labels whose segment length differs from the frozen stop measures"
+   ]
+  },
+  {
+   "name": "segment absent from the frozen reference",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "50 labels on a segment absent from the frozen reference"
+   ]
+  },
+  {
+   "name": "stop ID not of the frozen pattern",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "50 labels whose to_gtfs_stop_id differs from the frozen pattern"
+   ]
+  },
+  {
+   "name": "frozen segment codes",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "frozen segment code changed",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "frozen segment code changed"
+   ]
+  },
+  {
+   "name": "direction and route",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "reverse-direction run attached",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "label-producing run that is not a forward full/partial trip",
+    "label from a reverse / off-path / mixed run"
+   ]
+  },
+  {
+   "name": "run attached to a pattern of another route/direction",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "label pattern belongs to another route (wrong direction/route)"
+   ]
+  },
+  {
+   "name": "no gap bridged",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "run spans a 30-min GPS gap",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "3 runs contain a gap > 600 s"
+   ]
+  },
+  {
+   "name": "passage bracketed across a long gap",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "50 passage endpoints bracketed by observations > 120 s apart"
+   ]
+  },
+  {
+   "name": "no future observation",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "label available before its last bound",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "label available before its last bound (future observation)"
+   ]
+  },
+  {
+   "name": "bound taken from a later observation outside the run",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "label available before its last bound (future observation)",
+    "bound outside the run's own observations"
+   ]
+  },
+  {
+   "name": "cutoff after the first bound",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "cutoff is not the first bound"
+   ]
+  },
+  {
+   "name": "real-time feature sources",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "previous traversal known only after the cutoff",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "src_pb_label_ts: real-time source label not available at the cutoff"
+   ]
+  },
+  {
+   "name": "history table includes holdout dates",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "history tables not capped at the declared cap"
+   ]
+  },
+  {
+   "name": "label uniqueness",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "counts reconcile",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "duplicated label records",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "5 duplicate pair_id",
+    "duplicate run/segment/cutoff record",
+    "label rows differ from the per-run label counts (dropped or duplicated labels)"
+   ]
+  },
+  {
+   "name": "dropped label records",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "label rows differ from the per-run label counts (dropped or duplicated labels)",
+    "daily coverage does not add up to the label file"
+   ]
+  },
+  {
+   "name": "run without an explained status",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "run without an explicit status and reason"
+   ]
+  },
+  {
+   "name": "exception rows dropped",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "exception rows 386967 != non-label + ambiguous runs 386972"
+   ]
+  },
+  {
+   "name": "ambiguous runs flagged",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "ambiguous run relabelled strong",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "label status differs from its run's status",
+    "tied (ambiguous) run labelled under another status"
+   ]
+  },
+  {
+   "name": "label from an unmatched run",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "label status differs from its run's status",
+    "label from a run whose status does not produce labels",
+    "tied (ambiguous) run labelled under another status"
+   ]
+  },
+  {
+   "name": "non-positive length flagged",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "negative-length segment accepted without flag",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "3350 labels whose non-positive-length flag disagrees with the frozen length"
+   ]
+  },
+  {
+   "name": "negative-length segment silently repaired",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "3350 labels whose segment length differs from the frozen stop measures"
+   ]
+  },
+  {
+   "name": "bounds definition",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "midpoint stored as a bound",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "bounds not computed by the frozen passage-to-passage definition",
+    "non_positive_lower flag wrong"
+   ]
+  },
+  {
+   "name": "skipped stop bridged",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "pair not consecutive (bridged stop)"
+   ]
+  },
+  {
+   "name": "raw hashes",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "one bit changed in a raw holdout file",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "hash of positions_2026-12-18.parquet differs from pre-registration"
+   ]
+  },
+  {
+   "name": "raw holdout file missing",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "missing positions_2026-12-18.parquet"
+   ]
+  },
+  {
+   "name": "frozen stop sequences (temp copy)",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "frozen stop sequence edited",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "changed reconstructed_stop_sequences.csv"
+   ]
+  },
+  {
+   "name": "holdout code loads no model",
+   "kind": "control",
+   "expected": "pass",
+   "outcome": "pass",
+   "ok": true,
+   "messages": []
+  },
+  {
+   "name": "holdout code scoring the model",
+   "kind": "mutation",
+   "expected": "fail",
+   "outcome": "fail",
+   "ok": true,
+   "messages": [
+    "x.py contains 'import lightgbm'",
+    "x.py contains 'lgb.'",
+    "x.py contains 'Booster('"
+   ]
+  }
+ ]
+}
