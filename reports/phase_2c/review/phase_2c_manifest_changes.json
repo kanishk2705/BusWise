@@ -1,0 +1,61 @@
+{
+ "changed": [
+  {
+   "file": "repo:reports/phase_2c/phase_2c_config.json",
+   "old": "ed2eafa430c126e53c1260cdcc28fee6e4b69acf438c507ebe63e97dbc8fdff8",
+   "new": "3a4280e13edb49d5e581e45db093535f950d2e291f892c4d9a4e621277975dff"
+  },
+  {
+   "file": "repo:scripts/holdout_2c/phase_2c_config.json",
+   "old": "ed2eafa430c126e53c1260cdcc28fee6e4b69acf438c507ebe63e97dbc8fdff8",
+   "new": "3a4280e13edb49d5e581e45db093535f950d2e291f892c4d9a4e621277975dff"
+  }
+ ],
+ "missing": [],
+ "added": [
+  "repo:reports/phase_2c/review/phase_2c_batch_audit.json",
+  "repo:reports/phase_2c/review/phase_2c_batch_sensitivity_by_bucket_day.csv",
+  "repo:reports/phase_2c/review/phase_2c_feature_join_audit.json",
+  "repo:reports/phase_2c/review/phase_2c_ambiguous_partial_audit.csv",
+  "repo:reports/phase_2c/review/phase_2c_review_test_execution.log",
+  "repo:reports/phase_2c/review/phase_2c_review_audit_summary.json",
+  "repo:reports/phase_2c/review/phase_2c_replay_residual_audit.json",
+  "repo:reports/phase_2c/review/phase_2c_batch_sensitivity.json",
+  "repo:reports/phase_2c/review/phase_2c_replay_residual_audit.csv",
+  "repo:reports/phase_2c/review/phase_2c_nonpositive_geometry_audit.csv",
+  "repo:reports/phase_2c/review/phase_2c_review_mutation_results.json",
+  "repo:reports/phase_2c/review/phase_2c_status_reconciliation.csv",
+  "repo:reports/phase_2c/review/phase_2c_batch_sensitivity_differences.csv",
+  "repo:reports/phase_2c/review/phase_2c_feature_schema_audit.json",
+  "repo:reports/phase_2c/review/replay_rerun/phase_2c_replay_check.json",
+  "repo:reports/phase_2c/review/replay_rerun/phase_2c_replay_differences.csv",
+  "repo:reports/phase_2c/phase_2c_review_corrections.md",
+  "repo:reports/phase_2c/phase_2c_evaluation_protocol.md",
+  "repo:reports/phase_2c/phase_2c_readiness_report.md",
+  "repo:scripts/holdout_2c/phase_2c_review_audit.py",
+  "repo:scripts/holdout_2c/phase_2c_replay_audit.py",
+  "repo:scripts/holdout_2c/phase_2c_batch_sensitivity.py",
+  "repo:scripts/audit/phase_2c_review_mutations.py",
+  "repo:scripts/audit/phase_2c_update_manifest.py",
+  "repo:scripts/audit/phase_2c_run_suite.py",
+  "repo:tests/holdout_2c/checks_2c_review.py",
+  "repo:tests/holdout_2c/test_phase_2c_review.py",
+  "results:holdout_phase2c/review/phase_2c_batch_audit.json",
+  "results:holdout_phase2c/review/phase_2c_batch_sensitivity_by_bucket_day.csv",
+  "results:holdout_phase2c/review/phase_2c_feature_join_audit.json",
+  "results:holdout_phase2c/review/phase_2c_ambiguous_partial_audit.csv",
+  "results:holdout_phase2c/review/phase_2c_review_test_execution.log",
+  "results:holdout_phase2c/review/phase_2c_review_audit_summary.json",
+  "results:holdout_phase2c/review/phase_2c_replay_residual_audit.json",
+  "results:holdout_phase2c/review/phase_2c_batch_sensitivity.json",
+  "results:holdout_phase2c/review/phase_2c_replay_residual_audit.csv",
+  "results:holdout_phase2c/review/phase_2c_nonpositive_geometry_audit.csv",
+  "results:holdout_phase2c/review/phase_2c_review_mutation_results.json",
+  "results:holdout_phase2c/review/phase_2c_status_reconciliation.csv",
+  "results:holdout_phase2c/review/phase_2c_batch_sensitivity_differences.csv",
+  "results:holdout_phase2c/review/phase_2c_feature_schema_audit.json",
+  "results:holdout_phase2c/review/replay_rerun/phase_2c_replay_check.json",
+  "results:holdout_phase2c/review/replay_rerun/phase_2c_replay_differences.csv"
+ ],
+ "unexpected_changes": []
+}
