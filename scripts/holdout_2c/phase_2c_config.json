@@ -1,0 +1,69 @@
+{
+ "_note": "Phase 2C configuration. Written and committed after the preflight hash check and BEFORE any holdout positions file was parsed. Every threshold that decides a run's or a visit's outcome is either reused unchanged from the frozen Phase 1.3A/1.3B/1.3C configs or declared here with its reason. Nothing here is tuned on holdout outcomes, model performance or Phase 2A test metrics. Any change after the first holdout read goes to change_log with the reason and what had been seen.",
+ "config_version": "2c.1",
+ "holdout": {
+  "dates": ["2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"],
+  "raw_files": "positions_<date>.parquet (and health_<date>.parquet, not used for labels) in the pre-registered holdout folder; SHA-256 must equal reports/phase_2b/holdout_raw_sha256.txt",
+  "read_columns": ["vehicle_id", "route_id", "trip_id", "lat", "lon", "ts"],
+  "run_id_base": 1000000000,
+  "run_id_day_stride": 10000000,
+  "_run_id_why": "Phase 1.3A run IDs are day_index x 10,000,000 + local index (max 240,114,549). Holdout runs use 1,000,000,000 + holdout_day_index x 10,000,000 + local index, so no holdout run ID can equal a frozen run ID."
+ },
+ "frozen_reference": {
+  "_why": "Immutable reference data. The holdout never creates, edits or extends a route pattern, stop sequence, stop placement, segment, reference line or route confidence.",
+  "route_patterns_and_stop_sequences": "results/routes_phase1_3a/reconstructed_stop_sequences.csv (pattern_id, scheduled_order, gtfs_stop_id, measure_on_reference_m, route_order_status, ...)",
+  "route_metrics": "results/routes_phase1_3a/route_reconstruction_metrics.csv (reference line identity and length; route confidence)",
+  "route_id_reconciliation": "results/routes_phase1_3a/route_id_reconciliation.csv (live-only IDs)",
+  "reference_lines": "GTFS v32 shapes.txt: per route the longest shape, exactly as Phase 1.3A; its length must equal the frozen reference_length_m (within 0.05 m) or the route is not processed",
+  "pattern_shapes": "GTFS v32 shape of each frozen pattern (Phase 1.3B association)",
+  "stop_coordinates": "Phase 1.2F approved inventory working_lat/working_lon",
+  "segment_identity": "frozen segment = (pattern_id, from_scheduled_order) of the frozen stop sequence; the Phase 2A model segment code comes from the frozen Phase 2A rows table",
+  "route_confidence": "frozen Phase 1.3A route category (computed from 14 Nov-17 Dec evidence); never recomputed from the holdout"
+ },
+ "reused_rules": {
+  "_why": "The holdout labels must have the same definition as the Phase 1.3C labels the model was trained and benchmarked on, so every rule is reused unchanged by importing the frozen code and configs.",
+  "segmentation": "scripts/routes/phase_1_3a.py segment_runs with scripts/routes/phase_1_3a_config.json (max gap 600 s, max jump 80 km/h, break on route/trip change, day = raw file)",
+  "run_classification": "scripts/routes/phase_1_3a.py project + classify_runs on the frozen reference line (full >= 80% span, partial >= 20%, forward >= 80%, reverse, mixed, off-path, short/stationary)",
+  "pattern_association_and_visits": "scripts/arrivals/phase_1_3b.py scan_route with scripts/arrivals/phase_1_3b_config.json (min share 0.8 within 40 m, tie margin 0.02, stop zones, bracket gap 120 s)",
+  "intervals": "scripts/traveltimes/phase_1_3c.py build_pairs / pair_targets / pair_status / flag_outliers with scripts/traveltimes/phase_1_3c_config.json",
+  "features": "scripts/modelling/phase_2a_features.py real-time rules and phase_2a_common.pooled_stats history tables; scripts/modelling_2b/phase_2b_train.py BASE_FEATURES (27, frozen model interface)"
+ },
+ "raw_quality_checks": {
+  "_why": "Counted and reported; the only rows removed from runs are those Phase 1.3A removes (exact duplicate vehicle+timestamp). Invalid coordinates are not dropped silently: they cannot project onto a reference line and break runs by the frozen jump rule, and they are counted.",
+  "invalid_coordinate": "lat or lon missing, non-finite, exactly 0, or outside lat 27.0-30.0 / lon 75.5-79.0 (wide Delhi NCR box; report only)",
+  "missing_identity": "vehicle_id, route_id, trip_id or ts missing (report only; such rows still follow the frozen segmentation)",
+  "out_of_day": "ts outside the service date's IST day (report only; the frozen rule assigns a run to the raw file's date)"
+ },
+ "attachment_status": {
+  "_why": "Seven explicit statuses, applied in this order (first match wins). Statuses 1-4 never produce labels; 5-7 produce labels exactly as Phase 1.3B/1.3C would have, and the status travels with every label. No run is moved to another route or pattern than the frozen ones of its own live route_id.",
+  "order": [
+   {"status": "rejected_data_quality", "rule": "run whose route_id is missing or whose points are all invalid coordinates"},
+   {"status": "unmatched_run", "rule": "live route_id has no frozen reference line with a GTFS stop sequence (live-only or new route ID), OR frozen run class reverse_direction or off_path (contradictory direction or off the reference), OR 1.3B association no_pattern_match (no frozen pattern of the route within 40 m of >= 80% of projected points)"},
+   {"status": "rejected_data_quality", "rule": "frozen run class mixed_direction (moves both ways along the reference)"},
+   {"status": "insufficient_gps_evidence", "rule": "frozen run class short_or_stationary (< 10 projected points or < 20% span)"},
+   {"status": "ambiguous_attachment", "rule": "1.3B association tied (two or more frozen patterns within 0.02 of the best share): labelled only on stops common to all tied patterns, under the first pattern ID, as Phase 1.3B did; never silently resolved"},
+   {"status": "partial_run", "rule": "unique association, frozen run class partial_trip (20-80% of the reference)"},
+   {"status": "strong_attachment", "rule": "unique association, full_trip, best pattern share >= 0.95, frozen route confidence high or medium"},
+   {"status": "acceptable_with_caution", "rule": "unique association, full_trip, otherwise (share 0.80-0.95 or route confidence low / insufficient_evidence)"}
+  ],
+  "strong_min_pattern_share": 0.95,
+  "_strong_why": "My pick, declared before any holdout read: 0.95 = 1.3B's 0.80 minimum plus three quarters of the remaining margin, so 'strong' means at most 5% of a full trip's projected points lie more than 40 m from its pattern's own shape. It only splits labelled runs into strong / caution; it never adds or removes a label."
+ },
+ "labels": {
+  "_why": "Same Phase 1.3C definitions: passage-to-passage (the Phase 2A/2B model target), arrival-to-arrival and dwell. Only consecutive scheduled orders of one run on one frozen pattern. No midpoint, timetable or interpolated value is a bound.",
+  "evaluation_target": "passage_to_passage",
+  "nonpositive_segment_length": "segment_length_m <= 0 (frozen geometry defect: the stop measures are out of order on the reference) is flagged flag_nonpositive_segment_length = true; the row is kept and nothing is repaired",
+  "outlier_flags": "Phase 1.3C rule applied to the holdout pairs themselves (per pattern stop pair, >= 20 holdout observations, 3 x IQR); label-only flag, never a filter",
+  "label_set_for_evaluation": "All passage-to-passage rows (every status that produces labels), as in the Phase 2A test definition. Subsets by attachment status are reported so the reviewer can decide whether to restrict the primary evaluation."
+ },
+ "feature_compatibility": {
+  "_why": "Establishes that every label row can be fed to the frozen 27-feature model without new features or definitions. Features are built here; the model is not loaded.",
+  "segment_code": "frozen mapping (pattern_id, from_scheduled_order) -> seg from the frozen Phase 2A rows table; a holdout segment not in that table gets a new code above the frozen maximum and is flagged segment_unseen_in_frozen_rows (it then has no history, by the frozen fallback)",
+  "history_cap": "2026-12-18 (first holdout date). History tables are built with the frozen pooled_stats from the frozen Phase 1.3C labels of dates < 2026-12-18 only (14 Nov-17 Dec); no holdout label enters any history table. This applies the frozen rule 'tables from dates < min(d, cap), cap = first evaluated date' to the holdout fold.",
+  "history_cap_alternative": "2026-12-03 (the history the frozen benchmark used). Built for comparison of missing-history rates only; which one the final evaluation uses is for the reviewer to confirm before scoring.",
+  "weekly_lag": "lag7 uses the frozen labels of date d-7 only when d-7 < cap (11-15 Dec have no data: collection gap; 16 Dec exists for 23 Dec rows)",
+  "real_time": "previous traversal and upstream features from holdout rows of the same service date whose label_available_ts <= the row's cutoff_ts (frozen rule); a run never feeds itself as previous traversal",
+  "missing_history": "recorded per row (h_seg_n = 0, h_segh_n = 0, no HA level) and summarised; never imputed beyond the frozen fallback chain"
+ },
+ "change_log": []
+}

@@ -1,0 +1,183 @@
+{
+ "phase": "2C preflight",
+ "holdout_dates": [
+  "2026-12-18",
+  "2026-12-19",
+  "2026-12-20",
+  "2026-12-21",
+  "2026-12-22",
+  "2026-12-23"
+ ],
+ "git": {
+  "commit": "8566e18ea10fe36d66d0e00f8a85247a8e34a3c6",
+  "branch": "main",
+  "uncommitted_paths": [
+   "?? scripts/holdout_2c/"
+  ]
+ },
+ "holdout_raw": {
+  "folder": "/root/claude-science-work/claude-042486f3/.cache/holdout_raw_2b",
+  "files": {
+   "positions_2026-12-18.parquet": {
+    "sha256_now": "5353f454bbee1a687748e972f4960a8258aaba959a6c3691aba0445e8dff16eb",
+    "pre_registered_txt": "5353f454bbee1a687748e972f4960a8258aaba959a6c3691aba0445e8dff16eb",
+    "pre_registered_preflight_json": "5353f454bbee1a687748e972f4960a8258aaba959a6c3691aba0445e8dff16eb",
+    "bytes": 64197302,
+    "match": true
+   },
+   "health_2026-12-18.parquet": {
+    "sha256_now": "b23a94146f6e4a360f32acdcd53cac29f631ed662d62c21b252f676bd1a05576",
+    "pre_registered_txt": "b23a94146f6e4a360f32acdcd53cac29f631ed662d62c21b252f676bd1a05576",
+    "pre_registered_preflight_json": "b23a94146f6e4a360f32acdcd53cac29f631ed662d62c21b252f676bd1a05576",
+    "bytes": 71137,
+    "match": true
+   },
+   "positions_2026-12-19.parquet": {
+    "sha256_now": "46537214877be8398ea9deb235a5e0d491f8d5e31e8851be84fc0b82afec322b",
+    "pre_registered_txt": "46537214877be8398ea9deb235a5e0d491f8d5e31e8851be84fc0b82afec322b",
+    "pre_registered_preflight_json": "46537214877be8398ea9deb235a5e0d491f8d5e31e8851be84fc0b82afec322b",
+    "bytes": 64282814,
+    "match": true
+   },
+   "health_2026-12-19.parquet": {
+    "sha256_now": "4235f723a32f3f59874db69060ca5eb8c6cec32fb4f43e9dfef4625e20435766",
+    "pre_registered_txt": "4235f723a32f3f59874db69060ca5eb8c6cec32fb4f43e9dfef4625e20435766",
+    "pre_registered_preflight_json": "4235f723a32f3f59874db69060ca5eb8c6cec32fb4f43e9dfef4625e20435766",
+    "bytes": 71458,
+    "match": true
+   },
+   "positions_2026-12-20.parquet": {
+    "sha256_now": "df4196746793f011cd98440ef1f5d057fc57c05448e3ea7bc9f2674cee79f543",
+    "pre_registered_txt": "df4196746793f011cd98440ef1f5d057fc57c05448e3ea7bc9f2674cee79f543",
+    "pre_registered_preflight_json": "df4196746793f011cd98440ef1f5d057fc57c05448e3ea7bc9f2674cee79f543",
+    "bytes": 61164356,
+    "match": true
+   },
+   "health_2026-12-20.parquet": {
+    "sha256_now": "4cd103791247ae9e47efe9174ee0a5db6191dc8ca37c596c516113dfa6ffa525",
+    "pre_registered_txt": "4cd103791247ae9e47efe9174ee0a5db6191dc8ca37c596c516113dfa6ffa525",
+    "pre_registered_preflight_json": "4cd103791247ae9e47efe9174ee0a5db6191dc8ca37c596c516113dfa6ffa525",
+    "bytes": 70364,
+    "match": true
+   },
+   "positions_2026-12-21.parquet": {
+    "sha256_now": "44dac17d2d0db0a494ee55ada725e46b63fe61e78cd1487a45ca0fed44316bf4",
+    "pre_registered_txt": "44dac17d2d0db0a494ee55ada725e46b63fe61e78cd1487a45ca0fed44316bf4",
+    "pre_registered_preflight_json": "44dac17d2d0db0a494ee55ada725e46b63fe61e78cd1487a45ca0fed44316bf4",
+    "bytes": 63360626,
+    "match": true
+   },
+   "health_2026-12-21.parquet": {
+    "sha256_now": "4bd6b58d5e47c47b8571da8f4649e66b1fad64886c3d82446fdc8cba53dcabf1",
+    "pre_registered_txt": "4bd6b58d5e47c47b8571da8f4649e66b1fad64886c3d82446fdc8cba53dcabf1",
+    "pre_registered_preflight_json": "4bd6b58d5e47c47b8571da8f4649e66b1fad64886c3d82446fdc8cba53dcabf1",
+    "bytes": 71093,
+    "match": true
+   },
+   "positions_2026-12-22.parquet": {
+    "sha256_now": "5a66a0b53933faa6adc3e395e50ce44394d427e5992de5f722f58fd68efbe81a",
+    "pre_registered_txt": "5a66a0b53933faa6adc3e395e50ce44394d427e5992de5f722f58fd68efbe81a",
+    "pre_registered_preflight_json": "5a66a0b53933faa6adc3e395e50ce44394d427e5992de5f722f58fd68efbe81a",
+    "bytes": 64752855,
+    "match": true
+   },
+   "health_2026-12-22.parquet": {
+    "sha256_now": "522257453b732b3c23a9b920c4a148be5fae683c74c8c6a9e221366b0960f4c2",
+    "pre_registered_txt": "522257453b732b3c23a9b920c4a148be5fae683c74c8c6a9e221366b0960f4c2",
+    "pre_registered_preflight_json": "522257453b732b3c23a9b920c4a148be5fae683c74c8c6a9e221366b0960f4c2",
+    "bytes": 70834,
+    "match": true
+   },
+   "positions_2026-12-23.parquet": {
+    "sha256_now": "6d9b2a5c9abde17ee4421ca393e04728013484dd8e1f279d14267eb5ff71d07e",
+    "pre_registered_txt": "6d9b2a5c9abde17ee4421ca393e04728013484dd8e1f279d14267eb5ff71d07e",
+    "pre_registered_preflight_json": "6d9b2a5c9abde17ee4421ca393e04728013484dd8e1f279d14267eb5ff71d07e",
+    "bytes": 63840095,
+    "match": true
+   },
+   "health_2026-12-23.parquet": {
+    "sha256_now": "26b3fcdf4afdc670da33a65fba5dd0bfdf5f73e0b4efa27b417a3ddd16a9af73",
+    "pre_registered_txt": "26b3fcdf4afdc670da33a65fba5dd0bfdf5f73e0b4efa27b417a3ddd16a9af73",
+    "pre_registered_preflight_json": "26b3fcdf4afdc670da33a65fba5dd0bfdf5f73e0b4efa27b417a3ddd16a9af73",
+    "bytes": 71054,
+    "match": true
+   }
+  },
+  "all_match": true,
+  "unexpected_files": []
+ },
+ "frozen_deliverables": {
+  "phase_1_3a": {
+   "manifest": "/home/claude/results/routes_phase1_3a_corrections/phase_1_3a_deliverable_manifest.csv",
+   "checked": 17,
+   "mismatch": [],
+   "missing": [],
+   "ok": true
+  },
+  "phase_1_3b": {
+   "manifest": "/home/claude/results/arrivals_phase1_3b_validation/phase_1_3b_manifest.csv",
+   "checked": 50,
+   "mismatch": [],
+   "missing": [],
+   "ok": true
+  },
+  "phase_1_3c": {
+   "manifest": "/home/claude/results/traveltimes_phase1_3c_validation/phase_1_3c_manifest_sha256.csv",
+   "checked": 50,
+   "mismatch": [],
+   "missing": [],
+   "ok": true
+  },
+  "phase_2b": {
+   "checked": 166,
+   "mismatch": [],
+   "missing": [],
+   "append_only_amendments": {
+    "repo:reports/phase_2b/phase_2b_evaluation_boundary.md": {
+     "frozen_version_commit": "250c5e4",
+     "frozen_version_matches_manifest": true,
+     "current_is_append_only": true,
+     "appended_bytes": 1546,
+     "accepted": true
+    }
+   },
+   "ok": true,
+   "note": "results: and repo: entries; only the brief-required append-only amendment of the evaluation-boundary document is accepted"
+  }
+ },
+ "reference_sources": {
+  "gtfs_v32": {
+   "files": 8,
+   "mismatch_or_missing": [],
+   "ok": true
+  },
+  "phase_1_2f": {
+   "files": 6,
+   "mismatch_or_missing": [],
+   "ok": true
+  }
+ },
+ "frozen_model": {
+  "model_sha256_now": "7369136956eb8e02f72aba6977dd0b7be3735107bc46e4498bdd9355415d208d",
+  "freeze_record": "7369136956eb8e02f72aba6977dd0b7be3735107bc46e4498bdd9355415d208d",
+  "fingerprints": "7369136956eb8e02f72aba6977dd0b7be3735107bc46e4498bdd9355415d208d",
+  "repo_copy": "7369136956eb8e02f72aba6977dd0b7be3735107bc46e4498bdd9355415d208d",
+  "freeze_record_sha256_now": "4cacc43ee2b4568b458830f5c7693263afc38889c501255d81854fb034dace4e",
+  "freeze_record_sha256_registered": "4cacc43ee2b4568b458830f5c7693263afc38889c501255d81854fb034dace4e",
+  "ok": true
+ },
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+  "cpus": 2,
+  "packages": {
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "pyarrow": "26.0.1",
+   "scipy": "1.18.1",
+   "lightgbm": "4.7.0",
+   "matplotlib": "3.11.2"
+  }
+ },
+ "all_checks_pass": true
+}
