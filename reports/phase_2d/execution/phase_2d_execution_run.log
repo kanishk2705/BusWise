@@ -1,0 +1,44 @@
+Phase 2D one-time holdout scoring run
+started_utc: 2026-12-26T10:07:15Z
+cwd: /tmp/p2d_run
+interpreter: /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python (Python 3.13.18); lightgbm dist 4.7.0
+pycache_prefix: /root/claude-science-work/claude-042486f3/.tmp/p2d_pycache_o92p4lwu
+command: /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python -B -X pycache_prefix=/root/claude-science-work/claude-042486f3/.tmp/p2d_pycache_o92p4lwu scripts/holdout_2c/evaluation/phase_2d_scoring_script.py --execute --protocol-sha256 c93f55618e9f37c8e00490dabd302f2d986dfc21cd2dabb62788e50764bdb480 --script-sha256 cb713e698de0e3d3387717b7e1e841b57f01bdb8cda6586e77634e936cbf2674 --reviewed-commit 9f0bfb47f9c46288a0e3afc4af056c3b51ccda3f --out /home/claude/results/holdout_phase2d/scoring
+
+----- stdout -----
+{
+ "primary_overall": {
+  "lightgbm_interval_phase2b": {
+   "n": 3302804,
+   "coverage": 0.8022310739601866,
+   "mean_violation_s": 6.626031204430685,
+   "median_violation_s": 0.0,
+   "p90_violation_s": 12.691253392615652,
+   "n_outside": 653192,
+   "mean_violation_outside_s": 33.50390446624956,
+   "share_below_lower": 0.10558816084757074,
+   "share_above_upper": 0.0921807651922427,
+   "mae_vs_midpoint_s": 27.367801037447265,
+   "rmse_vs_midpoint_s": 62.56471271562676
+  },
+  "historical_average": {
+   "n": 3302804,
+   "coverage": 0.8130076746909596,
+   "mean_violation_s": 7.2605786530501675,
+   "median_violation_s": 0.0,
+   "p90_violation_s": 15.0,
+   "n_outside": 617599,
+   "mean_violation_outside_s": 38.82821736694636,
+   "share_below_lower": 0.09509344181489425,
+   "share_above_upper": 0.09189888349414618,
+   "mae_vs_midpoint_s": 28.419787099154473,
+   "rmse_vs_midpoint_s": 64.37135093974277
+  }
+ },
+ "seconds": 528.2,
+ "out": "/home/claude/results/holdout_phase2d/scoring"
+}
+
+----- stderr -----
+
+----- exit status: 0; wall time 530.0 s -----

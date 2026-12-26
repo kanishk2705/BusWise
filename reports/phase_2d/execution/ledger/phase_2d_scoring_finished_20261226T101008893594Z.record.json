@@ -1,0 +1,17 @@
+{
+ "out": "/home/claude/results/holdout_phase2d/scoring",
+ "run_record_sha256": "584e6f69e3e9723aaae9e95d7814122cb82b3ab04abfefe56e82e72d2a7b0337",
+ "metrics_prediction_sha256": {
+  "primary": {
+   "model": "5c8e65584bb9cceeadf292ad1ea83b968a69f407711e90e28fcccd3a70dd2fb6",
+   "ha": "625932ca0bf8974a77579ace5e42e91d406f8663574879520876bd3f214c6368",
+   "raw_score": "4dbbdb910447fb4126f957d22bf57105f10329daa5242e31cd17128e6eed03b8"
+  },
+  "sensitivity": {
+   "model": "0a8d78f1f5607cc6e51f5c6d23d2d62a95e8c5e3ef75afc997cbb22e66b585a2",
+   "ha": "390e221350b942f7b909db75f2324483abec775117f52ce477251b4e2938a794",
+   "raw_score": "45ac2e08f1ce97f7d0568a0a983d2b3bcbada0c7d2a1b97c2338ff103c6ce942"
+  }
+ },
+ "finished_utc": "2026-12-26T10:16:05.466690+00:00"
+}

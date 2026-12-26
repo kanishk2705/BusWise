@@ -1,0 +1,278 @@
+{
+ "n_checks": 54,
+ "n_pass": 54,
+ "all_pass": true,
+ "model_loaded_by_this_check": false,
+ "checks": [
+  {
+   "check": "output folder holds exactly the six schema files",
+   "pass": true,
+   "detail": "phase_2d_holdout_metrics.json, phase_2d_holdout_metrics_long.csv, phase_2d_outputs_sha256.csv, phase_2d_predictions_primary.parquet, phase_2d_predictions_sensitivity.parquet, phase_2d_run_record.json"
+  },
+  {
+   "check": "no .partial folder left",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "hash of phase_2d_predictions_primary.parquet equals the outputs list",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "hash of phase_2d_predictions_sensitivity.parquet equals the outputs list",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "hash of phase_2d_holdout_metrics.json equals the outputs list",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "hash of phase_2d_holdout_metrics_long.csv equals the outputs list",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "hash of phase_2d_run_record.json equals the outputs list",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run record hash of phase_2d_predictions_primary.parquet equals the file",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run record hash of phase_2d_predictions_sensitivity.parquet equals the file",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run record hash of phase_2d_holdout_metrics.json equals the file",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run record hash of phase_2d_holdout_metrics_long.csv equals the file",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "ledger: one started marker, one model-loaded note, one finished record",
+   "pass": true,
+   "detail": "phase_2d_scoring_finished_20261226T101008893594Z.record.json, phase_2d_scoring_started_20261226T101008893594Z.json, phase_2d_scoring_started_20261226T101008893594Z.model_loaded.json, scoring"
+  },
+  {
+   "check": "ledger record holds the run-record hash",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "ledger prediction hashes equal the metrics file and the run record",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run record: all preflight checks passed",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run record: model loaded after preflight, 790 trees, feature names match",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run record: model loaded after the preflight finished",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run record: git head is the approved commit",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run record: script hash",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run record: every input unchanged after the run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run record: frozen manifests and raw files re-verified after the run",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "run record: LightGBM module from the installed distribution",
+   "pass": true,
+   "detail": "/root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/lib/python3.13/site-packages/lightgbm/__init__.py"
+  },
+  {
+   "check": "run record: not a rerun",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: 3302804 rows, unique ids, same ids and bounds as the labels",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: subgroup counts equal the frozen counts",
+   "pass": true,
+   "detail": "{'status_strong_attachment': 1582097, 'status_acceptable_with_caution': 729732, 'status_partial_run': 649981, 'status_ambiguous_attachment': 340994, 'nonpositive_geometry': 3350, 'nonpositive_geometry_upper_le_0': 16, 'unseen_segment_history': 1452}"
+  },
+  {
+   "check": "primary: date counts equal the frozen counts",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: ha_init is the holdout_feature_rows_primary.parquet value (correct feature file)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: history cap 2026-12-18 in metrics and in the feature file",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: pred_model = max(exp(log(ha_init)+raw),1)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: pred_ha = max(ha_init,1)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: violations recompute",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: prediction hashes equal the metrics file",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: all predictions finite and >= 1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: overall metrics recompute",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: all 7 subgroup metrics recompute",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: all six breakdowns recompute and cover every row",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "primary: bootstrap B=2000, seed 2026, route_id clusters",
+   "pass": true,
+   "detail": "clusters=2247"
+  },
+  {
+   "check": "sensitivity: 3302804 rows, unique ids, same ids and bounds as the labels",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sensitivity: subgroup counts equal the frozen counts",
+   "pass": true,
+   "detail": "{'status_strong_attachment': 1582097, 'status_acceptable_with_caution': 729732, 'status_partial_run': 649981, 'status_ambiguous_attachment': 340994, 'nonpositive_geometry': 3350, 'nonpositive_geometry_upper_le_0': 16, 'unseen_segment_history': 1452}"
+  },
+  {
+   "check": "sensitivity: date counts equal the frozen counts",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sensitivity: ha_init is the holdout_feature_rows_alternative.parquet value (correct feature file)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sensitivity: history cap 2026-12-03 in metrics and in the feature file",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sensitivity: pred_model = max(exp(log(ha_init)+raw),1)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sensitivity: pred_ha = max(ha_init,1)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sensitivity: violations recompute",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sensitivity: prediction hashes equal the metrics file",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sensitivity: all predictions finite and >= 1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sensitivity: overall metrics recompute",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sensitivity: all 7 subgroup metrics recompute",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sensitivity: all six breakdowns recompute and cover every row",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "sensitivity: bootstrap B=2000, seed 2026, route_id clusters",
+   "pass": true,
+   "detail": "clusters=2247"
+  },
+  {
+   "check": "sensitivity labelled and separate from primary",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "context labelled as not holdout",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "long CSV overall rows equal the metrics JSON",
+   "pass": true,
+   "detail": ""
+  }
+ ]
+}

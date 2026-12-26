@@ -1,0 +1,10 @@
+{
+ "started_utc": "2026-12-26T10:10:08.893644+00:00",
+ "out": "/home/claude/results/holdout_phase2d/scoring",
+ "rerun_reason": null,
+ "git_head": "9f0bfb47f9c46288a0e3afc4af056c3b51ccda3f",
+ "env": {
+  "BUSWISE_RESULTS": null,
+  "CS_WORKDIR": "/root/claude-science-work/claude-042486f3"
+ }
+}
