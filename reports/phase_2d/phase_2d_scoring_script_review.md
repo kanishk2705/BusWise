@@ -148,7 +148,20 @@ The tests use synthetic fixtures, a mock booster and static inspection. They nev
 
 - `tests/holdout_2d`: **85 passed**.
 - Mutation runner: **89 of 89 mutations caught, and 2 of 2 unmutated controls pass**. Each mutation edits a copy of the script to break one safeguard or protocol rule, and the test suite must fail against it. Results are in `phase_2d_scoring_mutation_results.json`, together with the script and test hashes.
-- Clean-worktree suite (all phases): see `phase_2d_scoring_preflight_tests.log`.
+- **Clean-worktree suite**, all phases, at commit dd10a07 (`phase_2d_scoring_preflight_tests.log`). The model was never loaded. The suite finished with **241 passed, 1 skipped, 0 failed**:
+
+  | Suite | Result |
+  |---|---|
+  | holdout_2d | 85 |
+  | holdout_2c | 32 |
+  | modelling_2b | 17 (1 warning) |
+  | modelling (2A) | 29 (3 warnings) |
+  | traveltimes | 14 |
+  | arrivals | 23 |
+  | routes | 24, 1 skipped |
+  | stops | 17 |
+
+  The skip is the existing opt-in slow test (`BUSWISE_SLOW=1`). The 4 warnings are the known `RuntimeWarning` in the frozen AFT gradient test (`phase_2a_models.py:166`) and an sklearn convergence warning; none is new. All mutation runs passed: Phase 2C 28/28 (14/14 controls), Phase 2C review 25/25 (11/11 controls), and Phase 2D 89/89 (2/2 controls).
 
 ## 10. Real-data dry run (model not loaded)
 

@@ -1,5 +1,5 @@
 {
- "preflight_started_utc": "2026-12-26T05:39:27.137624+00:00",
+ "preflight_started_utc": "2026-12-26T06:26:12.963330+00:00",
  "inputs": {
   "protocol": {
    "path": "/home/claude/buswise/reports/phase_2c/phase_2c_evaluation_protocol.md",
@@ -236,9 +236,481 @@
   }
  },
  "context_selected_experiment": "E3_075",
- "preflight_finished_utc": "2026-12-26T05:39:54.548904+00:00",
+ "context": {
+  "label": "CONTEXT ONLY - not holdout results",
+  "phase_2b_validation": {
+   "label": "validation (not holdout)",
+   "experiment": "E3_075",
+   "source_sha256": "bf3f3c8baa7aeff803b48f11a85a0d9c92b024eef54bce6a4047dab4a48286a9",
+   "rows": [
+    {
+     "stratum": "segment_frequency",
+     "value": "0 (unseen)",
+     "n": "856",
+     "coverage": "0.625",
+     "mean_violation_s": "31.20150040114083",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "segment_frequency",
+     "value": "1-19",
+     "n": "63108",
+     "coverage": "0.7515845851556062",
+     "mean_violation_s": "12.500578504319254",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "segment_frequency",
+     "value": "100-499",
+     "n": "1385340",
+     "coverage": "0.8110767031919962",
+     "mean_violation_s": "5.7979894531842895",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "segment_frequency",
+     "value": "20-99",
+     "n": "531278",
+     "coverage": "0.793394418741224",
+     "mean_violation_s": "7.68824886599841",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "segment_frequency",
+     "value": ">=500",
+     "n": "228099",
+     "coverage": "0.8388331382426052",
+     "mean_violation_s": "4.237232800052576",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "0",
+     "n": "5298",
+     "coverage": "0.8452246130615326",
+     "mean_violation_s": "5.675588746383549",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "1",
+     "n": "2416",
+     "coverage": "0.8551324503311258",
+     "mean_violation_s": "3.103523897182182",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "2",
+     "n": "2197",
+     "coverage": "0.8698224852071006",
+     "mean_violation_s": "4.534391332232602",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "3",
+     "n": "2002",
+     "coverage": "0.8736263736263736",
+     "mean_violation_s": "4.164961866815599",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "4",
+     "n": "6026",
+     "coverage": "0.8800199137072685",
+     "mean_violation_s": "3.233592925738396",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "5",
+     "n": "51270",
+     "coverage": "0.8773746830505169",
+     "mean_violation_s": "3.147084287362797",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "6",
+     "n": "112714",
+     "coverage": "0.8625991447380095",
+     "mean_violation_s": "3.2022087466380245",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "7",
+     "n": "153675",
+     "coverage": "0.8436700829673012",
+     "mean_violation_s": "3.948303862880191",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "8",
+     "n": "196149",
+     "coverage": "0.8324131145200843",
+     "mean_violation_s": "4.436484173376466",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "9",
+     "n": "178607",
+     "coverage": "0.8202310099828114",
+     "mean_violation_s": "5.275538924659815",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "10",
+     "n": "179350",
+     "coverage": "0.8133147477000279",
+     "mean_violation_s": "5.740691649740165",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "11",
+     "n": "179362",
+     "coverage": "0.8055273692309408",
+     "mean_violation_s": "5.957720474159202",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "12",
+     "n": "136434",
+     "coverage": "0.7975797821657358",
+     "mean_violation_s": "6.586783151471194",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "13",
+     "n": "100817",
+     "coverage": "0.8003908071059445",
+     "mean_violation_s": "6.9692085603830005",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "14",
+     "n": "82265",
+     "coverage": "0.7970096638910837",
+     "mean_violation_s": "7.736258394277979",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "15",
+     "n": "88474",
+     "coverage": "0.7843999367045685",
+     "mean_violation_s": "7.580887218825437",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "16",
+     "n": "106430",
+     "coverage": "0.7824673494315513",
+     "mean_violation_s": "7.878913672188176",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "17",
+     "n": "109336",
+     "coverage": "0.7721427526157899",
+     "mean_violation_s": "8.447534827762963",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "18",
+     "n": "99292",
+     "coverage": "0.7586512508560609",
+     "mean_violation_s": "10.546779992104774",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "19",
+     "n": "104621",
+     "coverage": "0.7664044503493562",
+     "mean_violation_s": "9.21815887688741",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "20",
+     "n": "110412",
+     "coverage": "0.7799061696192443",
+     "mean_violation_s": "7.995055474858794",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "21",
+     "n": "101982",
+     "coverage": "0.7953658488752917",
+     "mean_violation_s": "6.842043922572338",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "22",
+     "n": "72187",
+     "coverage": "0.8201615249283112",
+     "mean_violation_s": "5.368701783465887",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "cutoff_hour_ist",
+     "value": "23",
+     "n": "27365",
+     "coverage": "0.8340946464461904",
+     "mean_violation_s": "4.881398073408089",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "route_confidence",
+     "value": "high",
+     "n": "1835903",
+     "coverage": "0.8081935701395989",
+     "mean_violation_s": "6.233417452153244",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "route_confidence",
+     "value": "insufficient_evidence",
+     "n": "3110",
+     "coverage": "0.767524115755627",
+     "mean_violation_s": "8.012311115517162",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "route_confidence",
+     "value": "low",
+     "n": "76897",
+     "coverage": "0.8224768196418586",
+     "mean_violation_s": "6.59193171731524",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "route_confidence",
+     "value": "medium",
+     "n": "292771",
+     "coverage": "0.80279467570217",
+     "mean_violation_s": "6.568682983154851",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "route_seen_in_fit",
+     "value": "seen",
+     "n": "2208550",
+     "coverage": "0.8079219397342148",
+     "mean_violation_s": "6.292554627838571",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "route_seen_in_fit",
+     "value": "unseen",
+     "n": "131",
+     "coverage": "0.7404580152671756",
+     "mean_violation_s": "11.192548431287694",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "run_class",
+     "value": "full_trip",
+     "n": "1615548",
+     "coverage": "0.8110183046248084",
+     "mean_violation_s": "6.01857725346264",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "run_class",
+     "value": "partial_trip",
+     "n": "593133",
+     "coverage": "0.7994733053126365",
+     "mean_violation_s": "7.039883639049444",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "interval_width_bin",
+     "value": "120-180",
+     "n": "257104",
+     "coverage": "0.8737748148609124",
+     "mean_violation_s": "4.962135575823129",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "interval_width_bin",
+     "value": "60-90",
+     "n": "1130952",
+     "coverage": "0.8144908006705854",
+     "mean_violation_s": "6.14942817881569",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "interval_width_bin",
+     "value": "90-120",
+     "n": "235752",
+     "coverage": "0.8418762088974855",
+     "mean_violation_s": "6.70224841117284",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "interval_width_bin",
+     "value": "<60",
+     "n": "562842",
+     "coverage": "0.7471261917198787",
+     "mean_violation_s": "7.070125087031017",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "interval_width_bin",
+     "value": ">=180",
+     "n": "22031",
+     "coverage": "0.8916526712359857",
+     "mean_violation_s": "4.94589136750272",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "quality_tier",
+     "value": "overlapping_or_non_positive_bounds",
+     "n": "589101",
+     "coverage": "0.8810051247578938",
+     "mean_violation_s": "1.3282017361958016",
+     "experiment": "E3_075"
+    },
+    {
+     "stratum": "quality_tier",
+     "value": "passage_interval",
+     "n": "1619580",
+     "coverage": "0.7813334321243779",
+     "mean_violation_s": "8.098669269911145",
+     "experiment": "E3_075"
+    }
+   ]
+  },
+  "phase_2b_historical_benchmark": {
+   "label": "historical benchmark (already-examined test dates; not holdout)",
+   "source_sha256": "41b41c457cea4df753f4d44607cad7d4e32f0527914c9688dd293d95ce0fea1c",
+   "rows": [
+    {
+     "partition": "test_in_period",
+     "model": "phase_2b_lightgbm_interval",
+     "status": "historical benchmark - already examined, not unseen",
+     "n": "1639333",
+     "coverage": "0.8073594565594666",
+     "mean_violation_s": "6.494978333613253",
+     "median_violation_s": "0.0",
+     "p90_violation_s": "12.397035141372262",
+     "n_outside": "315802",
+     "mean_violation_outside_s": "33.71553161974026",
+     "share_below_lower": "0.10676598348230652",
+     "share_above_upper": "0.08587455995822692",
+     "mae_vs_midpoint_s": "27.521641971761344",
+     "rmse_vs_midpoint_s": "68.13576763530953"
+    },
+    {
+     "partition": "test_in_period",
+     "model": "phase_2a_lightgbm_interval",
+     "status": "historical benchmark - already examined, not unseen",
+     "n": "1639333",
+     "coverage": "0.8065566910444675",
+     "mean_violation_s": "6.553248939752891",
+     "median_violation_s": "0.0",
+     "p90_violation_s": "12.484462078457598",
+     "n_outside": "317118",
+     "mean_violation_outside_s": "33.876844720740934",
+     "share_below_lower": "0.10835565440334576",
+     "share_above_upper": "0.08508765455218677",
+     "mae_vs_midpoint_s": "27.5913926424348",
+     "rmse_vs_midpoint_s": "68.76633234454255"
+    },
+    {
+     "partition": "test_in_period",
+     "model": "phase_2a_historical_average",
+     "status": "historical benchmark - already examined, not unseen",
+     "n": "1639333",
+     "coverage": "0.8213248925020115",
+     "mean_violation_s": "6.990252337429039",
+     "median_violation_s": "0.0",
+     "p90_violation_s": "12.0",
+     "n_outside": "292908",
+     "mean_violation_outside_s": "39.122698373122475",
+     "share_below_lower": "0.10112466472644667",
+     "share_above_upper": "0.07755044277154184",
+     "mae_vs_midpoint_s": "28.357834656362385",
+     "rmse_vs_midpoint_s": "69.90619372794689"
+    },
+    {
+     "partition": "test_post_gap",
+     "model": "phase_2b_lightgbm_interval",
+     "status": "historical benchmark - already examined, not unseen",
+     "n": "733743",
+     "coverage": "0.7907169131426126",
+     "mean_violation_s": "7.12574776006552",
+     "median_violation_s": "0.0",
+     "p90_violation_s": "14.514210682050761",
+     "n_outside": "153560",
+     "mean_violation_outside_s": "34.048368967919735",
+     "share_below_lower": "0.10775434995631986",
+     "share_above_upper": "0.10152873690106753",
+     "mae_vs_midpoint_s": "27.85381015778966",
+     "rmse_vs_midpoint_s": "64.13679723576189"
+    },
+    {
+     "partition": "test_post_gap",
+     "model": "phase_2a_lightgbm_interval",
+     "status": "historical benchmark - already examined, not unseen",
+     "n": "733743",
+     "coverage": "0.7895066801318718",
+     "mean_violation_s": "7.181383977853215",
+     "median_violation_s": "0.0",
+     "p90_violation_s": "14.640457003073994",
+     "n_outside": "154448",
+     "mean_violation_outside_s": "34.11692106121122",
+     "share_below_lower": "0.1083172173363153",
+     "share_above_upper": "0.1021761025318129",
+     "mae_vs_midpoint_s": "27.922997833123755",
+     "rmse_vs_midpoint_s": "64.20259530516712"
+    },
+    {
+     "partition": "test_post_gap",
+     "model": "phase_2a_historical_average",
+     "status": "historical benchmark - already examined, not unseen",
+     "n": "733743",
+     "coverage": "0.8049603198940228",
+     "mean_violation_s": "7.699885275345468",
+     "median_violation_s": "0.0",
+     "p90_violation_s": "16.5",
+     "n_outside": "143109",
+     "mean_violation_outside_s": "39.47855775379473",
+     "share_below_lower": "0.10750358095409428",
+     "share_above_upper": "0.08753609915188287",
+     "mae_vs_midpoint_s": "28.762258082457254",
+     "rmse_vs_midpoint_s": "65.97311726128267"
+    }
+   ]
+  }
+ },
+ "preflight_finished_utc": "2026-12-26T06:26:36.991172+00:00",
  "all_preflight_checks_pass": true,
  "mode": "dry-run (preflight only; model not loaded; no predictions)",
- "seconds": 27.4,
- "lightgbm_imported": false
+ "seconds": 24.0,
+ "lightgbm_imported": false,
+ "script_sha256": "cb713e698de0e3d3387717b7e1e841b57f01bdb8cda6586e77634e936cbf2674",
+ "python_executable": "/root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python",
+ "distributions": {
+  "numpy": "2.5.3",
+  "pandas": "3.0.5",
+  "pyarrow": "26.0.1",
+  "lightgbm": "4.7.0"
+ }
 }

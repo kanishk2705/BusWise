@@ -222,9 +222,22 @@
  },
  "dry_run": {
   "record": "reports/phase_2d/phase_2d_dryrun_preflight.json",
+  "script_sha256": "cb713e698de0e3d3387717b7e1e841b57f01bdb8cda6586e77634e936cbf2674",
+  "python_executable": "/root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python",
+  "distributions": {
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "pyarrow": "26.0.1",
+   "lightgbm": "4.7.0"
+  },
   "all_preflight_checks_pass": true,
   "model_loaded": false,
   "lightgbm_imported": false,
-  "seconds": 27.4
+  "seconds": 24.0
+ },
+ "script": {
+  "path": "scripts/holdout_2c/evaluation/phase_2d_scoring_script.py",
+  "sha256": "cb713e698de0e3d3387717b7e1e841b57f01bdb8cda6586e77634e936cbf2674",
+  "committed_in": "71e80512f6fe3cd133f5fbd1cea1f740f0ce4c73"
  }
 }
