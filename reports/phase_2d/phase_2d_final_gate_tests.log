@@ -1,0 +1,552 @@
+Phase 2D scoring-script test execution log (model never loaded; Phase 2D tests use synthetic fixtures)
+started (UTC): 2026-12-26T07:37:58.296648+00:00
+clean worktree: /tmp/p2d_gate_clean at commit 453d2a2ff5c2bc35cbed4ab55684ab3ffd6c3f19; uncommitted changes: 0
+python: 3.13.18; platform: Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39
+paths below: <work> = the Claude Science work folder's .cache; <results> = /home/claude/results
+
+===== $  python -m pytest -v -rs tests/holdout_2d   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/p2d_gate_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 85 items
+
+tests/holdout_2d/test_phase_2d_scoring.py::test_fixture_run_end_to_end PASSED [  1%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_hash_mismatch_stops_before_model_load PASSED [  2%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_every_pinned_role_is_checked[model] PASSED [  3%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_every_pinned_role_is_checked[features_primary] PASSED [  4%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_every_pinned_role_is_checked[features_alternative] PASSED [  5%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_every_pinned_role_is_checked[freeze_record] PASSED [  7%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_every_pinned_role_is_checked[protocol] PASSED [  8%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_every_pinned_role_is_checked[code_phase_2a_common] PASSED [  9%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_protocol_version_mismatch_stops PASSED [ 10%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_script_pins_the_protocol_hash_and_paths_recorded_in_the_protocol PASSED [ 11%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_frozen_manifest_and_raw_changes_stop PASSED [ 12%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_missing_duplicated_orphaned_or_misjoined_rows_stop[<lambda>-feature rows vs0] PASSED [ 14%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_missing_duplicated_orphaned_or_misjoined_rows_stop[<lambda>-feature rows vs1] PASSED [ 15%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_missing_duplicated_orphaned_or_misjoined_rows_stop[<lambda>-duplicate holdout_rid] PASSED [ 16%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_missing_duplicated_orphaned_or_misjoined_rows_stop[<lambda>-same holdout_rid set] PASSED [ 17%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_missing_duplicated_orphaned_or_misjoined_rows_stop[<lambda>-key field pair_id] PASSED [ 18%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_changed_label_population_stops PASSED [ 20%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_duplicate_label_ids_stop PASSED [ 21%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_incorrect_subgroup_counts_stop[flag_nonpositive_segment_length-subgroup counts differ] PASSED [ 22%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_incorrect_subgroup_counts_stop[segment_unseen_in_frozen_rows-subgroup counts differ] PASSED [ 23%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_status_relabel_stops PASSED [ 24%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_expected_counts_are_the_frozen_reconciliation PASSED [ 25%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_feature_order_mismatch_stops PASSED [ 27%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_model_header_mismatch_stops PASSED [ 28%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_feature_dtype_mismatch_stops PASSED [ 29%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_missing_feature_column_stops PASSED [ 30%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_loaded_model_interface_checked PASSED [ 31%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_ha_init_must_equal_frozen_chain PASSED [ 32%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_primary_and_alternative_cannot_be_interchanged PASSED [ 34%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_same_file_for_both_roles_stops PASSED [ 35%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_results_carry_their_own_inputs PASSED [ 36%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_model_cannot_load_without_preflight_token PASSED [ 37%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_model_loaded_once_after_preflight PASSED [ 38%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_script_cannot_train_refit_or_tune PASSED [ 40%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_dry_run_never_imports_lightgbm PASSED [ 41%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_execute_requires_protocol_and_script_hash PASSED [ 42%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_prediction_formula_is_phase_2b_predict PASSED [ 43%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_frozen_metric_and_bootstrap_are_called_with_protocol_settings PASSED [ 44%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_metrics_equal_direct_frozen_computation PASSED [ 45%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_does_not_write_to_inputs_and_refuses_existing_output PASSED [ 47%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_output_schema PASSED     [ 48%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_reproducible_on_fixtures PASSED [ 49%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_nondeterministic_model_is_caught PASSED [ 50%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_post_run_reverification_catches_input_change PASSED [ 51%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_post_run_reverification_covers_raw_and_frozen PASSED [ 52%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_raw_file_change_stops PASSED [ 54%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_status_by_date_reconciliation_checked PASSED [ 55%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_ha_level_checked PASSED  [ 56%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_nan_ha_value_stops PASSED [ 57%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_lightgbm_distribution_pin_checked_in_preflight PASSED [ 58%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_lightgbm_module_version_checked_at_load PASSED [ 60%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_module_origin_check PASSED [ 61%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_model_file_change_after_preflight_stops PASSED [ 62%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_ha_reference_is_stored_ha_init_floored PASSED [ 63%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_freeze_record_fields_checked[<lambda>-no-route-feature] PASSED [ 64%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_freeze_record_fields_checked[<lambda>-seg is a model input] PASSED [ 65%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_freeze_record_fields_checked[<lambda>-model_sha256 differs] PASSED [ 67%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_freeze_record_fields_checked[<lambda>-rounds or LightGBM version] PASSED [ 68%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_upper_le_0_subgroup_uses_le PASSED [ 69%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_label_column_integrity_stops[<lambda>-non_positive_lower disagrees] PASSED [ 70%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_label_column_integrity_stops[<lambda>-not an integer] PASSED [ 71%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_label_column_integrity_stops[<lambda>-has nulls] PASSED [ 72%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_label_column_integrity_stops[<lambda>-is not boolean] PASSED [ 74%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_label_column_integrity_stops[<lambda>-lower bound above] PASSED [ 75%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_label_column_integrity_stops[<lambda>-non-finite bound] PASSED [ 76%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_non_finite_model_output_stops PASSED [ 77%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_breakdowns_cover_every_row PASSED [ 78%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_context_copied_and_labelled PASSED [ 80%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_runs_once_across_output_folders PASSED [ 81%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_rerun_refused_after_a_finished_run PASSED [ 82%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_rerun_must_reproduce_predictions_left_by_a_failed_attempt[rename] PASSED [ 83%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_rerun_must_reproduce_predictions_left_by_a_failed_attempt[metrics] PASSED [ 84%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_rerun_after_partial_or_unrecorded_attempt[phase_2d_predictions_sensitivity.parquet] PASSED [ 85%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_rerun_after_partial_or_unrecorded_attempt[.record.json] PASSED [ 87%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_unreadable_earlier_artefacts_refuse_clearly PASSED [ 88%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_model_loaded_note_and_ledger_required_for_real_model PASSED [ 89%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_imported_frozen_modules_are_the_pinned_files PASSED [ 90%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_failure_before_model_load_leaves_no_marker PASSED [ 91%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_context_is_the_exact_csv_text PASSED [ 92%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_execute_refuses_non_default_results_root PASSED [ 94%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_git_gate PASSED          [ 95%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_git_gate_untracked_file_in_import_folder PASSED [ 96%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_git_gate_other_tracked_changes PASSED [ 97%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_execute_path_wiring PASSED [ 98%]
+tests/holdout_2d/test_phase_2d_scoring.py::test_real_inputs_are_never_used_by_these_tests PASSED [100%]
+
+============================== 85 passed in 6.08s ==============================
+
+
+===== $  python -m pytest -v -rs tests/holdout_2c   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/p2d_gate_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 32 items
+
+tests/holdout_2c/test_phase_2c.py::test_raw_hashes_match_preregistration PASSED [  3%]
+tests/holdout_2c/test_phase_2c.py::test_frozen_phase_1_3_references_unchanged PASSED [  6%]
+tests/holdout_2c/test_phase_2c.py::test_frozen_model_unchanged PASSED    [  9%]
+tests/holdout_2c/test_phase_2c.py::test_labels_only_on_frozen_segments_and_ids PASSED [ 12%]
+tests/holdout_2c/test_phase_2c.py::test_frozen_segment_codes_preserved PASSED [ 15%]
+tests/holdout_2c/test_phase_2c.py::test_every_accepted_run_traces_to_raw_observations PASSED [ 18%]
+tests/holdout_2c/test_phase_2c.py::test_raw_rows_of_a_sample_of_accepted_runs_exist_unchanged PASSED [ 21%]
+tests/holdout_2c/test_phase_2c.py::test_no_incompatible_direction PASSED [ 25%]
+tests/holdout_2c/test_phase_2c.py::test_no_long_gap_bridged PASSED       [ 28%]
+tests/holdout_2c/test_phase_2c.py::test_no_ambiguous_run_silently_accepted PASSED [ 31%]
+tests/holdout_2c/test_phase_2c.py::test_negative_length_segments_flagged_not_repaired PASSED [ 34%]
+tests/holdout_2c/test_phase_2c.py::test_no_label_uses_future_observations PASSED [ 37%]
+tests/holdout_2c/test_phase_2c.py::test_bounds_follow_frozen_definition PASSED [ 40%]
+tests/holdout_2c/test_phase_2c.py::test_no_duplicate_records PASSED      [ 43%]
+tests/holdout_2c/test_phase_2c.py::test_every_run_counted_and_explained PASSED [ 46%]
+tests/holdout_2c/test_phase_2c.py::test_feature_rows_compatible_and_past_only PASSED [ 50%]
+tests/holdout_2c/test_phase_2c.py::test_processing_code_never_loads_or_scores_a_model PASSED [ 53%]
+tests/holdout_2c/test_phase_2c.py::test_output_generation_is_reproducible PASSED [ 56%]
+tests/holdout_2c/test_phase_2c_review.py::test_rule_table_matches_pipeline_function_and_priority PASSED [ 59%]
+tests/holdout_2c/test_phase_2c_review.py::test_every_run_has_exactly_one_status_by_first_match PASSED [ 62%]
+tests/holdout_2c/test_phase_2c_review.py::test_seven_statuses_from_eleven_rules PASSED [ 65%]
+tests/holdout_2c/test_phase_2c_review.py::test_counts_reconcile_and_non_label_runs_have_no_labels PASSED [ 68%]
+tests/holdout_2c/test_phase_2c_review.py::test_reconciliation_table_complete PASSED [ 71%]
+tests/holdout_2c/test_phase_2c_review.py::test_partial_and_ambiguous_retained PASSED [ 75%]
+tests/holdout_2c/test_phase_2c_review.py::test_nonpositive_geometry_traced_and_unrepaired PASSED [ 78%]
+tests/holdout_2c/test_phase_2c_review.py::test_batch_composition_and_single_extraction PASSED [ 81%]
+tests/holdout_2c/test_phase_2c_review.py::test_replay_residual_reproducible_and_enumerated PASSED [ 84%]
+tests/holdout_2c/test_phase_2c_review.py::test_feature_files_match_frozen_interface PASSED [ 87%]
+tests/holdout_2c/test_phase_2c_review.py::test_unseen_segments_use_frozen_fallback PASSED [ 90%]
+tests/holdout_2c/test_phase_2c_review.py::test_feature_label_join_one_to_one PASSED [ 93%]
+tests/holdout_2c/test_phase_2c_review.py::test_history_tables_frozen_only_and_real_time_available PASSED [ 96%]
+tests/holdout_2c/test_phase_2c_review.py::test_evaluation_protocol_frozen_before_scoring PASSED [100%]
+
+======================== 32 passed in 93.29s (0:01:33) =========================
+
+
+===== $  python -m pytest -v -rs tests/modelling_2b   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/p2d_gate_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 17 items
+
+tests/modelling_2b/test_phase_2b_core.py::test_lightgbm_parameters_are_pinned_and_deterministic PASSED [  5%]
+tests/modelling_2b/test_phase_2b_core.py::test_version_pin_is_enforced PASSED [ 11%]
+tests/modelling_2b/test_phase_2b_core.py::test_categorical_dictionary_uses_training_routes_only_and_reserves_unseen PASSED [ 17%]
+tests/modelling_2b/test_phase_2b_core.py::test_grouped_dictionary_pools_rare_and_keeps_unseen_separate PASSED [ 23%]
+tests/modelling_2b/test_phase_2b_core.py::test_dictionary_does_not_change_when_validation_routes_differ PASSED [ 29%]
+tests/modelling_2b/test_phase_2b_core.py::test_objective_without_excluded_rows_has_no_floor_and_finite_gradients PASSED [ 35%]
+tests/modelling_2b/test_phase_2b_core.py::test_cross_process_determinism_on_synthetic_data PASSED [ 41%]
+tests/modelling_2b/test_phase_2b_core.py::test_config_predeclares_selection_and_holdout PASSED [ 47%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_every_experiment_was_predeclared_and_respects_the_split PASSED [ 52%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_lightgbm_configuration_recorded_in_every_run PASSED [ 58%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_route_dictionaries_are_training_only PASSED [ 64%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_exclusion_counts_match_the_audit PASSED [ 70%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_validation_predictions_valid_and_metrics_recompute PASSED [ 76%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_history_features_are_causal_and_reproducible PASSED [ 82%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_selection_is_reproduced_from_validation_results PASSED [ 88%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_freeze_is_deterministic_and_fingerprinted PASSED [ 94%]
+tests/modelling_2b/test_phase_2b_outputs.py::test_frozen_phase_2a_and_1_3c_artefacts_unchanged PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/modelling_2b/test_phase_2b_core.py::test_objective_without_excluded_rows_has_no_floor_and_finite_gradients
+  /tmp/p2d_gate_clean/scripts/modelling/phase_2a_models.py:166: RuntimeWarning: invalid value encountered in multiply
+    zaA = np.where(np.isfinite(za), za * A, 0.0)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 17 passed, 1 warning in 31.67s ========================
+
+
+===== $ BUSWISE_P2A_WORK=<work>/p2a BUSWISE_P2A_OUT=<results>/modelling_phase2a BUSWISE_P13C=<results>/traveltimes_phase1_3c BUSWISE_P13C_MANIFEST=<results>/traveltimes_phase1_3c_validation/phase_1_3c_manifest_sha256.csv BUSWISE_P2A_DET=<work>/p2a_det BUSWISE_P2A_VALIDATION=<results>/modelling_phase2a_validation python -m pytest -v -rs tests/modelling   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/p2d_gate_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 29 items
+
+tests/modelling/test_phase_2a_audit.py::test_bootstrap_paired_and_route_level PASSED [  3%]
+tests/modelling/test_phase_2a_audit.py::test_original_bootstrap_matches_independent_reimplementation PASSED [  6%]
+tests/modelling/test_phase_2a_audit.py::test_sensitivity_all_view_equals_frozen_comparison PASSED [ 10%]
+tests/modelling/test_phase_2a_audit.py::test_nonpositive_rows_traced_and_counted PASSED [ 13%]
+tests/modelling/test_phase_2a_audit.py::test_bootstrap_uses_2000_resamples_and_reproduces_frozen_b200 PASSED [ 17%]
+tests/modelling/test_phase_2a_audit.py::test_frozen_predictions_unchanged PASSED [ 20%]
+tests/modelling/test_phase_2a_audit.py::test_route_feature_categorical_and_mapping_consistent PASSED [ 24%]
+tests/modelling/test_phase_2a_audit.py::test_pinned_lightgbm_configuration_is_reproducible PASSED [ 27%]
+tests/modelling/test_phase_2a_core.py::test_pooled_median_minimises_total_violation PASSED [ 31%]
+tests/modelling/test_phase_2a_core.py::test_interval_metrics_and_non_positive_rows PASSED [ 34%]
+tests/modelling/test_phase_2a_core.py::test_aft_gradient_and_hessian_match_finite_differences PASSED [ 37%]
+tests/modelling/test_phase_2a_core.py::test_kalman_uses_only_available_measurements PASSED [ 41%]
+tests/modelling/test_phase_2a_core.py::test_kalman_without_measurements_returns_baseline PASSED [ 44%]
+tests/modelling/test_phase_2a_core.py::test_ha_fallback_chain_and_min_count PASSED [ 48%]
+tests/modelling/test_phase_2a_core.py::test_feature_list_excludes_labels_and_is_registered PASSED [ 51%]
+tests/modelling/test_phase_2a_core.py::test_nnkf_jacobian_matches_finite_differences PASSED [ 55%]
+tests/modelling/test_phase_2a_core.py::test_ekf_propagation_and_correction PASSED [ 58%]
+tests/modelling/test_phase_2a_core.py::test_split_check_rejects_overlap PASSED [ 62%]
+tests/modelling/test_phase_2a_core.py::test_constrained_ekf_stays_in_training_range PASSED [ 65%]
+tests/modelling/test_phase_2a_outputs.py::test_chronological_split_and_group_disjointness PASSED [ 68%]
+tests/modelling/test_phase_2a_outputs.py::test_target_bounds_identical_to_phase_1_3c PASSED [ 72%]
+tests/modelling/test_phase_2a_outputs.py::test_realtime_sources_before_cutoff PASSED [ 75%]
+tests/modelling/test_phase_2a_outputs.py::test_previous_traversal_bruteforce PASSED [ 79%]
+tests/modelling/test_phase_2a_outputs.py::test_historical_features_past_only PASSED [ 82%]
+tests/modelling/test_phase_2a_outputs.py::test_predictions_complete_and_valid PASSED [ 86%]
+tests/modelling/test_phase_2a_outputs.py::test_comparison_table_reconciles PASSED [ 89%]
+tests/modelling/test_phase_2a_outputs.py::test_achar_inputs_available PASSED [ 93%]
+tests/modelling/test_phase_2a_outputs.py::test_model_artifact_fingerprints PASSED [ 96%]
+tests/modelling/test_phase_2a_outputs.py::test_phase_1_3c_outputs_unchanged PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/modelling/test_phase_2a_core.py::test_aft_gradient_and_hessian_match_finite_differences
+  /tmp/p2d_gate_clean/scripts/modelling/phase_2a_models.py:166: RuntimeWarning: invalid value encountered in multiply
+    zaA = np.where(np.isfinite(za), za * A, 0.0)
+
+tests/modelling/test_phase_2a_core.py::test_nnkf_jacobian_matches_finite_differences
+tests/modelling/test_phase_2a_core.py::test_nnkf_jacobian_matches_finite_differences
+  /usr/local/lib/python3.13/site-packages/sklearn/neural_network/_multilayer_perceptron.py:606: ConvergenceWarning: lbfgs failed to converge after 500 iteration(s) (status=1):
+  STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT
+  
+  Increase the number of iterations to improve the convergence (max_iter=500).
+  You might also want to scale the data as shown in:
+      https://scikit-learn.org/stable/modules/preprocessing.html
+    self.n_iter_ = _check_optimize_result("lbfgs", opt_res, self.max_iter)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 29 passed, 3 warnings in 50.38s ========================
+
+
+===== $ BUSWISE_P13C=<results>/traveltimes_phase1_3c BUSWISE_P13B=<results>/arrivals_phase1_3b BUSWISE_P13C_SOURCES=<work>/p13c_sources.json python -m pytest -v -rs tests/traveltimes   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/p2d_gate_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 14 items
+
+tests/traveltimes/test_phase_1_3c_core.py::test_arrival_interval_arithmetic_and_groups PASSED [  7%]
+tests/traveltimes/test_phase_1_3c_core.py::test_strong_strong_tier_and_overlap_flag PASSED [ 14%]
+tests/traveltimes/test_phase_1_3c_core.py::test_skipped_stop_is_never_bridged PASSED [ 21%]
+tests/traveltimes/test_phase_1_3c_core.py::test_mixed_event_types_and_departure_only_give_no_target PASSED [ 28%]
+tests/traveltimes/test_phase_1_3c_core.py::test_status_priority_worst_endpoint_wins PASSED [ 35%]
+tests/traveltimes/test_phase_1_3c_core.py::test_runs_never_pair_with_each_other_and_loops_stay_distinct PASSED [ 42%]
+tests/traveltimes/test_phase_1_3c_core.py::test_midpoint_inversion_is_only_flagged_and_bounds_overlap PASSED [ 50%]
+tests/traveltimes/test_phase_1_3c_core.py::test_cutoff_and_label_time PASSED [ 57%]
+tests/traveltimes/test_phase_1_3c_core.py::test_speed_flags_use_the_whole_interval PASSED [ 64%]
+tests/traveltimes/test_phase_1_3c_outputs.py::test_schemas_are_stable_and_hold_no_undeclared_feature PASSED [ 71%]
+tests/traveltimes/test_phase_1_3c_outputs.py::test_every_target_row_and_reconciliation PASSED [ 78%]
+tests/traveltimes/test_phase_1_3c_outputs.py::test_coverage_and_summary_tables_reconcile PASSED [ 85%]
+tests/traveltimes/test_phase_1_3c_outputs.py::test_no_timetable_or_midpoint_columns PASSED [ 92%]
+tests/traveltimes/test_phase_1_3c_outputs.py::test_inputs_and_previous_phases_unchanged PASSED [100%]
+
+======================== 14 passed in 929.65s (0:15:29) ========================
+
+
+===== $ BUSWISE_P13B=<results>/arrivals_phase1_3b BUSWISE_P13A=<results>/routes_phase1_3a BUSWISE_P13A_WORK=<work>/p13a/work BUSWISE_P12F=<results>/stops_phase1_2f/stop_inventory_phase_1_2f_approved.csv BUSWISE_GTFS=<work>/gtfs_v32 BUSWISE_P13B_SOURCES=<work>/p13b_sources.json python -m pytest -v -rs tests/arrivals   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/p2d_gate_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 23 items
+
+tests/arrivals/test_phase_1_3b_core.py::test_dwell_at_stop_is_strong_arrival_with_interval_bounds PASSED [  4%]
+tests/arrivals/test_phase_1_3b_core.py::test_moving_past_is_passage_only_never_arrival PASSED [  8%]
+tests/arrivals/test_phase_1_3b_core.py::test_stop_between_distant_observations_is_not_a_visit PASSED [ 13%]
+tests/arrivals/test_phase_1_3b_core.py::test_wide_gap_crossing_is_insufficient PASSED [ 17%]
+tests/arrivals/test_phase_1_3b_core.py::test_stopping_near_but_not_at_the_stop_is_ambiguous PASSED [ 21%]
+tests/arrivals/test_phase_1_3b_core.py::test_one_episode_between_two_close_stops_is_not_assigned PASSED [ 26%]
+tests/arrivals/test_phase_1_3b_core.py::test_queue_without_free_flow_is_ambiguous PASSED [ 30%]
+tests/arrivals/test_phase_1_3b_core.py::test_run_starting_at_terminal_gives_departure_only_with_censored_arrival PASSED [ 34%]
+tests/arrivals/test_phase_1_3b_core.py::test_long_dwell_at_intermediate_stop_is_ambiguous_but_not_at_terminal PASSED [ 39%]
+tests/arrivals/test_phase_1_3b_core.py::test_loop_revisit_gives_two_ordered_events PASSED [ 43%]
+tests/arrivals/test_phase_1_3b_core.py::test_return_leg_dwell_is_not_given_to_outbound_stop PASSED [ 47%]
+tests/arrivals/test_phase_1_3b_core.py::test_run_off_every_pattern_is_not_associated PASSED [ 52%]
+tests/arrivals/test_phase_1_3b_core.py::test_tied_patterns_record_the_tie_and_scan_only_common_stops PASSED [ 56%]
+tests/arrivals/test_phase_1_3b_core.py::test_full_run_prefers_the_pattern_it_actually_follows PASSED [ 60%]
+tests/arrivals/test_phase_1_3b_core.py::test_each_stop_gets_at_most_one_row_per_run_and_runs_do_not_mix PASSED [ 65%]
+tests/arrivals/test_phase_1_3b_core.py::test_later_revisit_behind_progress_is_not_given_to_an_earlier_stop PASSED [ 69%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_every_event_row_passes_the_independent_checks PASSED [ 73%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_every_exception_row_passes_the_independent_checks PASSED [ 78%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_visits_reconcile_with_coverage_routes_and_days PASSED [ 82%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_live_only_routes_have_no_events_and_are_reported PASSED [ 86%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_loop_repeat_visits_are_kept_and_ordered PASSED [ 91%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_csv_exports_match_the_parquet_rows PASSED [ 95%]
+tests/arrivals/test_phase_1_3b_outputs.py::test_inputs_and_previous_phases_unchanged PASSED [100%]
+
+======================== 23 passed in 191.54s (0:03:11) ========================
+
+
+===== $ BUSWISE_GTFS=<work>/gtfs_v32 BUSWISE_P12F=<results>/stops_phase1_2f/stop_inventory_phase_1_2f_approved.csv BUSWISE_P13A=<results>/routes_phase1_3a BUSWISE_P13A_WORK=<work>/p13a/work BUSWISE_P13A_SOURCES=<work>/p13a/sources.json python -m pytest -v -rs tests/routes   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/p2d_gate_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 25 items
+
+tests/routes/test_phase_1_3a_core.py::test_runs_break_on_gap_route_trip_and_jump PASSED [  4%]
+tests/routes/test_phase_1_3a_core.py::test_heading_comes_from_movement PASSED [  8%]
+tests/routes/test_phase_1_3a_core.py::test_projection_uses_direction_on_shared_road PASSED [ 12%]
+tests/routes/test_phase_1_3a_core.py::test_points_far_from_reference_are_not_projected PASSED [ 16%]
+tests/routes/test_phase_1_3a_core.py::test_run_classes PASSED            [ 20%]
+tests/routes/test_phase_1_3a_core.py::test_bins_need_two_buses PASSED    [ 24%]
+tests/routes/test_phase_1_3a_core.py::test_stops_in_order_conflict_and_off_route PASSED [ 28%]
+tests/routes/test_phase_1_3a_core.py::test_closed_loop_first_stop_does_not_cascade PASSED [ 32%]
+tests/routes/test_phase_1_3a_core.py::test_loop_stop_visited_twice_gets_two_increasing_positions PASSED [ 36%]
+tests/routes/test_phase_1_3a_core.py::test_opposite_direction_stop_is_flagged_not_silently_matched PASSED [ 40%]
+tests/routes/test_phase_1_3a_core.py::test_confidence_levels_and_live_only_cap PASSED [ 44%]
+tests/routes/test_phase_1_3a_core.py::test_bus_driving_against_the_route_is_reverse_not_off_path PASSED [ 48%]
+tests/routes/test_phase_1_3a_core.py::test_live_only_reference_is_representative_not_longest PASSED [ 52%]
+tests/routes/test_phase_1_3a_outputs.py::test_no_duplicate_route_pattern_stop_entries PASSED [ 56%]
+tests/routes/test_phase_1_3a_outputs.py::test_stop_sequences_valid_and_consistent PASSED [ 60%]
+tests/routes/test_phase_1_3a_outputs.py::test_every_stop_in_approved_inventory_with_same_working_coordinates PASSED [ 64%]
+tests/routes/test_phase_1_3a_outputs.py::test_original_gtfs_stop_ids_and_order_preserved PASSED [ 68%]
+tests/routes/test_phase_1_3a_outputs.py::test_opposite_direction_patterns_not_merged PASSED [ 72%]
+tests/routes/test_phase_1_3a_outputs.py::test_partial_trips_not_treated_as_full PASSED [ 76%]
+tests/routes/test_phase_1_3a_outputs.py::test_runs_never_cross_invalid_gaps PASSED [ 80%]
+tests/routes/test_phase_1_3a_outputs.py::test_unmatched_live_ids_remain_identifiable PASSED [ 84%]
+tests/routes/test_phase_1_3a_outputs.py::test_low_confidence_routes_kept PASSED [ 88%]
+tests/routes/test_phase_1_3a_outputs.py::test_previous_phase_sources_unchanged PASSED [ 92%]
+tests/routes/test_phase_1_3a_outputs.py::test_assembly_reproducible PASSED [ 96%]
+tests/routes/test_phase_1_3a_outputs.py::test_reconstruction_bucket_reproducible SKIPPED [100%]
+
+=========================== short test summary info ============================
+SKIPPED [1] tests/routes/test_phase_1_3a_outputs.py:227: set BUSWISE_SLOW=1 to re-run one bucket of the reconstruction (~1 min)
+================== 24 passed, 1 skipped in 114.69s (0:01:54) ===================
+
+
+===== $ BUSWISE_GTFS=<work>/gtfs_v32 BUSWISE_P12A=<work>/stops_full BUSWISE_P12B=<results>/stops_phase1_2b BUSWISE_P12C=<results>/stops_phase1_2c BUSWISE_P12D=<results>/stops_phase1_2d BUSWISE_P12E=<results>/stops_phase1_2e BUSWISE_P12F=<results>/stops_phase1_2f python -m pytest -v -rs tests/stops   (exit 0) =====
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/p2d_gate_clean
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collecting ... collected 17 items
+
+tests/stops/test_phase_1_2f_inventory.py::test_policy_approves_only_p1_without_caution PASSED [  5%]
+tests/stops/test_phase_1_2f_inventory.py::test_policy_rejects_unknown_cases PASSED [ 11%]
+tests/stops/test_phase_1_2f_inventory.py::test_01_all_6862_official_stops_once PASSED [ 17%]
+tests/stops/test_phase_1_2f_inventory.py::test_02_exactly_17_corrections_applied_and_they_are_the_no_caution_p1 PASSED [ 23%]
+tests/stops/test_phase_1_2f_inventory.py::test_03_all_54_minor_p1_deferred PASSED [ 29%]
+tests/stops/test_phase_1_2f_inventory.py::test_04_r100_deferred PASSED   [ 35%]
+tests/stops/test_phase_1_2f_inventory.py::test_05_all_7_p2_deferred PASSED [ 41%]
+tests/stops/test_phase_1_2f_inventory.py::test_06_20_groups_with_40_members PASSED [ 47%]
+tests/stops/test_phase_1_2f_inventory.py::test_07_no_excluded_or_opposite_pair_grouped PASSED [ 52%]
+tests/stops/test_phase_1_2f_inventory.py::test_08_gtfs_ids_names_codes_and_timetable_refs_unchanged PASSED [ 58%]
+tests/stops/test_phase_1_2f_inventory.py::test_09_non_approved_working_coordinates_equal_official PASSED [ 64%]
+tests/stops/test_phase_1_2f_inventory.py::test_10_approved_working_coordinates_equal_gps_exactly PASSED [ 70%]
+tests/stops/test_phase_1_2f_inventory.py::test_11_original_gtfs_coordinates_preserved PASSED [ 76%]
+tests/stops/test_phase_1_2f_inventory.py::test_12_no_source_file_modified PASSED [ 82%]
+tests/stops/test_phase_1_2f_inventory.py::test_decision_log_matches_inventory PASSED [ 88%]
+tests/stops/test_phase_1_2f_inventory.py::test_deferred_proposals_keep_their_evidence PASSED [ 94%]
+tests/stops/test_phase_1_2f_inventory.py::test_rerun_reproduces_outputs_byte_for_byte PASSED [100%]
+
+============================== 17 passed in 5.81s ==============================
+
+
+===== $  python scripts/audit/phase_2c_mutations.py --cache <work> --out /tmp/p2c_mutations_clean.json   (exit 0) =====
+OK  control  labels on frozen segments: []
+OK  mutation pattern IDs rebuilt from holdout data: ['50 labels on a segment absent from the frozen reference']
+OK  mutation stop measures re-placed from holdout GPS (segment length changed): ['50 labels whose segment length differs from the frozen stop measures']
+OK  mutation segment absent from the frozen reference: ['50 labels on a segment absent from the frozen reference']
+OK  mutation stop ID not of the frozen pattern: ['50 labels whose to_gtfs_stop_id differs from the frozen pattern']
+OK  control  frozen segment codes: []
+OK  mutation frozen segment code changed: ['frozen segment code changed']
+OK  control  direction and route: []
+OK  mutation reverse-direction run attached: ['label-producing run that is not a forward full/partial trip']
+OK  mutation run attached to a pattern of another route/direction: ['label pattern belongs to another route (wrong direction/route)']
+OK  control  no gap bridged: []
+OK  mutation run spans a 30-min GPS gap: ['3 runs contain a gap > 600 s']
+OK  mutation passage bracketed across a long gap: ['50 passage endpoints bracketed by observations > 120 s apart']
+OK  control  no future observation: []
+OK  mutation label available before its last bound: ['label available before its last bound (future observation)']
+OK  mutation bound taken from a later observation outside the run: ['label available before its last bound (future observation)']
+OK  mutation cutoff after the first bound: ['cutoff is not the first bound']
+OK  control  real-time feature sources: []
+OK  mutation previous traversal known only after the cutoff: ['src_pb_label_ts: real-time source label not available at the cutoff']
+OK  mutation history table includes holdout dates: ['history tables not capped at the declared cap']
+OK  control  label uniqueness: []
+OK  control  counts reconcile: []
+OK  mutation duplicated label records: ['5 duplicate pair_id']
+OK  mutation dropped label records: ['label rows differ from the per-run label counts (dropped or duplicated labels)']
+OK  mutation run without an explained status: ['run without an explicit status and reason']
+OK  mutation exception rows dropped: ['exception rows 386967 != non-label + ambiguous runs 386972']
+OK  control  ambiguous runs flagged: []
+OK  mutation ambiguous run relabelled strong: ["label status differs from its run's status"]
+OK  mutation label from an unmatched run: ["label status differs from its run's status"]
+OK  control  non-positive length flagged: []
+OK  mutation negative-length segment accepted without flag: ['3350 labels whose non-positive-length flag disagrees with the frozen length']
+OK  mutation negative-length segment silently repaired: ['3350 labels whose segment length differs from the frozen stop measures']
+OK  control  bounds definition: []
+OK  mutation midpoint stored as a bound: ['bounds not computed by the frozen passage-to-passage definition']
+OK  mutation skipped stop bridged: ['pair not consecutive (bridged stop)']
+OK  control  raw hashes: []
+OK  mutation one bit changed in a raw holdout file: ['hash of positions_2026-12-18.parquet differs from pre-registration']
+OK  mutation raw holdout file missing: ['missing positions_2026-12-18.parquet']
+OK  control  frozen stop sequences (temp copy): []
+OK  mutation frozen stop sequence edited: ['changed reconstructed_stop_sequences.csv']
+OK  control  holdout code loads no model: []
+OK  mutation holdout code scoring the model: ["x.py contains 'import lightgbm'"]
+{'n': 42, 'mutations': 28, 'controls': 14, 'mutations_caught': 28, 'controls_passed': 14, 'all_ok': True}
+
+
+===== $  python scripts/audit/phase_2c_review_mutations.py --cache <work> --out /tmp/p2c_review_mutations_clean.json   (exit 0) =====
+OK  control  status assignment: []
+OK  control  status counts: []
+OK  mutation priority error: reverse run given a later rule's status: ['10 runs whose recorded status is not the first matching rule (priority error)']
+OK  mutation priority error: mixed run given unmatched: ['5 runs whose recorded status is not the first matching rule (priority error)']
+OK  mutation caution run promoted to strong: ['10 runs whose recorded status is not the first matching rule (priority error)']
+OK  mutation insufficient-evidence run producing labels: ['a rejected/unmatched/insufficient run produced labels']
+OK  mutation candidate run dropped: ['status counts sum to 672743 not 672744']
+OK  mutation run with two statuses (duplicated): ['a run appears more than once']
+OK  control  partial / ambiguous retained: []
+OK  mutation ambiguous labels silently converted to strong: ['label status differs from its run']
+OK  mutation partial-run labels silently converted to full trips: ['label run class differs from its run']
+OK  mutation partial-run labels relabelled strong: ['label status differs from its run']
+OK  control  batch composition: []
+OK  mutation bucket processed with one date per batch: ['bucket 05 batch holds days [2] instead of all 6']
+OK  mutation bucket re-extracted (day-specific rerun overwrote labels): ['a bucket was extracted more than once (rerun overwrite)']
+OK  mutation label file not the extraction output: ['label file differs from the extraction outputs']
+OK  control  frozen segment geometry: []
+OK  mutation changed frozen segment length: ['30 labels whose segment length differs from the frozen stop measures']
+OK  mutation non-positive length replaced by a positive substitute: ['3350 labels whose segment length differs from the frozen stop measures']
+OK  mutation non-positive segment without its flag: ['20 labels whose non-positive-length flag disagrees with the frozen length']
+OK  control  feature schema: []
+OK  mutation unseen segment code passed as a model feature: ["model columns not float32: ['seg']"]
+OK  mutation feature column renamed: ["model columns missing: ['h_seg_q50']"]
+OK  mutation feature column dtype changed: ["model columns not float32: ['pb_mid']"]
+OK  control  unseen-segment fallback: []
+OK  mutation unseen segment given invented history: ['unseen segment has segment history']
+OK  control  feature-to-label join: []
+OK  mutation missing feature rows: ['100 rows without a partner']
+OK  mutation duplicated feature rows: ['holdout_rid not unique']
+OK  mutation feature rows joined to the wrong labels: ['feature row joined to the wrong label']
+OK  control  history tables from frozen labels only: []
+OK  mutation holdout labels entering the pooled history: ['history table seg.parquet differs from the frozen-only recompute']
+OK  control  real-time availability: []
+OK  mutation future upstream source in a feature row: ['src_up_label_ts: real-time source label not available at the cutoff']
+OK  control  evaluation protocol: []
+OK  mutation protocol with the primary cutoff removed: ["protocol lacks '2026-12-18'"]
+{'n': 36, 'mutations': 25, 'controls': 11, 'mutations_caught': 25, 'controls_passed': 11, 'all_ok': True}
+
+
+===== $  python scripts/audit/phase_2d_scoring_mutations.py --out /tmp/p2d_mutations_clean.json   (exit 0) =====
+OK  control  unmutated script: 85 passed in 6.03s
+OK  mutation input hash check skipped: 1 failed, 1 passed in 0.62s
+OK  mutation protocol version check skipped: 1 failed, 8 passed in 0.80s
+OK  mutation frozen manifest check skipped: 1 failed, 10 passed in 1.03s
+OK  mutation raw holdout hash check skipped: 1 failed, 44 passed in 2.84s
+OK  mutation post-run input re-verification removed: 1 failed, 43 passed in 2.73s
+OK  mutation post-run raw and frozen re-verification removed: 1 failed, 40 passed in 2.39s
+OK  mutation label population check skipped: 1 failed, 16 passed in 1.17s
+OK  mutation duplicate label ids allowed: 1 failed, 17 passed in 1.21s
+OK  mutation non-finite bounds allowed: 1 failed, 64 passed in 3.95s
+OK  mutation lower above upper allowed: 1 failed, 63 passed in 3.77s
+OK  mutation non_positive_lower consistency not checked: 1 failed, 59 passed in 3.64s
+OK  mutation flag dtype not checked: 1 failed, 62 passed in 3.86s
+OK  mutation hour dtype not checked: 1 failed, 60 passed in 3.72s
+OK  mutation status counts not checked: 1 failed, 20 passed in 1.36s
+OK  mutation subgroup counts not checked: 1 failed, 18 passed in 1.26s
+OK  mutation status x date reconciliation not checked: 1 failed, 46 passed in 3.00s
+OK  mutation subgroup definition changed: 1 failed in 0.44s
+OK  mutation upper <= 0 subgroup uses < 0: 1 failed in 0.44s
+OK  mutation orphaned feature rows allowed: 1 failed, 14 passed in 1.03s
+OK  mutation feature row count not checked: 1 failed, 11 passed in 0.78s
+OK  mutation duplicate feature ids allowed: 1 failed, 13 passed in 0.89s
+OK  mutation key fields not compared: 1 failed, 15 passed in 1.09s
+OK  mutation feature dtype not checked: 1 failed, 24 passed in 1.39s
+OK  mutation forbidden ID inputs not checked: 1 failed, 55 passed in 3.27s
+OK  mutation feature order not checked against BASE_FEATURES: 1 failed, 22 passed in 1.32s
+OK  mutation route policy not checked: 1 failed, 54 passed in 3.44s
+OK  mutation freeze-record model hash not cross-checked: 1 failed, 56 passed in 3.59s
+OK  mutation model header not checked: 1 failed, 23 passed in 1.41s
+OK  mutation history cap not checked (files interchangeable): 1 failed, 28 passed in 1.75s
+OK  mutation same file accepted for both roles: 1 failed, 29 passed in 1.73s
+OK  mutation HA init recompute not checked: 1 failed, 27 passed in 1.63s
+OK  mutation HA level not checked: 1 failed, 47 passed in 3.08s
+OK  mutation HA finite check removed: 1 failed, 48 passed in 3.03s
+OK  mutation LightGBM distribution pin not checked: 1 failed, 49 passed in 3.12s
+OK  mutation LightGBM module version not checked: 1 failed, 50 passed in 3.26s
+OK  mutation model loads without preflight token: 1 failed, 31 passed in 1.90s
+OK  mutation model not re-hashed before load: 1 failed, 52 passed in 3.47s
+OK  mutation loaded model tree count not checked: 1 failed, 26 passed in 1.69s
+OK  mutation model loaded twice: 1 failed in 0.53s
+OK  mutation training call added: 1 failed, 33 passed in 2.03s
+OK  mutation float64 model matrix: 1 failed in 0.53s
+OK  mutation non-finite model output allowed: 1 failed, 65 passed in 4.07s
+OK  mutation prediction floor removed: 1 failed, 36 passed in 1.99s
+OK  mutation prediction without HA init: 1 failed, 36 passed in 1.92s
+OK  mutation HA reference changed: 1 failed, 53 passed in 3.48s
+OK  mutation HA minimum count changed: 1 failed, 37 passed in 2.06s
+OK  mutation HA chain changed: 1 failed, 37 passed in 2.10s
+OK  mutation non-frozen metric: 1 failed, 37 passed in 2.08s
+OK  mutation post-hoc exclusion of upper <= 0 rows: 1 failed in 0.51s
+OK  mutation bootstrap B changed: 1 failed, 37 passed in 2.10s
+OK  mutation bootstrap seed changed: 1 failed, 37 passed in 2.04s
+OK  mutation bootstrap clustered on run: 1 failed, 37 passed in 1.97s
+OK  mutation breakdown drops null keys: 1 failed, 66 passed in 3.92s
+OK  mutation breakdown drops null keys and coverage not checked: 1 failed, 66 passed in 3.93s
+OK  mutation sensitivity scored on primary features: 1 failed, 30 passed in 1.76s
+OK  mutation determinism check skipped: 1 failed, 42 passed in 2.83s
+OK  mutation context not labelled as non-holdout: 1 failed, 67 passed in 4.38s
+OK  mutation existing output folder accepted: 1 failed, 39 passed in 2.39s
+OK  mutation output folder may be the ledger folder: 1 failed, 39 passed in 2.46s
+OK  mutation outputs not written atomically: 1 failed, 70 passed in 4.53s
+OK  mutation finished run may be re-scored: 1 failed, 69 passed in 4.44s
+OK  mutation rerun ignores predictions left by a failed attempt: 1 failed, 70 passed in 4.50s
+OK  mutation failed attempt's parquet predictions ignored: 1 failed, 71 passed in 4.81s
+OK  mutation context rounded (not exact CSV text): 1 failed in 0.66s
+OK  mutation context built after the started marker: 1 failed, 40 passed in 2.40s
+OK  mutation LightGBM module origin not checked: 1 failed, 50 passed in 3.24s
+OK  mutation untracked files in import folders allowed: 1 failed, 81 passed in 5.73s
+OK  mutation real model scorable without the git gate: 1 failed, 50 passed in 3.25s
+OK  mutation non-default results root accepted: 1 failed, 79 passed in 6.03s
+OK  mutation output inside an input folder accepted: 1 failed, 39 passed in 2.64s
+OK  mutation raw folder not protected: 1 failed, 39 passed in 2.47s
+OK  mutation outputs may overwrite: 1 failed, 39 passed in 2.46s
+OK  mutation second run allowed (ledger ignored): 1 failed, 68 passed in 4.29s
+OK  mutation rerun not compared with earlier predictions: 1 failed, 70 passed in 4.57s
+OK  mutation rerun compares the whole set (partial attempt blocks reruns): 1 failed, 72 passed in 5.16s
+OK  mutation earlier outputs looked for only in .partial: 1 failed, 73 passed in 5.59s
+OK  mutation unreadable earlier artefacts not refused clearly: 1 error in 0.41s
+OK  mutation model-loaded note not written: 1 failed, 75 passed in 5.84s
+OK  mutation real model scorable without the ledger: 1 failed, 75 passed in 6.61s
+OK  mutation imported frozen modules not checked against pinned files: 1 failed, 76 passed in 5.75s
+OK  mutation git HEAD not compared with reviewed commit: 1 failed, 80 passed in 5.90s
+OK  mutation git tracked-file check removed: 1 failed, 80 passed in 5.88s
+OK  mutation git diff check removed: 1 failed, 80 passed in 5.97s
+OK  mutation git dirty check removed: 1 failed, 82 passed in 5.94s
+OK  mutation git return code ignored: 1 failed, 80 passed in 5.92s
+OK  mutation execute without git gate: 1 failed, 83 passed in 5.82s
+OK  mutation execute without script hash: 1 failed, 35 passed in 1.97s
+OK  mutation execute without LightGBM pin: 1 failed, 83 passed in 5.81s
+OK  mutation dry run loads the model: 1 failed, 34 passed in 2.05s
+OK  control  unmutated script (repeat): 85 passed in 5.86s
+{'n': 91, 'sha256': {'scripts/holdout_2c/evaluation/phase_2d_scoring_script.py': 'cb713e698de0e3d3387717b7e1e841b57f01bdb8cda6586e77634e936cbf2674', 'tests/holdout_2d/test_phase_2d_scoring.py': 'd84d81d4c6deb8f8028762c9ef026288aa87596172763253543191ef8d2ed75b', 'tests/holdout_2d/fixtures_2d.py': 'f4c3d1f46e50cd161cee2cca03fa015dde6b7c4732b0d1df957e46598b6c85f2', 'scripts/audit/phase_2d_scoring_mutations.py': 'e77099005c4f91db76214891e4f9de640e533bef89c6f9280077cd3f8fed3f2c'}, 'python_executable': '/root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python', 'mutations': 89, 'controls': 2, 'mutations_caught': 89, 'controls_passed': 2, 'all_ok': True, 'real_model_loaded': False, 'real_data_read': False}
+
+
+
+finished (UTC): 2026-12-26T08:07:55.310891+00:00
+all exit codes 0: True
