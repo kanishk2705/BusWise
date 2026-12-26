@@ -1,0 +1,923 @@
+{
+ "n": 91,
+ "sha256": {
+  "scripts/holdout_2c/evaluation/phase_2d_scoring_script.py": "cb713e698de0e3d3387717b7e1e841b57f01bdb8cda6586e77634e936cbf2674",
+  "tests/holdout_2d/test_phase_2d_scoring.py": "d84d81d4c6deb8f8028762c9ef026288aa87596172763253543191ef8d2ed75b",
+  "tests/holdout_2d/fixtures_2d.py": "f4c3d1f46e50cd161cee2cca03fa015dde6b7c4732b0d1df957e46598b6c85f2",
+  "scripts/audit/phase_2d_scoring_mutations.py": "e77099005c4f91db76214891e4f9de640e533bef89c6f9280077cd3f8fed3f2c"
+ },
+ "python_executable": "/root/.claude-science/cc/042486f3ed904967/compute.envs/gen/4e90f351681fa1ed3c1f14b5c76f8dbd25ba0574d4029e8cc03b8eb5c96ce8cf/bin/python",
+ "mutations": 89,
+ "controls": 2,
+ "mutations_caught": 89,
+ "controls_passed": 2,
+ "all_ok": true,
+ "real_model_loaded": false,
+ "real_data_read": false,
+ "results": [
+  {
+   "name": "unmutated script",
+   "kind": "control",
+   "tests_failed": false,
+   "ok": true,
+   "pytest_summary": "85 passed in 5.92s",
+   "first_failures": []
+  },
+  {
+   "name": "input hash check skipped",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 1 passed in 0.91s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_hash_mismatch_stops_before_model_load"
+   ]
+  },
+  {
+   "name": "protocol version check skipped",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 8 passed in 0.96s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_protocol_version_mismatch_stops"
+   ]
+  },
+  {
+   "name": "frozen manifest check skipped",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 10 passed in 1.02s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_frozen_manifest_and_raw_changes_stop"
+   ]
+  },
+  {
+   "name": "raw holdout hash check skipped",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 44 passed in 2.87s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_post_run_reverification_covers_raw_and_frozen"
+   ]
+  },
+  {
+   "name": "post-run input re-verification removed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 43 passed in 2.74s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_post_run_reverification_catches_input_change"
+   ]
+  },
+  {
+   "name": "post-run raw and frozen re-verification removed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 40 passed in 2.35s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_output_schema - Assert..."
+   ]
+  },
+  {
+   "name": "label population check skipped",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 16 passed in 1.17s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_changed_label_population_stops"
+   ]
+  },
+  {
+   "name": "duplicate label ids allowed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 17 passed in 1.20s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_duplicate_label_ids_stop"
+   ]
+  },
+  {
+   "name": "non-finite bounds allowed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 64 passed in 4.02s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_label_column_integrity_stops[<lambda>-non-finite bound]"
+   ]
+  },
+  {
+   "name": "lower above upper allowed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 63 passed in 3.91s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_label_column_integrity_stops[<lambda>-lower bound above]"
+   ]
+  },
+  {
+   "name": "non_positive_lower consistency not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 59 passed in 3.71s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_label_column_integrity_stops[<lambda>-non_positive_lower disagrees]"
+   ]
+  },
+  {
+   "name": "flag dtype not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 62 passed in 3.90s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_label_column_integrity_stops[<lambda>-is not boolean]"
+   ]
+  },
+  {
+   "name": "hour dtype not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 60 passed in 3.83s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_label_column_integrity_stops[<lambda>-not an integer]"
+   ]
+  },
+  {
+   "name": "status counts not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 20 passed in 1.37s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_status_relabel_stops"
+   ]
+  },
+  {
+   "name": "subgroup counts not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 18 passed in 1.31s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_incorrect_subgroup_counts_stop[flag_nonpositive_segment_length-subgroup counts differ]"
+   ]
+  },
+  {
+   "name": "status x date reconciliation not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 46 passed in 3.13s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_status_by_date_reconciliation_checked"
+   ]
+  },
+  {
+   "name": "subgroup definition changed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed in 0.47s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_fixture_run_end_to_end"
+   ]
+  },
+  {
+   "name": "upper <= 0 subgroup uses < 0",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed in 0.53s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_fixture_run_end_to_end"
+   ]
+  },
+  {
+   "name": "orphaned feature rows allowed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 14 passed in 1.08s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_missing_duplicated_orphaned_or_misjoined_rows_stop[<lambda>-same holdout_rid set]"
+   ]
+  },
+  {
+   "name": "feature row count not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 11 passed in 0.83s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_missing_duplicated_orphaned_or_misjoined_rows_stop[<lambda>-feature rows vs0]"
+   ]
+  },
+  {
+   "name": "duplicate feature ids allowed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 13 passed in 0.96s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_missing_duplicated_orphaned_or_misjoined_rows_stop[<lambda>-duplicate holdout_rid]"
+   ]
+  },
+  {
+   "name": "key fields not compared",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 15 passed in 1.14s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_missing_duplicated_orphaned_or_misjoined_rows_stop[<lambda>-key field pair_id]"
+   ]
+  },
+  {
+   "name": "feature dtype not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 24 passed in 1.52s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_feature_dtype_mismatch_stops"
+   ]
+  },
+  {
+   "name": "forbidden ID inputs not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 55 passed in 3.53s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_freeze_record_fields_checked[<lambda>-seg is a model input]"
+   ]
+  },
+  {
+   "name": "feature order not checked against BASE_FEATURES",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 22 passed in 1.33s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_feature_order_mismatch_stops"
+   ]
+  },
+  {
+   "name": "route policy not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 54 passed in 3.47s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_freeze_record_fields_checked[<lambda>-no-route-feature]"
+   ]
+  },
+  {
+   "name": "freeze-record model hash not cross-checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 56 passed in 3.63s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_freeze_record_fields_checked[<lambda>-model_sha256 differs]"
+   ]
+  },
+  {
+   "name": "model header not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 23 passed in 1.45s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_model_header_mismatch_stops"
+   ]
+  },
+  {
+   "name": "history cap not checked (files interchangeable)",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 28 passed in 1.82s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_primary_and_alternative_cannot_be_interchanged"
+   ]
+  },
+  {
+   "name": "same file accepted for both roles",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 29 passed in 1.84s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_same_file_for_both_roles_stops"
+   ]
+  },
+  {
+   "name": "HA init recompute not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 27 passed in 1.68s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_ha_init_must_equal_frozen_chain"
+   ]
+  },
+  {
+   "name": "HA level not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 47 passed in 3.08s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_ha_level_checked - Fai..."
+   ]
+  },
+  {
+   "name": "HA finite check removed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 48 passed in 3.07s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_nan_ha_value_stops - A..."
+   ]
+  },
+  {
+   "name": "LightGBM distribution pin not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 49 passed in 3.16s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_lightgbm_distribution_pin_checked_in_preflight"
+   ]
+  },
+  {
+   "name": "LightGBM module version not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 50 passed in 3.23s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_lightgbm_module_version_checked_at_load"
+   ]
+  },
+  {
+   "name": "model loads without preflight token",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 31 passed in 1.86s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_model_cannot_load_without_preflight_token"
+   ]
+  },
+  {
+   "name": "model not re-hashed before load",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 52 passed in 3.34s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_model_file_change_after_preflight_stops"
+   ]
+  },
+  {
+   "name": "loaded model tree count not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 26 passed in 1.65s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_loaded_model_interface_checked"
+   ]
+  },
+  {
+   "name": "model loaded twice",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed in 0.57s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_fixture_run_end_to_end"
+   ]
+  },
+  {
+   "name": "training call added",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 33 passed in 2.01s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_script_cannot_train_refit_or_tune"
+   ]
+  },
+  {
+   "name": "float64 model matrix",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed in 0.49s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_fixture_run_end_to_end"
+   ]
+  },
+  {
+   "name": "non-finite model output allowed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 65 passed in 4.09s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_non_finite_model_output_stops"
+   ]
+  },
+  {
+   "name": "prediction floor removed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 36 passed in 1.95s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_prediction_formula_is_phase_2b_predict"
+   ]
+  },
+  {
+   "name": "prediction without HA init",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 36 passed in 1.90s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_prediction_formula_is_phase_2b_predict"
+   ]
+  },
+  {
+   "name": "HA reference changed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 53 passed in 3.49s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_ha_reference_is_stored_ha_init_floored"
+   ]
+  },
+  {
+   "name": "HA minimum count changed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 37 passed in 2.05s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_frozen_metric_and_bootstrap_are_called_with_protocol_settings"
+   ]
+  },
+  {
+   "name": "HA chain changed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 37 passed in 2.07s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_frozen_metric_and_bootstrap_are_called_with_protocol_settings"
+   ]
+  },
+  {
+   "name": "non-frozen metric",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 37 passed in 2.09s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_frozen_metric_and_bootstrap_are_called_with_protocol_settings"
+   ]
+  },
+  {
+   "name": "post-hoc exclusion of upper <= 0 rows",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed in 0.52s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_fixture_run_end_to_end"
+   ]
+  },
+  {
+   "name": "bootstrap B changed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 37 passed in 2.03s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_frozen_metric_and_bootstrap_are_called_with_protocol_settings"
+   ]
+  },
+  {
+   "name": "bootstrap seed changed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 37 passed in 2.06s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_frozen_metric_and_bootstrap_are_called_with_protocol_settings"
+   ]
+  },
+  {
+   "name": "bootstrap clustered on run",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 37 passed in 2.01s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_frozen_metric_and_bootstrap_are_called_with_protocol_settings"
+   ]
+  },
+  {
+   "name": "breakdown drops null keys",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 66 passed in 4.02s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_breakdowns_cover_every_row"
+   ]
+  },
+  {
+   "name": "breakdown drops null keys and coverage not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 66 passed in 4.00s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_breakdowns_cover_every_row"
+   ]
+  },
+  {
+   "name": "sensitivity scored on primary features",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 30 passed in 1.90s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_results_carry_their_own_inputs"
+   ]
+  },
+  {
+   "name": "determinism check skipped",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 42 passed in 2.89s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_nondeterministic_model_is_caught"
+   ]
+  },
+  {
+   "name": "context not labelled as non-holdout",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 67 passed in 4.17s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_context_copied_and_labelled"
+   ]
+  },
+  {
+   "name": "existing output folder accepted",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 39 passed in 2.32s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_does_not_write_to_inputs_and_refuses_existing_output"
+   ]
+  },
+  {
+   "name": "output folder may be the ledger folder",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 39 passed in 2.42s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_does_not_write_to_inputs_and_refuses_existing_output"
+   ]
+  },
+  {
+   "name": "outputs not written atomically",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 70 passed in 4.55s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_rerun_must_reproduce_predictions_left_by_a_failed_attempt[rename]"
+   ]
+  },
+  {
+   "name": "finished run may be re-scored",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 69 passed in 4.44s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_rerun_refused_after_a_finished_run"
+   ]
+  },
+  {
+   "name": "rerun ignores predictions left by a failed attempt",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 70 passed in 4.54s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_rerun_must_reproduce_predictions_left_by_a_failed_attempt[rename]"
+   ]
+  },
+  {
+   "name": "failed attempt's parquet predictions ignored",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 71 passed in 4.84s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_rerun_must_reproduce_predictions_left_by_a_failed_attempt[metrics]"
+   ]
+  },
+  {
+   "name": "context rounded (not exact CSV text)",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed in 0.68s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_fixture_run_end_to_end"
+   ]
+  },
+  {
+   "name": "context built after the started marker",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 40 passed in 2.53s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_output_schema - TypeEr..."
+   ]
+  },
+  {
+   "name": "LightGBM module origin not checked",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 50 passed in 3.39s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_lightgbm_module_version_checked_at_load"
+   ]
+  },
+  {
+   "name": "untracked files in import folders allowed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 81 passed in 5.92s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_git_gate_untracked_file_in_import_folder"
+   ]
+  },
+  {
+   "name": "real model scorable without the git gate",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 50 passed in 3.23s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_lightgbm_module_version_checked_at_load"
+   ]
+  },
+  {
+   "name": "non-default results root accepted",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 79 passed in 5.84s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_execute_refuses_non_default_results_root"
+   ]
+  },
+  {
+   "name": "output inside an input folder accepted",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 39 passed in 2.56s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_does_not_write_to_inputs_and_refuses_existing_output"
+   ]
+  },
+  {
+   "name": "raw folder not protected",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 39 passed in 2.42s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_does_not_write_to_inputs_and_refuses_existing_output"
+   ]
+  },
+  {
+   "name": "outputs may overwrite",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 39 passed in 2.45s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_does_not_write_to_inputs_and_refuses_existing_output"
+   ]
+  },
+  {
+   "name": "second run allowed (ledger ignored)",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 68 passed in 4.33s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_runs_once_across_output_folders"
+   ]
+  },
+  {
+   "name": "rerun not compared with earlier predictions",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 70 passed in 4.59s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_rerun_must_reproduce_predictions_left_by_a_failed_attempt[rename]"
+   ]
+  },
+  {
+   "name": "rerun compares the whole set (partial attempt blocks reruns)",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 72 passed in 5.17s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_rerun_after_partial_or_unrecorded_attempt[phase_2d_predictions_sensitivity.parquet]"
+   ]
+  },
+  {
+   "name": "earlier outputs looked for only in .partial",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 73 passed in 5.35s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_rerun_after_partial_or_unrecorded_attempt[.record.json]"
+   ]
+  },
+  {
+   "name": "unreadable earlier artefacts not refused clearly",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 error in 0.40s",
+   "first_failures": []
+  },
+  {
+   "name": "model-loaded note not written",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 75 passed in 5.68s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_model_loaded_note_and_ledger_required_for_real_model"
+   ]
+  },
+  {
+   "name": "real model scorable without the ledger",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 75 passed in 7.46s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_model_loaded_note_and_ledger_required_for_real_model"
+   ]
+  },
+  {
+   "name": "imported frozen modules not checked against pinned files",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 76 passed in 5.79s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_imported_frozen_modules_are_the_pinned_files"
+   ]
+  },
+  {
+   "name": "git HEAD not compared with reviewed commit",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 80 passed in 5.90s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_git_gate - Failed: DID..."
+   ]
+  },
+  {
+   "name": "git tracked-file check removed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 80 passed in 5.96s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_git_gate - Failed: DID..."
+   ]
+  },
+  {
+   "name": "git diff check removed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 80 passed in 5.94s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_git_gate - AssertionEr..."
+   ]
+  },
+  {
+   "name": "git dirty check removed",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 82 passed in 6.02s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_git_gate_other_tracked_changes"
+   ]
+  },
+  {
+   "name": "git return code ignored",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 80 passed in 5.96s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_git_gate - Failed: DID..."
+   ]
+  },
+  {
+   "name": "execute without git gate",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 83 passed in 6.00s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_execute_path_wiring - ..."
+   ]
+  },
+  {
+   "name": "execute without script hash",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 35 passed in 2.09s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_execute_requires_protocol_and_script_hash"
+   ]
+  },
+  {
+   "name": "execute without LightGBM pin",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 83 passed in 5.91s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_execute_path_wiring - ..."
+   ]
+  },
+  {
+   "name": "dry run loads the model",
+   "kind": "mutation",
+   "tests_failed": true,
+   "ok": true,
+   "pytest_summary": "1 failed, 34 passed in 2.03s",
+   "first_failures": [
+    "FAILED tests/holdout_2d/test_phase_2d_scoring.py::test_dry_run_never_imports_lightgbm"
+   ]
+  },
+  {
+   "name": "unmutated script (repeat)",
+   "kind": "control",
+   "tests_failed": false,
+   "ok": true,
+   "pytest_summary": "85 passed in 5.80s",
+   "first_failures": []
+  }
+ ]
+}

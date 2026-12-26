@@ -1,0 +1,244 @@
+{
+ "preflight_started_utc": "2026-12-26T05:39:27.137624+00:00",
+ "inputs": {
+  "protocol": {
+   "path": "/home/claude/buswise/reports/phase_2c/phase_2c_evaluation_protocol.md",
+   "sha256": "c93f55618e9f37c8e00490dabd302f2d986dfc21cd2dabb62788e50764bdb480",
+   "bytes": 6463
+  },
+  "model": {
+   "path": "/home/claude/results/modelling_phase2b/final/refit_A/model.txt",
+   "sha256": "7369136956eb8e02f72aba6977dd0b7be3735107bc46e4498bdd9355415d208d",
+   "bytes": 5652589
+  },
+  "labels": {
+   "path": "/home/claude/results/holdout_phase2c/tables/phase_2c_holdout_labels.parquet",
+   "sha256": "41c77fb0568c5464e637c755efc1157ad9abacc150fc73260b9c7bd268a00b1b",
+   "bytes": 202212962
+  },
+  "features_primary": {
+   "path": "/root/claude-science-work/claude-042486f3/.cache/p2c/holdout_feature_rows_primary.parquet",
+   "sha256": "3fcea8a6971b9dc963147e4f87a4c84a8a357f1dc1928823e9bf6c2f47a7e5bf",
+   "bytes": 262371580
+  },
+  "features_alternative": {
+   "path": "/root/claude-science-work/claude-042486f3/.cache/p2c/holdout_feature_rows_alternative.parquet",
+   "sha256": "f48a3875093f90428ee2207904dff2410553984b4de7839f8915273d259d04c8",
+   "bytes": 262215822
+  },
+  "freeze_record": {
+   "path": "/home/claude/buswise/reports/phase_2b/freeze/phase_2b_freeze_record.json",
+   "sha256": "4cacc43ee2b4568b458830f5c7693263afc38889c501255d81854fb034dace4e",
+   "bytes": 3867
+  },
+  "config_2b": {
+   "path": "/home/claude/buswise/scripts/modelling_2b/phase_2b_config.json",
+   "sha256": "a23107f66310f65663e35c1c7cb1346ec954f50c94e833e216bb228c3f320f53",
+   "bytes": 7663
+  },
+  "status_reconciliation": {
+   "path": "/home/claude/buswise/reports/phase_2c/review/phase_2c_status_reconciliation.csv",
+   "sha256": "646a3fb023edb4c37baba4d6183ef51fed58e2d68be8938f41b06e9c5b659009",
+   "bytes": 5803
+  },
+  "code_phase_2a_common": {
+   "path": "/home/claude/buswise/scripts/modelling/phase_2a_common.py",
+   "sha256": "93f4703065cdb4583d8b71a87c27d77842f0f72db6f3a80bb253296545b6de88",
+   "bytes": 4906
+  },
+  "code_phase_2a_models": {
+   "path": "/home/claude/buswise/scripts/modelling/phase_2a_models.py",
+   "sha256": "404c152f798845bd1ab8f3b57942aada159cb746d8d61dc31fa929207bac6822",
+   "bytes": 20710
+  },
+  "code_phase_2b_train": {
+   "path": "/home/claude/buswise/scripts/modelling_2b/phase_2b_train.py",
+   "sha256": "081249dda72e61d3c481723e3a0feacf2a8c56a8f07210da765043ce96455a72",
+   "bytes": 17194
+  },
+  "code_phase_2a_final_audit": {
+   "path": "/home/claude/buswise/scripts/audit/phase_2a_final_audit.py",
+   "sha256": "ce721648dd88d1a302c6165538cc42a902db566507e393e4ba6114abaf7d43f1",
+   "bytes": 18442
+  },
+  "raw_hash_list": {
+   "path": "/home/claude/buswise/reports/phase_2b/holdout_raw_sha256.txt",
+   "sha256": "3a3ea638c9db77867e69c383d752591db06ea2c742e752557cd57392bd6535ae",
+   "bytes": 1122
+  },
+  "manifest_1_3a": {
+   "path": "/home/claude/results/routes_phase1_3a_corrections/phase_1_3a_deliverable_manifest.csv",
+   "sha256": "d6f38faffa65461d6ca4152990ffb4eed7f939ca6eda6fdbdac609655a43b13c",
+   "bytes": 3146
+  },
+  "manifest_1_3b": {
+   "path": "/home/claude/results/arrivals_phase1_3b_validation/phase_1_3b_manifest.csv",
+   "sha256": "de7d71262b726be866ec6ab9db0e1f8261a7d2b768ea2a96549cdbab9b007b7c",
+   "bytes": 5880
+  },
+  "manifest_1_3c": {
+   "path": "/home/claude/results/traveltimes_phase1_3c_validation/phase_1_3c_manifest_sha256.csv",
+   "sha256": "e140c7436d46c371a859f4aa667d9f29f4530c00c4ead0c8998fbf02364308e0",
+   "bytes": 7567
+  },
+  "context_validation": {
+   "path": "/home/claude/results/modelling_phase2b/tables/phase_2b_validation_results.csv",
+   "sha256": "bf3f3c8baa7aeff803b48f11a85a0d9c92b024eef54bce6a4047dab4a48286a9",
+   "bytes": 22069
+  },
+  "context_benchmark": {
+   "path": "/home/claude/results/modelling_phase2b/tables/phase_2b_historical_benchmark.csv",
+   "sha256": "41b41c457cea4df753f4d44607cad7d4e32f0527914c9688dd293d95ce0fea1c",
+   "bytes": 1755
+  }
+ },
+ "protocol": {
+  "version": "1.0",
+  "marker_found": true
+ },
+ "frozen_manifests": {
+  "manifest_1_3a": {
+   "manifest": "/home/claude/results/routes_phase1_3a_corrections/phase_1_3a_deliverable_manifest.csv",
+   "files_checked": 17
+  },
+  "manifest_1_3b": {
+   "manifest": "/home/claude/results/arrivals_phase1_3b_validation/phase_1_3b_manifest.csv",
+   "files_checked": 50
+  },
+  "manifest_1_3c": {
+   "manifest": "/home/claude/results/traveltimes_phase1_3c_validation/phase_1_3c_manifest_sha256.csv",
+   "files_checked": 50
+  }
+ },
+ "raw_holdout": {
+  "files_checked": 12
+ },
+ "interface": {
+  "features": [
+   "segment_length_m",
+   "from_scheduled_order",
+   "pattern_n_stops",
+   "rel_position",
+   "min_of_day",
+   "cutoff_weekday",
+   "h_seg_q25",
+   "h_seg_q50",
+   "h_seg_q75",
+   "h_seg_n",
+   "h_segh_q50",
+   "h_segh_n",
+   "h_segdh_q50",
+   "h_segdh_n",
+   "h_pace_len",
+   "lag7_segh_q50",
+   "pb_mid",
+   "pb_width",
+   "pb_age_s",
+   "pb_avail_age_s",
+   "pb3_mid",
+   "pb3_age_s",
+   "up_ratio1",
+   "up_gap_stops",
+   "up_n_avail",
+   "up_pace_ratio",
+   "run_elapsed_s"
+  ],
+  "n": 27,
+  "dtype": "float32"
+ },
+ "lightgbm_distribution": "4.7.0",
+ "population": {
+  "n": 3302804,
+  "dates": {
+   "2026-12-20": 594687,
+   "2026-12-22": 554213,
+   "2026-12-21": 550009,
+   "2026-12-19": 549708,
+   "2026-12-18": 539236,
+   "2026-12-23": 514951
+  },
+  "status": {
+   "strong_attachment": 1582097,
+   "acceptable_with_caution": 729732,
+   "partial_run": 649981,
+   "ambiguous_attachment": 340994
+  }
+ },
+ "subgroups": {
+  "status_strong_attachment": 1582097,
+  "status_acceptable_with_caution": 729732,
+  "status_partial_run": 649981,
+  "status_ambiguous_attachment": 340994,
+  "nonpositive_geometry": 3350,
+  "nonpositive_geometry_upper_le_0": 16,
+  "unseen_segment_history": 1452
+ },
+ "features_primary": {
+  "history_cap": "2026-12-18",
+  "join": {
+   "rows": 3302804,
+   "one_to_one": true,
+   "key_fields_equal": [
+    "holdout_rid",
+    "pair_id",
+    "run",
+    "route_id",
+    "service_date",
+    "attachment_status",
+    "run_class",
+    "quality_tier",
+    "route_confidence",
+    "cutoff_hour_ist",
+    "flag_nonpositive_segment_length",
+    "segment_unseen_in_frozen_rows"
+   ]
+  },
+  "ha": {
+   "equal_to_recompute_at_float32": true,
+   "bitwise_equal_rows": 3299244,
+   "levels_identical": true,
+   "levels": {
+    "segment x hour": 3153669,
+    "segment": 145573,
+    "pace": 3562
+   }
+  }
+ },
+ "features_alternative": {
+  "history_cap": "2026-12-03",
+  "join": {
+   "rows": 3302804,
+   "one_to_one": true,
+   "key_fields_equal": [
+    "holdout_rid",
+    "pair_id",
+    "run",
+    "route_id",
+    "service_date",
+    "attachment_status",
+    "run_class",
+    "quality_tier",
+    "route_confidence",
+    "cutoff_hour_ist",
+    "flag_nonpositive_segment_length",
+    "segment_unseen_in_frozen_rows"
+   ]
+  },
+  "ha": {
+   "equal_to_recompute_at_float32": true,
+   "bitwise_equal_rows": 3295053,
+   "levels_identical": true,
+   "levels": {
+    "segment x hour": 3102725,
+    "segment": 192326,
+    "pace": 7753
+   }
+  }
+ },
+ "context_selected_experiment": "E3_075",
+ "preflight_finished_utc": "2026-12-26T05:39:54.548904+00:00",
+ "all_preflight_checks_pass": true,
+ "mode": "dry-run (preflight only; model not loaded; no predictions)",
+ "seconds": 27.4,
+ "lightgbm_imported": false
+}

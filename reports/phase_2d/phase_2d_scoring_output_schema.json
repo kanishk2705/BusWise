@@ -1,0 +1,387 @@
+{
+ "schema_version": "2d.2",
+ "protocol_version": "1.0",
+ "output_folder": "new folder (default /home/claude/results/holdout_phase2d/scoring). Files are written into <out>.partial and the folder is renamed to <out> only after phase_2d_outputs_sha256.csv, so <out> exists only for a complete set and <out>.partial means an incomplete attempt. Refused if <out> or <out>.partial exists, if it lies inside any input, raw, frozen-manifest or repo folder, or if it is (or contains) the ledger folder. Every file exclusive-create.",
+ "files": {
+  "phase_2d_predictions_primary.parquet": {
+   "rows": 3302804,
+   "order": "holdout_rid ascending",
+   "columns": [
+    {
+     "name": "holdout_rid",
+     "dtype": "int64",
+     "meaning": "label identifier (Phase 2C)"
+    },
+    {
+     "name": "pair_id",
+     "dtype": "string",
+     "meaning": "pair identifier"
+    },
+    {
+     "name": "run",
+     "dtype": "int64",
+     "meaning": "holdout run"
+    },
+    {
+     "name": "route_id",
+     "dtype": "category",
+     "meaning": "route (bootstrap cluster)"
+    },
+    {
+     "name": "service_date",
+     "dtype": "category",
+     "meaning": "holdout date"
+    },
+    {
+     "name": "attachment_status",
+     "dtype": "category",
+     "meaning": "Phase 2C attachment status"
+    },
+    {
+     "name": "run_class",
+     "dtype": "category",
+     "meaning": "run class"
+    },
+    {
+     "name": "quality_tier",
+     "dtype": "category",
+     "meaning": "quality tier"
+    },
+    {
+     "name": "route_confidence",
+     "dtype": "category",
+     "meaning": "frozen route confidence"
+    },
+    {
+     "name": "cutoff_hour_ist",
+     "dtype": "int64",
+     "meaning": "prediction cutoff hour (IST)"
+    },
+    {
+     "name": "travel_time_lower_s",
+     "dtype": "float64",
+     "meaning": "label lower bound (unchanged)"
+    },
+    {
+     "name": "travel_time_upper_s",
+     "dtype": "float64",
+     "meaning": "label upper bound (unchanged)"
+    },
+    {
+     "name": "non_positive_lower",
+     "dtype": "bool",
+     "meaning": "flag"
+    },
+    {
+     "name": "flag_nonpositive_segment_length",
+     "dtype": "bool",
+     "meaning": "flag"
+    },
+    {
+     "name": "segment_unseen_in_frozen_rows",
+     "dtype": "bool",
+     "meaning": "flag"
+    },
+    {
+     "name": "ha_level",
+     "dtype": "string",
+     "meaning": "HA level used (frozen chain)"
+    },
+    {
+     "name": "ha_init",
+     "dtype": "float64",
+     "meaning": "HA segment x hour -> segment -> pace, min count 3 (init score and HA reference)"
+    },
+    {
+     "name": "upper_le_0",
+     "dtype": "bool",
+     "meaning": "travel_time_upper_s <= 0"
+    },
+    {
+     "name": "raw_score",
+     "dtype": "float64",
+     "meaning": "Booster.predict(X, raw_score=True)"
+    },
+    {
+     "name": "pred_model",
+     "dtype": "float64",
+     "meaning": "max(exp(log(ha_init) + raw_score), 1)"
+    },
+    {
+     "name": "pred_ha",
+     "dtype": "float64",
+     "meaning": "max(ha_init, 1)"
+    },
+    {
+     "name": "viol_model",
+     "dtype": "float64",
+     "meaning": "phase_2a_common.violation(pred_model, lower, upper)"
+    },
+    {
+     "name": "viol_ha",
+     "dtype": "float64",
+     "meaning": "phase_2a_common.violation(pred_ha, lower, upper)"
+    }
+   ]
+  },
+  "phase_2d_predictions_sensitivity.parquet": {
+   "rows": 3302804,
+   "order": "holdout_rid ascending",
+   "columns": [
+    {
+     "name": "holdout_rid",
+     "dtype": "int64",
+     "meaning": "label identifier (Phase 2C)"
+    },
+    {
+     "name": "pair_id",
+     "dtype": "string",
+     "meaning": "pair identifier"
+    },
+    {
+     "name": "run",
+     "dtype": "int64",
+     "meaning": "holdout run"
+    },
+    {
+     "name": "route_id",
+     "dtype": "category",
+     "meaning": "route (bootstrap cluster)"
+    },
+    {
+     "name": "service_date",
+     "dtype": "category",
+     "meaning": "holdout date"
+    },
+    {
+     "name": "attachment_status",
+     "dtype": "category",
+     "meaning": "Phase 2C attachment status"
+    },
+    {
+     "name": "run_class",
+     "dtype": "category",
+     "meaning": "run class"
+    },
+    {
+     "name": "quality_tier",
+     "dtype": "category",
+     "meaning": "quality tier"
+    },
+    {
+     "name": "route_confidence",
+     "dtype": "category",
+     "meaning": "frozen route confidence"
+    },
+    {
+     "name": "cutoff_hour_ist",
+     "dtype": "int64",
+     "meaning": "prediction cutoff hour (IST)"
+    },
+    {
+     "name": "travel_time_lower_s",
+     "dtype": "float64",
+     "meaning": "label lower bound (unchanged)"
+    },
+    {
+     "name": "travel_time_upper_s",
+     "dtype": "float64",
+     "meaning": "label upper bound (unchanged)"
+    },
+    {
+     "name": "non_positive_lower",
+     "dtype": "bool",
+     "meaning": "flag"
+    },
+    {
+     "name": "flag_nonpositive_segment_length",
+     "dtype": "bool",
+     "meaning": "flag"
+    },
+    {
+     "name": "segment_unseen_in_frozen_rows",
+     "dtype": "bool",
+     "meaning": "flag"
+    },
+    {
+     "name": "ha_level",
+     "dtype": "string",
+     "meaning": "HA level used (frozen chain)"
+    },
+    {
+     "name": "ha_init",
+     "dtype": "float64",
+     "meaning": "HA segment x hour -> segment -> pace, min count 3 (init score and HA reference)"
+    },
+    {
+     "name": "upper_le_0",
+     "dtype": "bool",
+     "meaning": "travel_time_upper_s <= 0"
+    },
+    {
+     "name": "raw_score",
+     "dtype": "float64",
+     "meaning": "Booster.predict(X, raw_score=True)"
+    },
+    {
+     "name": "pred_model",
+     "dtype": "float64",
+     "meaning": "max(exp(log(ha_init) + raw_score), 1)"
+    },
+    {
+     "name": "pred_ha",
+     "dtype": "float64",
+     "meaning": "max(ha_init, 1)"
+    },
+    {
+     "name": "viol_model",
+     "dtype": "float64",
+     "meaning": "phase_2a_common.violation(pred_model, lower, upper)"
+    },
+    {
+     "name": "viol_ha",
+     "dtype": "float64",
+     "meaning": "phase_2a_common.violation(pred_ha, lower, upper)"
+    }
+   ],
+   "note": "SENSITIVITY: alternative history cap 2026-12-03"
+  },
+  "phase_2d_holdout_metrics.json": {
+   "required_keys": [
+    "protocol_version",
+    "primary.analysis",
+    "primary.population",
+    "primary.overall.lightgbm_interval_phase2b",
+    "primary.overall.historical_average",
+    "primary.bootstrap.B",
+    "primary.bootstrap.seed",
+    "primary.bootstrap.result",
+    "primary.subgroups.status_strong_attachment",
+    "primary.subgroups.status_acceptable_with_caution",
+    "primary.subgroups.status_partial_run",
+    "primary.subgroups.status_ambiguous_attachment",
+    "primary.subgroups.nonpositive_geometry",
+    "primary.subgroups.nonpositive_geometry_upper_le_0",
+    "primary.subgroups.unseen_segment_history",
+    "primary.breakdowns.service_date",
+    "primary.breakdowns.quality_tier",
+    "primary.breakdowns.route_confidence",
+    "primary.breakdowns.ha_level",
+    "primary.breakdowns.cutoff_hour_ist",
+    "primary.breakdowns.non_positive_lower",
+    "primary.history_cap",
+    "primary.features_sha256",
+    "primary.prediction_sha256",
+    "sensitivity.analysis",
+    "sensitivity.note",
+    "sensitivity.overall",
+    "sensitivity.bootstrap",
+    "sensitivity.subgroups",
+    "sensitivity.breakdowns",
+    "sensitivity.history_cap",
+    "context.label",
+    "context.phase_2b_validation",
+    "context.phase_2b_historical_benchmark"
+   ],
+   "metric_fields": [
+    "n",
+    "coverage",
+    "mean_violation_s",
+    "median_violation_s",
+    "p90_violation_s",
+    "n_outside",
+    "mean_violation_outside_s",
+    "share_below_lower",
+    "share_above_upper",
+    "mae_vs_midpoint_s",
+    "rmse_vs_midpoint_s"
+   ],
+   "metric_source": "phase_2a_common.interval_metrics(pred, lower, upper)",
+   "bootstrap_fields": [
+    "mean_violation_ci",
+    "coverage_ci",
+    "diff_violation_vs_HA_ci",
+    "diff_coverage_vs_HA_ci",
+    "share_resamples_diff_violation_below_0"
+   ],
+   "json": "strict JSON (allow_nan=False)"
+  },
+  "phase_2d_holdout_metrics_long.csv": {
+   "columns": [
+    "analysis",
+    "grouping",
+    "group",
+    "model",
+    "n",
+    "coverage",
+    "mean_violation_s",
+    "median_violation_s",
+    "p90_violation_s",
+    "n_outside",
+    "mean_violation_outside_s",
+    "share_below_lower",
+    "share_above_upper",
+    "mae_vs_midpoint_s",
+    "rmse_vs_midpoint_s"
+   ]
+  },
+  "phase_2d_run_record.json": {
+   "required_keys": [
+    "all_preflight_checks_pass",
+    "context",
+    "earlier_markers",
+    "environment.peak_rss_gb",
+    "features_alternative",
+    "features_primary",
+    "finished_utc",
+    "frozen_after_run",
+    "frozen_manifests",
+    "inputs",
+    "inputs_after_run",
+    "interface",
+    "ledger_marker",
+    "lightgbm_distribution",
+    "model.loaded_after_preflight",
+    "outputs",
+    "population",
+    "prediction_sha256",
+    "preflight_finished_utc",
+    "preflight_started_utc",
+    "protocol",
+    "raw_after_run",
+    "raw_holdout",
+    "rerun_expected_predictions",
+    "rerun_reason",
+    "subgroups"
+   ],
+   "execute_only_keys": [
+    "git",
+    "git_head",
+    "script_sha256",
+    "protocol_sha256_argument",
+    "lightgbm_module_file",
+    "python_executable"
+   ]
+  },
+  "phase_2d_outputs_sha256.csv": {
+   "columns": [
+    "file",
+    "bytes",
+    "sha256"
+   ],
+   "note": "written last; hashes of every other output file"
+  }
+ },
+ "ledger": {
+  "folder": "<results>/holdout_phase2d (default; --execute refuses a non-default BUSWISE_RESULTS)",
+  "started_marker": "phase_2d_scoring_started_<UTC>.json: written after the full preflight (3G context included) and before the model load; holds out, rerun_reason, git_head, env",
+  "model_loaded_note": "phase_2d_scoring_started_<UTC>.model_loaded.json: written right after the model loads",
+  "finished_record": "phase_2d_scoring_finished_<UTC>.record.json: written after the atomic rename; holds the prediction hashes and the run-record hash",
+  "rules": [
+   "no marker: first run allowed",
+   "marker, no finished record: only --rerun-after-technical-failure; any predictions the earlier attempt left (metrics or parquets, in <out> or <out>.partial) must be reproduced byte for byte for every role present; unreadable artefacts stop the run",
+   "finished record present: every further run refused (a re-score needs a protocol amendment)"
+  ],
+  "limit": "guards against accidental re-scoring, not deliberate deletion of markers"
+ }
+}
